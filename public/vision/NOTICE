@@ -1,0 +1,7 @@
+MediaPipe Tasks Vision 0.10.21 and MediaPipe Selfie Segmentation
+Copyright Google LLC. Apache License 2.0.
+https://github.com/google-ai-edge/mediapipe
+https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter
+
+BlazeFace short range v1, Google MediaPipe.
+https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite
