@@ -307,16 +307,15 @@ function paintOutro(ctx, layer, t, env, alpha) {
     const colors = layer.colors?.length ? layer.colors : ['#feda75', '#d62976', '#4f5bd5'];
     const g = ctx.createLinearGradient?.(cx - size / 2, cy + size / 2, cx + size / 2, cy - size / 2);
     if (g) colors.forEach((c, i) => g.addColorStop(i / Math.max(1, colors.length - 1), c));
-    // Generic camera glyph: rounded square, lens, dot.
-    ctx.lineWidth = size * .085;
+    // Generic play-badge glyph (no platform logo): circle outline with a play triangle.
+    ctx.lineWidth = size * .08;
     for (const pass of ['white', 'color']) {
       ctx.save();
       ctx.globalAlpha *= pass === 'white' ? 1 - colored : colored;
       if (ctx.globalAlpha <= .001) { ctx.restore(); continue; }
       ctx.strokeStyle = pass === 'white' ? '#ffffff' : g || '#ffffff'; ctx.fillStyle = ctx.strokeStyle;
-      roundRect(ctx, cx - size / 2, cy - size / 2, size, size, size * .28); ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx, cy, size * .22, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx + size * .27, cy - size * .27, size * .055, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, size * .46, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - size * .13, cy - size * .19); ctx.lineTo(cx + size * .2, cy); ctx.lineTo(cx - size * .13, cy + size * .19); ctx.closePath(); ctx.fill();
       ctx.restore();
     }
   }

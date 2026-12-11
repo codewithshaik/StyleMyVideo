@@ -4,6 +4,7 @@ import {textPresets, presetStyle, wordAnimations, revealModes, decorations, text
 import {fontOptions} from './fonts.js';
 import {easingNames, setKey, sampleTrack} from './keyframes.js';
 import {maskShapes, defaultMask} from './masks.js';
+import {builtInTemplates, applyTemplate, captureTemplate} from './templates.js';
 
 const el = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -35,8 +36,37 @@ export function installGraphicsUI(api) {
     api.report(`${layer.name || type} added at the playhead. Edit it in the inspector.`);
   };
 
+  const storageKey = 'style-my-video-templates';
+  const userTemplates = () => { try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch { return []; } };
+  const storeTemplates = list => { try { localStorage.setItem(storageKey, JSON.stringify(list)); } catch { api.report('Templates could not be saved in this browser.'); } };
+  function useTemplate(template) {
+    const project = api.project;
+    if (!project.clips?.length) return api.report('Import footage first, then apply a style template.');
+    api.change(() => {
+      applyTemplate(project, template);
+      const video = [...api.assets.values()].find(asset => asset.kind === 'video') || [...api.assets.values()].find(asset => asset.kind === 'image');
+      for (const layer of project.layers) if (layer.type === 'video' && !layer.asset && video) layer.asset = video.id;
+    });
+    api.report(`${template.name} applied. Every part is editable, and Undo restores the previous look.`);
+  }
+
   function renderLibrary() {
     body.replaceChildren();
+    body.append(el('h3', {textContent:'One-click style templates'}));
+    const templates = el('div', {className:'graphics-grid'});
+    for (const template of [...builtInTemplates, ...userTemplates()]) {
+      templates.append(el('button', {textContent:template.name + (template.user ? ' ★' : ''), title:template.description || 'Your saved template', 'aria-pressed':String(api.project.style === template.id), onclick:() => useTemplate(template)}));
+    }
+    body.append(templates);
+    const saveRow = el('div', {className:'graphics-grid'});
+    saveRow.append(el('button', {textContent:'Save this look as a template', onclick:() => {
+      const name = `My look ${userTemplates().length + 1}`;
+      storeTemplates([...userTemplates(), captureTemplate(api.project, name)]);
+      api.report(`Saved "${name}". It appears in the template list.`); renderLibrary();
+    }}));
+    if (userTemplates().length) saveRow.append(el('button', {textContent:'Delete my templates', onclick:() => { storeTemplates([]); renderLibrary(); api.report('Your saved templates were removed.'); }}));
+    body.append(saveRow);
+
     body.append(el('h3', {textContent:'Add a layer at the playhead'}));
     const grid = el('div', {className:'graphics-grid'});
     for (const [type, name] of layerTypes) grid.append(el('button', {textContent:name, onclick:() => add(type)}));
