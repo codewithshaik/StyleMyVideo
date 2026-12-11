@@ -15,7 +15,7 @@
   --border-strong: rgba(255, 255, 255, 0.2);
   --text: #f5f5f7;
   --text-muted: #9a9da8;
-  --text-dim: #6e717c;
+  --text-dim: #8b8e99;
   --accent: #ffffff;
   --brand: #d9ff5c;
   --brand-2: #7cf7c6;
@@ -1214,3 +1214,12 @@ label.icon-btn{cursor:pointer}
 .signup-note{text-align:center;color:var(--text-muted);font-size:.85rem;min-height:1.4em;margin:14px 0 0}
 @media (max-width:780px){.nav-actions .btn-ghost{display:none}.timeline-top{flex-direction:column}.signup-form{flex-direction:column}}
 @media (prefers-reduced-motion:reduce){.floating-card{animation:none}html{scroll-behavior:auto}}
+
+.hero-lede{max-width:600px;margin:-6px auto 22px;color:#b4b6bf;font-size:16px;line-height:1.55;text-align:center}
+.faq-list{max-width:760px;margin:0 auto;display:grid;gap:10px}
+.faq-list details{background:#111216;border:1px solid #23252b;border-radius:14px;padding:16px 18px}
+.faq-list summary{cursor:pointer;font-weight:650;font-size:15.5px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary::after{content:'+';color:#d9ff5c;font-weight:700}
+.faq-list details[open] summary::after{content:'–'}
+.faq-list p{margin:10px 0 0;color:#b4b6bf;line-height:1.6}

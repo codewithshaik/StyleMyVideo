@@ -775,6 +775,8 @@ function installSegmentGestures(segment,trackId,item,asset) {
       const handle = document.createElement('span');
       handle.className = 'trim-handle ' + edge;
       handle.setAttribute('role','slider');
+      const edgeTime=edge==='left'?item.start:item.start+item.length;
+      handle.setAttribute('aria-valuenow',edgeTime.toFixed(2));handle.setAttribute('aria-valuemin','0');handle.setAttribute('aria-valuemax',String(Math.max(edgeTime,total()).toFixed(2)));handle.setAttribute('aria-valuetext',timecode(edgeTime));
       handle.tabIndex = 0;
       handle.setAttribute('aria-label',(edge === 'left' ? 'Trim start of ' : 'Trim end of ') + (asset?.name || item.text || 'clip'));
       handle.title = edge === 'left' ? 'Drag to trim the start' : 'Drag to trim the end';
@@ -2082,16 +2084,15 @@ void Promise.allSettled([...assets.values()].map(load)).then(draw);
     else report('Import your clips, then choose "'+template.name+'" in the Graphics tab to apply the style.');
   }
 }
-void fetch('/api/config').then(responseJson).then(result => {
-  config = result;
-  if (!result.localReady && result.configured) $('engine').value = 'muapi';
-  engines();
-}).catch(async () => {
-  engines();
-  // Static hosting has no server: switch off the features that need one.
-  const staticMode = await fetch('/static-mode.json').then(response => response.ok ? response.json() : null).catch(() => null);
-  if (!staticMode?.static) return;
+// Static hosting has no server: the build writes api/config with static:true, so switch off the features that need one.
+function serverlessMode(){
   for (const id of ['auto-captions','whisper-model']) { const node = $(id); node.disabled = true; node.title = 'Transcription needs the local app. Import SRT captions instead.'; }
   $('model-name').textContent = 'Needs the local app';
   document.querySelector('#generation button[type=submit]').disabled = true;
-});
+}
+void fetch('/api/config').then(responseJson).then(result => {
+  config = result;
+  if (result.static) { engines(); serverlessMode(); return; }
+  if (!result.localReady && result.configured) $('engine').value = 'muapi';
+  engines();
+}).catch(engines);

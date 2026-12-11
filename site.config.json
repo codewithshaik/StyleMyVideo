@@ -1,0 +1,4 @@
+{
+  "siteUrl": "https://stylemyvideo.vercel.app",
+  "note": "Production base URL used in canonical links, Open Graph tags, the sitemap and robots.txt. Override with the SITE_URL environment variable; on Vercel the project's production domain is used automatically when SITE_URL is not set."
+}

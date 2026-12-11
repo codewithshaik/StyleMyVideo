@@ -4,9 +4,47 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#060608" />
-  <title>Style My Video · Describe the style, get the edit</title>
-  <meta name="description" content="Describe the look you want and Style My Video edits it: kinetic captions, background removal, head tracking, beat-synced cuts and one-click styles, right in your browser." />
+  <title>Style My Video – AI Video Editor for Reels, Shorts &amp; TikTok with Auto Captions</title>
+  <meta name="description" content="Free AI video editor in your browser. Describe a style and get the edit: auto captions, kinetic text, background removal, head tracking and beat-synced cuts for Reels, Shorts and TikTok." />
+  <link rel="canonical" href="%SITE_URL%/" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Style My Video" />
+  <meta property="og:title" content="Style My Video – AI video editor for scroll-stopping shorts" />
+  <meta property="og:description" content="Describe a style and get the edit: auto captions, kinetic text, background removal and beat-synced cuts, right in your browser." />
+  <meta property="og:url" content="%SITE_URL%/" />
+  <meta property="og:image" content="%SITE_URL%/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Style My Video: AI video editor for scroll-stopping shorts" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Style My Video – AI video editor for scroll-stopping shorts" />
+  <meta name="twitter:description" content="Auto captions, kinetic text, background removal and beat cuts for Reels, Shorts and TikTok. Free in your browser." />
+  <meta name="twitter:image" content="%SITE_URL%/og-image.jpg" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="preload" href="/fonts/instrument-serif-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/inter-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {"@type": "Organization", "@id": "%SITE_URL%/#org", "name": "Style My Video", "url": "%SITE_URL%/", "logo": {"@type": "ImageObject", "url": "%SITE_URL%/icon-512.png", "width": 512, "height": 512}},
+      {"@type": "WebSite", "@id": "%SITE_URL%/#website", "name": "Style My Video", "url": "%SITE_URL%/", "publisher": {"@id": "%SITE_URL%/#org"}, "inLanguage": "en"},
+      {"@type": "SoftwareApplication", "name": "Style My Video", "url": "%SITE_URL%/", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Video editor", "operatingSystem": "Web browser (Chrome, Edge, Safari, Firefox)", "description": "AI video editor in the browser with auto captions, kinetic text, background removal, head tracking, beat-synced cuts and one-click styles for Reels, Shorts and TikTok.", "image": "%SITE_URL%/og-image.jpg", "publisher": {"@id": "%SITE_URL%/#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR", "description": "Free plan with 2 minutes of editing per day"}, "featureList": ["Auto captions and subtitle styles", "Kinetic text animation", "Background removal", "Head tracking", "Beat-synced cuts and sound effects", "Silence removal", "Safe-zone guides for Reels, Shorts and TikTok", "One-click style templates"]},
+      {"@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": "Is Style My Video free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The free plan gives you 2 minutes in the editor every day with every style and template. Paid plans with unlimited editing are coming soon."}},
+        {"@type": "Question", "name": "Do I need to install anything?", "acceptedAnswer": {"@type": "Answer", "text": "No. Style My Video runs in your web browser. Your clips are processed on your own device and are not uploaded to edit them."}},
+        {"@type": "Question", "name": "Can it add captions automatically?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Import SRT subtitles or use local transcription in the desktop app, then pick from 15 animated caption styles with keyword highlights, karaoke pills and custom fonts."}},
+        {"@type": "Question", "name": "Can I remove the background from my video?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Person cut-out separates you from the background so you can blur or replace it, place text behind you or make a sticker from any frame."}},
+        {"@type": "Question", "name": "Which formats can I export for Reels, Shorts and TikTok?", "acceptedAnswer": {"@type": "Answer", "text": "Edit in 9:16, 1:1 or 16:9, check platform safe zones, and export MP4 or WebM up to 1080p."}}
+      ]}
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="/home.css" />
 </head>
 <body>
@@ -77,6 +115,7 @@
 
       <div class="hero-center">
         <h1 class="hero-title" id="heroTitle">Make a viral short<br />from your raw clips</h1>
+        <p class="hero-lede">Style My Video is a free AI video editor in your browser. Describe the style and get auto captions, kinetic text, background removal and beat-synced cuts for Reels, Shorts and TikTok.</p>
 
         <form class="prompt-box" id="heroPromptForm" autocomplete="off">
           <label class="sr-only" for="promptInput">Describe your video style</label>
@@ -125,7 +164,7 @@
         <span class="eyebrow">Motion Engine</span>
         <h2>Signature styles, zero keyframes</h2>
         <p>Click any style to see its prompt recipe, then open it in the editor and build on it with your own clips.</p>
-        <div class="filter-tabs" role="tablist">
+        <div class="filter-tabs" role="group" aria-label="Filter styles">
           <button type="button" class="filter-tab active" data-filter="all">All styles</button>
           <button type="button" class="filter-tab" data-filter="typography">3D &amp; Kinetic Type</button>
           <button type="button" class="filter-tab" data-filter="spatial">Spatial &amp; Depth</button>
@@ -286,6 +325,21 @@
       </div>
     </section>
 
+
+    <section class="section faq" id="faq" aria-labelledby="faqTitle">
+      <div class="section-header">
+        <span class="eyebrow">Questions</span>
+        <h2 id="faqTitle">Frequently asked questions</h2>
+      </div>
+      <div class="faq-list">
+        <details><summary>Is Style My Video free?</summary><p>Yes. The free plan gives you 2 minutes in the editor every day with every style and template. Paid plans with unlimited editing are coming soon.</p></details>
+        <details><summary>Do I need to install anything?</summary><p>No. Style My Video runs in your web browser. Your clips are processed on your own device and are not uploaded to edit them.</p></details>
+        <details><summary>Can it add captions automatically?</summary><p>Yes. Import SRT subtitles or use local transcription in the desktop app, then pick from 15 animated caption styles with keyword highlights, karaoke pills and custom fonts.</p></details>
+        <details><summary>Can I remove the background from my video?</summary><p>Yes. Person cut-out separates you from the background so you can blur or replace it, place text behind you or make a sticker from any frame.</p></details>
+        <details><summary>Which formats can I export for Reels, Shorts and TikTok?</summary><p>Edit in 9:16, 1:1 or 16:9, check platform safe zones, and export MP4 or WebM up to 1080p.</p></details>
+      </div>
+    </section>
+
     <section class="section signup" id="signup">
       <div class="section-header">
         <span class="eyebrow">Early access</span>
@@ -311,7 +365,7 @@
         <a href="/studio.html">Editor</a>
         <a href="#effects">Effects</a>
         <a href="#pricing">Pricing</a>
-        <a href="/benchmark.html">Device test</a>
+        <a href="#faq">FAQ</a>
       </div>
     </div>
   </footer>

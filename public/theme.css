@@ -92,3 +92,4 @@ footer a{color:var(--muted)}
 .spark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--accent-ink)}
 .library>div,.inspector>div{min-width:0}
 .graphics-panel{grid-template-columns:minmax(0,1fr)}.graphics-panel>*{min-width:0}.graphics-panel .fields{padding:0}
+.project input{min-height:26px}.trim-handle{min-width:12px}
