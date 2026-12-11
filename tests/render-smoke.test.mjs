@@ -71,7 +71,8 @@ test('reference edit sequence covers all 17 motion beats and four generated soun
   const sequence=editorialSequence(true);
   assert.equal(sequence.titles.length,17);
   assert.equal(sequence.titles.at(-1).start+sequence.titles.at(-1).length,34.34);
-  assert.deepEqual(new Set(sequence.sounds.map(cue=>cue.sound)),new Set(soundStyles.map(([id])=>id)));
+  assert.deepEqual(new Set(sequence.sounds.map(cue=>cue.sound)),new Set(['boom','hit','whoosh','tick']));
+  assert.ok([...new Set(sequence.sounds.map(cue=>cue.sound))].every(kind=>soundStyles.some(([id])=>id===kind)));
   assert.ok(sequence.sounds.every(cue=>cue.length>0&&cue.start>=0&&cue.gain>0&&cue.gain<=1));
   assert.equal(soundCue('tick',1).length,.075);
 });

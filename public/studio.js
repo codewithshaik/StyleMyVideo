@@ -14,6 +14,7 @@ import {paintWords} from './kinetic.js';
 import {installGraphicsUI} from './graphics-ui.js';
 import {transitionKinds,transitionAt,paintTransition} from './transitions.js';
 import {maskShapes,defaultMask,paintMaskedFrame,silhouette} from './masks.js';
+import {detectOnsets,estimateTempo,clipOnsetsToTimeline,snapItems,mixToMono} from './audio-analysis.js';
 
 const $ = id => document.getElementById(id);
 const inspector=document.querySelector('.inspector');
@@ -58,7 +59,7 @@ const sources = new Map();
 const history = [];
 let db, previousCut, position = 0, selected = 'cliffs', origin, animation, exporting = false,exportCanvas,exportContext;
 let gradeClipboard;
-let audioContext, audioOutput, audioMaster, activeVideo;
+let audioContext, audioOutput, audioMaster, audioMakeup, audioLimiter, activeVideo;
 const scheduledSounds = new Set();
 const voiceRoutes=new WeakMap();
 const sounds = () => project.sounds || [];
@@ -114,9 +115,9 @@ function change(edit) {
   void save();
 }
 function load(asset) {
-  const node = document.createElement(asset.kind === 'video' ? 'video' : 'img');
+  const node = document.createElement(asset.kind === 'video' ? 'video' : asset.kind === 'audio' ? 'audio' : 'img');
   const ready = new Promise((resolve, reject) => {
-    node.addEventListener(asset.kind === 'video' ? 'loadeddata' : 'load', resolve, {once:true});
+    node.addEventListener(asset.kind === 'video' ? 'loadeddata' : asset.kind === 'audio' ? 'loadedmetadata' : 'load', resolve, {once:true});
     node.addEventListener('error', () => reject(new Error('Could not open ' + asset.name)), {once:true});
   });
   node.src = asset.url;
@@ -139,12 +140,36 @@ function audio() {
     audioContext = new AudioContext();
     audioOutput = audioContext.createMediaStreamDestination();
     audioMaster=audioContext.createDynamicsCompressor();
-    audioMaster.threshold.value=-12;audioMaster.knee.value=16;audioMaster.ratio.value=3;
-    audioMaster.attack.value=.005;audioMaster.release.value=.16;
-    audioMaster.connect(audioOutput);
-    audioMaster.connect(audioContext.destination);
+    audioMakeup=audioContext.createGain();
+    audioLimiter=audioContext.createDynamicsCompressor();
+    audioLimiter.threshold.value=-1;audioLimiter.knee.value=0;audioLimiter.ratio.value=20;audioLimiter.attack.value=.001;audioLimiter.release.value=.08;
+    audioMaster.connect(audioMakeup);audioMakeup.connect(audioLimiter);
+    audioLimiter.connect(audioOutput);
+    audioLimiter.connect(audioContext.destination);
+    applyMaster();
   }
   return audioContext.resume();
+}
+const masterPresets={
+  natural:{threshold:-12,knee:16,ratio:3,attack:.005,release:.16,makeup:1},
+  punchy:{threshold:-20,knee:10,ratio:4,attack:.003,release:.12,makeup:1.6},
+  hot:{threshold:-28,knee:6,ratio:8,attack:.002,release:.09,makeup:2.4},
+  off:{threshold:0,knee:0,ratio:1,attack:.003,release:.25,makeup:1},
+};
+function applyMaster(){
+  if(!audioMaster)return;
+  const preset=masterPresets[project.master]||masterPresets.natural;
+  for(const key of ['threshold','knee','ratio','attack','release'])audioMaster[key].value=preset[key];
+  audioMakeup.gain.value=preset.makeup;
+}
+const decodedAudio=new Map();
+async function decodeAudioAsset(asset){
+  if(decodedAudio.has(asset.id))return decodedAudio.get(asset.id);
+  if(!audioContext)await audio().catch(()=>{});
+  const data=await fetch(asset.url).then(response=>response.arrayBuffer());
+  const buffer=await audioContext.decodeAudioData(data);
+  decodedAudio.set(asset.id,buffer);
+  return buffer;
 }
 function routeAudio(video,clip) {
   let route=voiceRoutes.get(video);
@@ -179,7 +204,9 @@ function syncSounds() {
   for (const cue of sounds()) {
     if (cue.muted || cue.start+cue.length<=position) continue;
     const source=audioContext.createBufferSource(), gain=audioContext.createGain(),panner=audioContext.createStereoPanner();
-    source.buffer=soundBuffer(audioContext,cue.sound);
+    const buffer=cue.asset?decodedAudio.get(cue.asset):soundBuffer(audioContext,cue.sound);
+    if(!buffer){const asset=assets.get(cue.asset);if(asset)void decodeAudioAsset(asset).then(()=>{if(animation)syncSounds();}).catch(()=>{});continue;}
+    source.buffer=buffer;
     const skip=Math.max(0,position-cue.start);
     const remaining=Math.min(cue.length,source.buffer.duration)-skip;
     if (remaining<=0) continue;
@@ -600,8 +627,8 @@ function renderAssets() {
   for (const asset of assets.values()) {
     const card = document.createElement('div');
     card.className = 'asset';
-    const preview = document.createElement(asset.kind === 'video' ? 'video' : 'img');
-    preview.src = asset.url;
+    const preview = document.createElement(asset.kind === 'video' ? 'video' : asset.kind === 'audio' ? 'div' : 'img');
+    if (asset.kind === 'audio') {preview.textContent='♫';preview.className='audio-thumb';} else preview.src = asset.url;
     preview.setAttribute('aria-hidden','true');
     const label = document.createElement('span');
     label.textContent = asset.name;
@@ -631,8 +658,15 @@ function append(asset) {
   });
   report(asset.name + ' added to the end of the timeline.');
 }
+function addAudioCue(asset,start=position){
+  const cue={id:crypto.randomUUID(),sound:'file',asset:asset.id,start,length:Math.max(.1,asset.duration||1),gain:.8};
+  change(()=>{project.sounds=[...sounds(),cue];selected=cue.id;});
+  void decodeAudioAsset(asset).catch(()=>report('This audio file could not be decoded.'));
+  report(asset.name+' added to the sound lane at '+timecode(start)+'.');
+}
 function addAtPlayhead(asset) {
   if (exporting) return;
+  if (asset.kind === 'audio') return addAudioCue(asset);
   const inserted=insertTimelineClip(project,assets,project.ratio,asset,position);
   if(!inserted)return report('The video track could not place this clip here.');
   change(() => {
@@ -651,7 +685,7 @@ function renderTrack(id, items) {
     const segment = document.createElement('button');
     segment.className = 'segment' + (id === 'graphics-track' ? ' graphic' : id === 'person-track' ? ' person' : item.sound ? ' sound' : item.motion || item.frame ? ' motion' : asset ? '' : ' title') + (item.id === selected ? ' selected' : '');
     segment.textContent = id === 'graphics-track' ? (item.type==='text' ? item.text : item.name || item.type) : id === 'person-track' ? 'Person matte' : item.sound
-      ? soundStyles.find(([kind])=>kind===item.sound)?.[1] : asset?.name ?? item.text?.replaceAll('|',' / ') ?? 'Unavailable media';
+      ? (soundStyles.find(([kind])=>kind===item.sound)?.[1] ?? assets.get(item.asset)?.name ?? 'Audio') : asset?.name ?? item.text?.replaceAll('|',' / ') ?? 'Unavailable media';
     segment.title=segment.textContent || '';
     segment.style.left = item.start * pixels + 'px';
     segment.style.width = Math.max(item.sound ? 12 : 4,item.length * pixels) + 'px';
@@ -1243,10 +1277,59 @@ function recordEdit(){
   if(history.length>50)history.shift();
   $('undo').disabled=false;
 }
+function renderBeatControls(panel){
+  const box=document.createElement('fieldset');const legend=document.createElement('legend');legend.textContent='Master and beat sync';box.append(legend);
+  addSelect(box,'Master loudness',project.master||'natural',[['natural','Natural'],['punchy','Punchy social'],['hot','Hot and compressed'],['off','No processing']],value=>{project.master=value;applyMaster();});
+  const onsets=project.onsets||[];
+  const info=document.createElement('p');info.className='grade-note';
+  info.textContent=onsets.length?`${onsets.length} audio onsets marked on the ruler${project.tempo?` · about ${project.tempo} BPM`:''}.`:'Find the hits in your clips\' audio, then snap cuts, text pops and SFX to them.';
+  box.append(info);
+  const detect=document.createElement('button');detect.textContent=onsets.length?'Detect onsets again':'Detect audio onsets';
+  detect.onclick=async()=>{
+    const videos=project.clips.filter(clip=>assets.get(clip.asset)?.kind==='video');
+    const music=sounds().filter(cue=>cue.asset);
+    if(!videos.length&&!music.length)return report('Add a video clip or an audio file first.');
+    detect.disabled=true;report('Analysing audio…');
+    try{
+      const found=[];
+      for(const clip of videos){
+        const buffer=await decodeAudioAsset(assets.get(clip.asset)).catch(()=>null);
+        if(buffer)found.push(...clipOnsetsToTimeline(detectOnsets(mixToMono(buffer),buffer.sampleRate),clip));
+      }
+      for(const cue of music){
+        const buffer=await decodeAudioAsset(assets.get(cue.asset)).catch(()=>null);
+        if(buffer)found.push(...detectOnsets(mixToMono(buffer),buffer.sampleRate).map(t=>cue.start+t).filter(t=>t<cue.start+cue.length));
+      }
+      found.sort((a,b)=>a-b);
+      change(()=>{project.onsets=found;project.tempo=estimateTempo(found);});
+      report(found.length?`Found ${found.length} onsets.`:'No clear onsets found in this audio.');
+    }finally{detect.disabled=false;}
+  };
+  box.append(detect);
+  if(onsets.length){
+    const snap=document.createElement('button');snap.textContent='Snap titles, graphics and SFX to onsets';
+    snap.onclick=()=>{let moved=0;change(()=>{moved=snapItems([...project.titles,...graphics(),...sounds().filter(cue=>!cue.asset)],project.onsets,.18);});report(moved+' items snapped to the nearest onset.');};
+    box.append(snap);
+    const kind=document.createElement('select');for(const [value,name] of soundStyles)kind.append(new Option(name,value));kind.value='pop';
+    const label=document.createElement('label');label.append('SFX for every onset',kind);box.append(label);
+    const addSfx=document.createElement('button');addSfx.textContent='Add SFX on every onset';
+    addSfx.onclick=()=>change(()=>{project.sounds=[...sounds().filter(cue=>!cue.onset),...project.onsets.map(time=>({...soundCue(kind.value,time),onset:true,gain:.18}))];});
+    box.append(addSfx);
+    const flash=document.createElement('button');flash.textContent='Add a white flash on every onset';
+    flash.onclick=()=>change(()=>{project.layers=[...graphics().filter(layer=>!layer.onset),...project.onsets.map(time=>({...createFlashLayer(time),onset:true}))];});
+    box.append(flash);
+    const clear=document.createElement('button');clear.textContent='Clear onsets';clear.onclick=()=>change(()=>{delete project.onsets;delete project.tempo;});box.append(clear);
+  }
+  panel.append(box);
+}
+function createFlashLayer(time){
+  return {id:crypto.randomUUID(),type:'fx',name:'Flash',fx:'flash',color:'#ffffff',amount:.55,start:time,length:.12,z:'top',x:.5,y:.5,scale:1,rotation:0,opacity:1,blur:0,tracks:{},enter:{preset:'none'},exit:{preset:'none'}};
+}
 function renderAudioControls(){
   const panel=$('audio-controls');panel.replaceChildren();
+  renderBeatControls(panel);
   const clip=project.clips.find(item=>item.id===selected),sound=sounds().find(item=>item.id===selected);
-  if(!clip&&!sound){panel.textContent='Select a video clip or SFX cue on the timeline to mix it.';return;}
+  if(!clip&&!sound){const note=document.createElement('p');note.className='grade-note';note.textContent='Select a video clip or sound cue on the timeline to mix it.';panel.append(note);return;}
   let editing=false;
   const update=(key,value)=>{
     if(!editing){recordEdit();editing=true;}
@@ -1420,6 +1503,9 @@ function refresh() {
     tick.className = 'tick'; tick.style.left = second * pixels + 'px'; tick.textContent = timecode(second).slice(0,5);
     $('ruler').append(tick);
   }
+  for (const onset of project.onsets || []) {
+    const mark=document.createElement('span');mark.className='onset';mark.style.left=onset*pixels+'px';$('ruler').append(mark);
+  }
   renderTrack('person-track',project.clips.filter(tracked));
   renderTrack('graphics-track',graphics());
   renderTrack('title-track',project.titles);
@@ -1440,18 +1526,18 @@ function refresh() {
   seek(position);
 }
 async function importAsset(blob, name) {
-  const kind = blob.type.startsWith('video/') ? 'video' : 'image';
+  const kind = blob.type.startsWith('video/') ? 'video' : blob.type.startsWith('audio/') || /\.(?:mp3|wav|m4a|aac|ogg|flac)$/i.test(name) ? 'audio' : 'image';
   const id = crypto.randomUUID();
   const url = URL.createObjectURL(blob);
   const asset = {id, url, kind, name, duration:5};
   try {
     await load(asset);
-    if (kind === 'video') asset.duration = sources.get(id).duration;
+    if (kind === 'video' || kind === 'audio') asset.duration = sources.get(id).duration;
     if (!Number.isFinite(asset.duration) || asset.duration < .1) throw new Error('Unsupported media duration.');
     if (db) await stored('readwrite', store => store.put({id, blob, kind, name, duration:asset.duration},'asset:' + id));
     assets.set(id, asset);
     renderAssets();
-    append(asset);
+    if (kind === 'audio') addAudioCue(asset); else append(asset);
   } catch (error) {
     sources.delete(id);
     URL.revokeObjectURL(url);
