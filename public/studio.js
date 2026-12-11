@@ -9,6 +9,9 @@ import {editorialSequence,motionStyles,soundStyles,soundCue,soundBuffer,paintEdi
 import {interpolateTransform,setTransformKeyframe,normalizeTransform} from './compositing.js';
 import {easingNames} from './keyframes.js';
 import {loadBundledFonts,registerUserFont} from './fonts.js';
+import {activeLayers,paintBand,paintLayout} from './layers.js';
+import {paintWords} from './kinetic.js';
+import {installGraphicsUI} from './graphics-ui.js';
 
 const $ = id => document.getElementById(id);
 const inspector=document.querySelector('.inspector');
@@ -57,6 +60,7 @@ let audioContext, audioOutput, audioMaster, activeVideo;
 const scheduledSounds = new Set();
 const voiceRoutes=new WeakMap();
 const sounds = () => project.sounds || [];
+const graphics = () => project.layers || [];
 let personReady = false, trackingError = false;
 const backgroundPlate = document.createElement('canvas');
 const cameraPlate = document.createElement('canvas');
@@ -71,7 +75,7 @@ const tracked = clip => clip?.person === true || clip?.effect === 'doodle';
 function preparePerson() {
   return loadPersonModel().then(() => { personReady = true; }).catch(error => { trackingError = true; throw error; });
 }
-const total = () => Math.max(0, ...[...project.clips, ...project.titles, ...sounds()].map(item => item.start + item.length));
+const total = () => Math.max(0, ...[...project.clips, ...project.titles, ...sounds(), ...graphics()].map(item => item.start + item.length));
 const timecode = time => [Math.floor(time / 60), (time % 60).toFixed(2)].map((part, i) => String(part).padStart(i ? 5 : 2,'0')).join(':');
 const report = message => { $('status').textContent = message; };
 
@@ -191,6 +195,35 @@ function syncSounds() {
     source.start(now+Math.max(0,cue.start-position),skip,remaining);
   }
 }
+const layerVideos=new Map();
+const layoutCanvas=document.createElement('canvas');
+const snapshotCanvas=document.createElement('canvas');
+function layerVideo(layer,t){
+  const asset=assets.get(layer.asset);
+  if(!asset)return null;
+  if(asset.kind!=='video')return sources.get(asset.id)||null;
+  let video=layerVideos.get(layer.id);
+  if(!video||video.dataset.asset!==asset.id){
+    video?.pause();
+    video=document.createElement('video');
+    Object.assign(video,{muted:true,playsInline:true,preload:'auto',src:asset.url});
+    video.dataset.asset=asset.id;
+    video.onseeked=video.onloadeddata=()=>{if(!animation)draw();};
+    layerVideos.set(layer.id,video);
+  }
+  const duration=video.duration||asset.duration||1;
+  let target=(layer.offset||0)+t;
+  target=layer.loop===false?Math.min(target,Math.max(0,duration-.05)):target%Math.max(.1,duration);
+  if(video.readyState>=1&&Math.abs(video.currentTime-target)>(animation?.3:.03))video.currentTime=target;
+  if(animation&&video.paused)void video.play().catch(()=>{});
+  if(!animation&&!video.paused)video.pause();
+  return video.readyState>=2?video:null;
+}
+function pauseLayerVideos(position){
+  const live=new Set(activeLayers(graphics(),position).map(layer=>layer.id));
+  for(const [id,video] of layerVideos){if(!live.has(id)&&!video.paused)video.pause();}
+}
+function surfaceCanvas(width,height){const c=document.createElement('canvas');c.width=width;c.height=height;return c;}
 function draw() {
   const {width:w, height:h} = canvas;
   ctx.fillStyle = '#090a0d';
@@ -334,12 +367,22 @@ function draw() {
       if(layers)paintColorGrade(layers.subject.getContext('2d'),clip.grade);
     }
   }
+  const liveLayers=activeLayers(graphics(),position);
+  pauseLayerVideos(position);
+  const layerEnv={w,h,unit:Math.min(w,h),source:id=>sources.get(id),video:layerVideo,createCanvas:surfaceCanvas,
+    face:headPoint?{x:headPoint.x,y:headPoint.y,height:headPoint.height||Math.min(w,h)*.2,confidence:.92}:undefined,
+    snapshot:()=>{if(snapshotCanvas.width!==w||snapshotCanvas.height!==h){snapshotCanvas.width=w;snapshotCanvas.height=h;}const s=snapshotCanvas.getContext('2d');s.clearRect(0,0,w,h);s.drawImage(canvas,0,0);return snapshotCanvas;}};
+  if(liveLayers.length)paintBand(ctx,liveLayers,'back',position,layerEnv);
   const media = Boolean(sw && sh && (!video || video.readyState >= 2));
   if (motion && motionUsesPlate(motion.motion)) layers=undefined;
   const motionOptions={hasSubject:Boolean(layers),hasMedia:media,photos:sample.map(asset=>sources.get(asset.id)).filter(Boolean)};
   if (motion) paintEditorial(ctx,motion,position,motionOptions);
   const matteTop=layers && (haloWanted || clip.personText!=='front');
-  if (layers && !matteTop) ctx.drawImage(layers.subject,0,0);
+  const earlySubject=Boolean(layers && !matteTop);
+  if (earlySubject) {
+    if(liveLayers.length)paintBand(ctx,liveLayers,'behind',position,layerEnv);
+    ctx.drawImage(layers.subject,0,0);
+  }
   const foregroundHalos=[];
   for (const [index, title] of active.filter(title=>!title.motion&&!title.frame).entries()) {
     if (title.caption) {
@@ -350,6 +393,19 @@ function draw() {
       const groupStart=Math.floor(Math.max(0,last)/5)*5;
       const current=timed.slice(groupStart,last+1);
       if(style==='halo' && title!==haloCue)continue;
+      const kit=title.kit || (project.captionKit && !title.captionStyle ? project.captionKit : null);
+      if(kit && style!=='halo'){
+        const unit=Math.min(w,h);
+        const following=headPoint && ['captions','both'].includes(clip?.headMode);
+        const behindPerson=layers && clip.personText!=='front';
+        const y=following ? headPoint.y+(clip?.captionSide==='above'?-1:1)*(headPoint.height*.61+kit.size*unit*.9)
+          : h*(kit.y ?? (behindPerson ? Math.min(.38,Math.max(.18,layers.bounds[1]+.09)) : .78));
+        ctx.save();
+        ctx.translate(following ? clamp(headPoint.x,w*.25,w*.75) : w*(kit.x ?? .5),clamp(y,unit*.08,h-unit*.08));
+        paintWords(ctx,timed,kit,elapsed,{unit,width:w});
+        ctx.restore();
+        continue;
+      }
       if(style==='halo' && headPoint){
         const halo={head:headPoint,words:current,elapsed,accent:title.accent || '#83eaff',settings:clip?.halo};
         paintHeadHalo(ctx,{...halo,front:false});
@@ -420,9 +476,11 @@ function draw() {
     ctx.fillText(title.text,w/2,h * .72 + index * size * 1.15,w * .87);
     ctx.restore();
   }
+  if (!earlySubject && liveLayers.length) paintBand(ctx,liveLayers,'behind',position,layerEnv);
   if (matteTop) ctx.drawImage(layers.subject,0,0);
   for(const halo of foregroundHalos)paintHeadHalo(ctx,{...halo,front:true});
   if (motion) paintEditorial(ctx,motion,position,{...motionOptions,front:true});
+  if (liveLayers.length) paintBand(ctx,liveLayers,'front',position,layerEnv);
   const frameStyle=clip?.frameStyle || frameCue?.frame;
   if(frameStyle && frameStyle!=='full'){
     previewFrame=paintFrame(ctx,frameStyle,position,frameCue?.start??clip?.start??0,sources.get(clip?.frameBackground));
@@ -436,6 +494,15 @@ function draw() {
     ctx.beginPath();ctx.arc(headPoint.x,headPoint.y,18,0,Math.PI*2);ctx.stroke();ctx.restore();
   }
   if(transformSaved)ctx.restore();
+  if (liveLayers.length) paintBand(ctx,liveLayers,'top',position,layerEnv);
+  if (project.layout?.type && project.layout.type!=='none') {
+    if(layoutCanvas.width!==w||layoutCanvas.height!==h){layoutCanvas.width=w;layoutCanvas.height=h;}
+    const edited=layoutCanvas.getContext('2d');edited.clearRect(0,0,w,h);edited.drawImage(canvas,0,0);
+    const raw=source && (!video || video.readyState>=2) ? source : null;
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);
+    paintLayout(ctx,project.layout,layoutCanvas,raw,position,layerEnv);
+    ctx.restore();
+  }
   if(exportCanvas&&exportContext)exportContext.drawImage(canvas,0,0,exportCanvas.width,exportCanvas.height);
   if(clip?.grade&&colorGradeError())report('Color grade unavailable: '+colorGradeError());
   if(!colorPanel.hidden)drawRgbScope($('rgb-scope'),canvas);
@@ -446,6 +513,7 @@ function draw() {
 function stop() {
   if (animation) cancelAnimationFrame(animation);
   animation = undefined;
+  for (const video of layerVideos.values()) video.pause();
   syncSounds();
   activeVideo?.pause();
   $('play').textContent = '▶';
@@ -486,7 +554,7 @@ function start(onEnd) {
   draw();
 }
 function tab(name) {
-  const group = ['media','titles','motion','autocut'].includes(name) ? ['media','titles','motion','autocut'] : ['generate','edit','effects','person','color','audio','fusion','deliver'];
+  const group = ['media','titles','motion','autocut','graphics'].includes(name) ? ['media','titles','motion','autocut','graphics'] : ['generate','edit','effects','person','color','audio','fusion','deliver'];
   for (const item of group) {
     $(item).hidden = item !== name;
     const button = document.querySelector('[data-tab="' + item + '"]');
@@ -549,8 +617,8 @@ function renderTrack(id, items) {
   for (const item of items) {
     const asset = assets.get(item.asset);
     const segment = document.createElement('button');
-    segment.className = 'segment' + (id === 'person-track' ? ' person' : item.sound ? ' sound' : item.motion || item.frame ? ' motion' : asset ? '' : ' title') + (item.id === selected ? ' selected' : '');
-    segment.textContent = id === 'person-track' ? 'Person matte' : item.sound
+    segment.className = 'segment' + (id === 'graphics-track' ? ' graphic' : id === 'person-track' ? ' person' : item.sound ? ' sound' : item.motion || item.frame ? ' motion' : asset ? '' : ' title') + (item.id === selected ? ' selected' : '');
+    segment.textContent = id === 'graphics-track' ? (item.type==='text' ? item.text : item.name || item.type) : id === 'person-track' ? 'Person matte' : item.sound
       ? soundStyles.find(([kind])=>kind===item.sound)?.[1] : asset?.name ?? item.text?.replaceAll('|',' / ') ?? 'Unavailable media';
     segment.title=segment.textContent || '';
     segment.style.left = item.start * pixels + 'px';
@@ -563,6 +631,7 @@ function renderTrack(id, items) {
       seek(event.detail ? timelineTimeAtClientX(event.clientX) : item.start,{scroll:event.detail===0});
       refresh();
       if (id === 'person-track') tab('person');
+      else if (id === 'graphics-track') tab('edit');
       else if (!asset || ($('effects').hidden && $('person').hidden)) tab('edit');
     };
     if (id !== 'person-track') installSegmentGestures(segment,id,item,asset);
@@ -572,7 +641,7 @@ function renderTrack(id, items) {
 const movedSegments = new WeakSet();
 function installSegmentGestures(segment,trackId,item,asset) {
   const videoClip = trackId === 'video-track';
-  const editable = videoClip || trackId === 'title-track' || trackId === 'sound-track';
+  const editable = videoClip || trackId === 'title-track' || trackId === 'sound-track' || trackId === 'graphics-track';
   if (!editable) return;
   if (item.length > .3) {
     for (const edge of ['left','right']) {
@@ -690,12 +759,14 @@ function inspect() {
   const clip = project.clips.find(item => selected === item.id);
   const title = project.titles.find(item => selected === item.id);
   const sound = sounds().find(item=>item.id===selected);
-  const item = clip ?? title ?? sound;
+  const graphic = graphics().find(item=>selected===item.id);
+  const item = clip ?? title ?? sound ?? graphic;
   const container = $('properties');
   container.replaceChildren();
   container.className = 'fields';
+  if (graphic) { graphicsUI.inspectLayer(container,graphic); return; }
   if (!item) {
-    container.textContent = 'Select a clip, title, or sound on the timeline.';
+    container.textContent = 'Select a clip, title, graphic or sound on the timeline.';
     return;
   }
   const field = (label,type,value,apply,limits={}) => {
@@ -720,6 +791,7 @@ function inspect() {
     }
     if(title.caption) addSelect(container,'Caption animation',title.captionStyle || '',
       [['','Use clip setting'],...captionStyles],value=>{title.captionStyle=value;});
+    if(title.caption) graphicsUI.inspectCaptionStyle(container,title);
   }
   if (title?.motion) {
     const label=document.createElement('label');
@@ -1280,7 +1352,7 @@ function refresh() {
   if (document.activeElement !== $('project')) $('project').value = project.name;
   $('duration').textContent = timecode(total());
   $('clip-count').textContent = project.clips.length + (project.clips.length === 1 ? ' clip' : ' clips');
-  for (const id of ['ruler','person-track','title-track','video-track','sound-track']) {
+  for (const id of ['ruler','person-track','graphics-track','title-track','video-track','sound-track']) {
     const lane=$(id);
     lane.style.minWidth=Math.max(600,(total()+3)*pixels)+'px';
     lane.style.backgroundImage=`repeating-linear-gradient(90deg,transparent 0 ${pixels*2-1}px,#34363f ${pixels*2-1}px ${pixels*2}px)`;
@@ -1292,6 +1364,7 @@ function refresh() {
     $('ruler').append(tick);
   }
   renderTrack('person-track',project.clips.filter(tracked));
+  renderTrack('graphics-track',graphics());
   renderTrack('title-track',project.titles);
   renderTrack('video-track',project.clips);
   renderTrack('sound-track',sounds());
@@ -1304,7 +1377,8 @@ function refresh() {
   renderFusionControls();
   renderDeliverControls();
   $('timeline-zoom').value=String(pixels);
-  $('duplicate').disabled=![...project.clips,...project.titles,...sounds()].some(item=>item.id===selected);
+  $('duplicate').disabled=![...project.clips,...project.titles,...sounds(),...graphics()].some(item=>item.id===selected);
+  graphicsUI.refresh();
   $('undo').disabled = history.length === 0;
   seek(position);
 }
@@ -1366,7 +1440,8 @@ $('duplicate').onclick=()=>{
   const clip=project.clips.find(item=>item.id===selected);
   const title=project.titles.find(item=>item.id===selected);
   const sound=sounds().find(item=>item.id===selected);
-  const source=clip||title||sound;
+  const graphic=graphics().find(item=>item.id===selected);
+  const source=clip||title||sound||graphic;
   if(!source)return;
   const videoCopy=clip?duplicateTimelineClip(project,assets,project.ratio,clip.id):null;
   if(clip&&!videoCopy)return report('The clip could not be duplicated there.');
@@ -1376,6 +1451,7 @@ $('duplicate').onclick=()=>{
       project.clips=videoCopy.clips;
       selected=videoCopy.id;position=videoCopy.start;
     } else if(title){copy.start=title.start+title.length;project.titles.push(copy);}
+    else if(graphic){copy.start=graphic.start+graphic.length;project.layers=[...graphics(),copy];}
     else {copy.start=sound.start+sound.length;project.sounds=[...sounds(),copy];}
     if(!clip){selected=copy.id;position=copy.start;}
   });
@@ -1390,6 +1466,7 @@ $('delete').onclick = () => {
     if(deletingVideo)project.clips=videoClips;
     project.titles = project.titles.filter(item => item.id !== selected);
     project.sounds = sounds().filter(item=>item.id!==selected);
+    if(project.layers)project.layers = graphics().filter(item=>item.id!==selected);
     selected = undefined;
   });
 };
@@ -1418,6 +1495,10 @@ $('add-title').onclick = () => {
   });
   if (!exporting) tab('edit');
 };
+const graphicsUI=installGraphicsUI({
+  get project(){return project;},get position(){return position;},get selected(){return selected;},
+  select:id=>{selected=id;},change,draw,refresh,report,tab,assets,canvas,recordEdit:()=>recordEdit(),save:()=>save(),
+});
 for (const button of document.querySelectorAll('[data-tab]')) button.onclick = () => tab(button.dataset.tab);
 $('auto-captions').onclick = async () => {
   const sources = [...new Set(project.clips.map(clip=>clip.asset))].map(id=>assets.get(id)).filter(asset=>asset?.kind==='video');
