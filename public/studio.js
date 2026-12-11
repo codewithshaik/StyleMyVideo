@@ -48,6 +48,7 @@ for(const [id,label] of Object.entries({generate:'✦ Gen',edit:'☷ Edit',effec
 }
 const canvas = $('canvas');
 const guides=document.getElementById('guides');
+document.getElementById('whisper-model').onchange=event=>{project.whisperModel=event.target.value;void save();};
 let lastCutout;
 const ctx = canvas.getContext('2d');
 let pixels = 50;
@@ -1648,6 +1649,7 @@ function refresh() {
   if (guides.width !== w || guides.height !== h) { guides.width = w; guides.height = h; }
   $('ratio').value = project.ratio;
   $('safe-zone').value = project.safeZone || 'none';
+  $('whisper-model').value = project.whisperModel || 'tiny';
   $('safe-avoid').checked = Boolean(project.safeAvoid);
   paintSafeZones(guides.getContext('2d'),project.safeZone||'none',w,h);
   if (document.activeElement !== $('project')) $('project').value = project.name;
@@ -1834,7 +1836,7 @@ $('auto-captions').onclick = async () => {
     for (const [index,asset] of sources.entries()) {
       report('Transcribing clip ' + (index+1) + ' of ' + sources.length + ' on this Mac…');
       const blob = await fetch(asset.url).then(response=>response.blob());
-      const {words} = await fetch('/api/transcribe',{
+      const {words} = await fetch('/api/transcribe?model='+encodeURIComponent(project.whisperModel||$('whisper-model').value),{
         method:'POST',headers:{'Content-Type':'application/octet-stream'},body:blob,
       }).then(responseJson);
       transcripts.set(asset.id,words);

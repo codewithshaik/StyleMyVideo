@@ -112,7 +112,7 @@ async function submit(req, res) {
 const server = createServer(async (req,res) => {
   try {
     if (req.headers.host !== host + ':' + port) throw new RequestError(403,'Use ' + origin + ' to open Style My Video.');
-    const {pathname} = new URL(req.url,origin);
+    const {pathname,searchParams} = new URL(req.url,origin);
     if (pathname === '/api/config' && req.method === 'GET') {
       return json(res,200,{configured:Boolean(key),model:model.name,localReady:await localEngineReady()});
     }
@@ -130,7 +130,7 @@ const server = createServer(async (req,res) => {
       if (req.headers.origin !== origin || req.headers['content-type'] !== 'application/octet-stream') {
         throw new RequestError(403,'Request must originate from Style My Video.');
       }
-      return json(res,200,{words:await transcribe(req)});
+      return json(res,200,{words:await transcribe(req,searchParams.get('model')||'tiny')});
     }
     if (pathname === '/api/generate' && req.method === 'POST') return await submit(req,res);
     const match = pathname.match(/^\/api\/generate\/([a-f0-9-]+)(\/video)?$/);

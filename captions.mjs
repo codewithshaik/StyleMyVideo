@@ -10,8 +10,15 @@ const script = fileURLToPath(new URL('./transcribe.py',import.meta.url));
 const limit = 80 * 1024 * 1024;
 const runFile = promisify(execFile);
 let busy = false;
+export const whisperModels = {
+  tiny:'mlx-community/whisper-tiny',
+  base:'mlx-community/whisper-base-mlx',
+  small:'mlx-community/whisper-small-mlx',
+  turbo:'mlx-community/whisper-large-v3-turbo',
+};
 
-export async function transcribe(req) {
+export async function transcribe(req, model = 'tiny') {
+  const repo = whisperModels[model] || whisperModels.tiny;
   if (busy) throw Object.assign(new Error('A caption job is already running.'),{status:409});
   if (Number(req.headers['content-length'] || 0) > limit) {
     throw Object.assign(new Error('Auto captions accept up to 80 MB per clip.'),{status:413});
@@ -31,7 +38,7 @@ export async function transcribe(req) {
         await file.writeFile(chunk);
       }
     } finally { await file.close(); }
-    const options = {cwd:dir,timeout:6*60*1000,maxBuffer:1024*1024,
+    const options = {cwd:dir,timeout:(model==='turbo'||model==='small'?20:6)*60*1000,maxBuffer:1024*1024,
       env:{...process.env,PATH:[runtime,process.env.PATH].join(delimiter),
         HF_HOME:join(runtime,'huggingface'),HF_HUB_DISABLE_XET:'1'}};
     try {
@@ -40,7 +47,7 @@ export async function transcribe(req) {
       if (error.stderr?.includes('matches no streams')) return [];
       throw error;
     }
-    await runFile(python,[script,wav,output],options);
+    await runFile(python,[script,wav,output,repo],options);
     return JSON.parse(await readFile(output,'utf8'));
   } catch (error) {
     if (error.status) throw error;

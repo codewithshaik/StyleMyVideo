@@ -84,3 +84,4 @@ canvas.picking{cursor:crosshair}
 .onset{position:absolute;bottom:0;width:2px;height:9px;background:#ff8a3d;border-radius:1px;pointer-events:none}.audio-thumb{height:62px;display:grid;place-items:center;font-size:26px;background:#272a2e}
 
 .stage>canvas{grid-area:1/1}#guides{pointer-events:none;background:transparent!important;box-shadow:none!important}.viewer-head{gap:6px}.viewer-head h2{margin-right:auto}.safe-avoid{font-size:11px;color:var(--muted);display:flex;gap:4px;align-items:center}
+.whisper-model{display:grid;gap:4px;font-size:11px;margin:0 12px 8px;color:var(--muted)}.word-timing{display:grid;grid-template-columns:1fr 70px;gap:4px 6px;align-items:center;max-height:260px;overflow:auto;font-size:11px}.word-timing input{width:100%;padding:3px 5px}

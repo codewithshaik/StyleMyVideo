@@ -8,7 +8,10 @@ import {builtInTemplates, applyTemplate, captureTemplate} from './templates.js';
 import {exportProject, parseProject, missingAssets, applyBrand, defaultBrand} from './project-io.js';
 
 const el = (tag, props = {}, ...children) => {
-  const node = Object.assign(document.createElement(tag), props);
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key.includes('-')) node.setAttribute(key, String(value)); else node[key] = value;
+  }
   node.append(...children.filter(child => child !== undefined && child !== null));
   return node;
 };
@@ -401,7 +404,41 @@ export function installGraphicsUI(api) {
       styleEditor(box, cue.kit, true);
     }
     container.append(box);
+    wordTimingEditor(container, cue);
+  }
+
+  // Edit each word's text and start time (seconds from the caption start).
+  function wordTimingEditor(container, cue) {
+    const words = cue.words?.length ? cue.words : String(cue.text || '').split(/\s+/).filter(Boolean).map((text, i, all) => ({text, start:+(cue.length * i / all.length).toFixed(2)}));
+    if (!words.length) return;
+    const box = el('fieldset');
+    box.append(el('legend', {textContent:'Word timing'}));
+    box.append(el('p', {className:'grade-note', textContent:'Fix a word or move when it appears. Times are seconds from the start of this caption.'}));
+    const grid = el('div', {className:'word-timing'});
+    const commit = next => api.change(() => { cue.words = normaliseWords(next, cue.length); cue.text = cue.words.map(w => w.text).join(' '); });
+    words.forEach((word, index) => {
+      const text = el('input', {value:word.text, 'aria-label':`Word ${index + 1}`});
+      text.onchange = () => commit(words.map((w, i) => i === index ? {...w, text:text.value.trim() || w.text} : w));
+      const time = el('input', {type:'number', step:'0.01', min:'0', max:String(cue.length), value:String(Number(word.start).toFixed(2)), 'aria-label':`Word ${index + 1} start`});
+      time.onchange = () => commit(words.map((w, i) => i === index ? {...w, start:Number(time.value)} : w));
+      grid.append(text, time);
+    });
+    box.append(grid);
+    const row = el('div', {className:'graphics-grid'});
+    row.append(el('button', {type:'button', textContent:'Spread words evenly', onclick:() => commit(words.map((w, i) => ({...w, start:cue.length * i / words.length})))}));
+    row.append(el('button', {type:'button', textContent:'All words 0.1 s earlier', onclick:() => commit(words.map(w => ({...w, start:w.start - .1})))}));
+    row.append(el('button', {type:'button', textContent:'All words 0.1 s later', onclick:() => commit(words.map(w => ({...w, start:w.start + .1})))}));
+    box.append(row);
+    container.append(box);
   }
 
   return {refresh:renderLibrary, inspectLayer, inspectCaptionStyle};
+}
+
+// Keeps words in order, inside the caption, and at least a frame apart.
+export function normaliseWords(words, length) {
+  const out = words.filter(w => String(w.text || '').trim()).map(w => ({...w, text:String(w.text).trim(), start:Math.round(Math.min(Math.max(0, Number(w.start) || 0), Math.max(0, length - .04)) * 100) / 100}));
+  out.sort((a, b) => a.start - b.start);
+  for (let i = 1; i < out.length; i++) if (out[i].start < out[i - 1].start + .04) out[i].start = Math.round((out[i - 1].start + .04) * 100) / 100;
+  return out;
 }
