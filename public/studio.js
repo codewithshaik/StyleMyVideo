@@ -12,6 +12,7 @@ import {loadBundledFonts,registerUserFont} from './fonts.js';
 import {activeLayers,paintBand,paintLayout} from './layers.js';
 import {paintWords} from './kinetic.js';
 import {installGraphicsUI} from './graphics-ui.js';
+import {transitionKinds,transitionAt,paintTransition} from './transitions.js';
 
 const $ = id => document.getElementById(id);
 const inspector=document.querySelector('.inspector');
@@ -366,6 +367,12 @@ function draw() {
       paintColorGrade(ctx,clip.grade);
       if(layers)paintColorGrade(layers.subject.getContext('2d'),clip.grade);
     }
+  }
+  const transition=transitionAt(project.clips,position);
+  if(transition){
+    if(snapshotCanvas.width!==w||snapshotCanvas.height!==h){snapshotCanvas.width=w;snapshotCanvas.height=h;}
+    const copy=snapshotCanvas.getContext('2d');copy.clearRect(0,0,w,h);copy.drawImage(canvas,0,0);
+    paintTransition(ctx,snapshotCanvas,transition,{w,h,createCanvas:surfaceCanvas});
   }
   const liveLayers=activeLayers(graphics(),position);
   pauseLayerVideos(position);
@@ -835,6 +842,10 @@ function inspect() {
   },{min:0,max:Math.max(0,(assets.get(clip.asset)?.duration ?? clip.length)-.1),step:'any',required:true});
   if (clip) {
     const index = project.clips.indexOf(clip);
+    if (index > 0) {
+      addSelect(container,'Transition into this clip',clip.transition?.type || 'none',transitionKinds,value=>{clip.transition={duration:.4,...clip.transition,type:value};});
+      if (clip.transition?.type && clip.transition.type!=='none') field('Transition duration (s)','number',clip.transition.duration ?? .4,value=>{clip.transition={...clip.transition,duration:value};},{min:.04,max:3,step:.01});
+    }
     for (const [label, direction] of [['Move earlier',-1],['Move later',1]]) {
       const neighbor = index + direction;
       const button = document.createElement('button');
