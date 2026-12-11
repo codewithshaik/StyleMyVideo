@@ -211,7 +211,23 @@ function syncSounds() {
     const skip=Math.max(0,position-cue.start);
     const remaining=Math.min(cue.length,source.buffer.duration)-skip;
     if (remaining<=0) continue;
-    gain.gain.value=clamp(Number(cue.gain??1),0,1);
+    const level=clamp(Number(cue.gain??1),0,1),startAt=now+Math.max(0,cue.start-position);
+    gain.gain.value=level;
+    const fadeIn=Math.max(0,Number(cue.fadeIn)||0),fadeOut=Math.max(0,Number(cue.fadeOut)||0);
+    const end=Math.min(cue.length,source.buffer.duration);
+    const at=time=>startAt+time-skip;
+    gain.gain.setValueAtTime(fadeIn>skip?level*(skip/fadeIn):level,now);
+    if(fadeIn>skip)gain.gain.linearRampToValueAtTime(level,at(fadeIn));
+    if(cue.duck){
+      const duckLevel=level*clamp(Number(cue.duckLevel??.35),0,1);
+      for(const title of project.titles.filter(t=>t.caption||t.duckSource)){
+        const s0=title.start-cue.start,s1=title.start+title.length-cue.start;
+        if(s1<=skip||s0>=end)continue;
+        gain.gain.setTargetAtTime(duckLevel,at(Math.max(skip,s0-.1)),.06);
+        gain.gain.setTargetAtTime(level,at(Math.min(end,s1+.05)),.15);
+      }
+    }
+    if(fadeOut>0&&end-fadeOut>skip){gain.gain.setValueAtTime(level,at(end-fadeOut));gain.gain.linearRampToValueAtTime(0,at(end));}
     panner.pan.value=clamp(Number(cue.pan??0),-1,1);
     source.connect(gain);
     gain.connect(panner);panner.connect(audioMaster);
@@ -256,6 +272,8 @@ function pauseLayerVideos(position){
   for(const [id,video] of layerVideos){if(!live.has(id)&&!video.paused)video.pause();}
 }
 function surfaceCanvas(width,height){const c=document.createElement('canvas');c.width=width;c.height=height;return c;}
+const clipSpeed=clip=>clamp(Number(clip?.speed)||1,.1,8);
+const sourceRoom=clip=>Math.max(.1,((assets.get(clip.asset)?.duration??clip.length)-clip.offset)/(clip.freeze?1e-9:clipSpeed(clip)));
 function draw() {
   const {width:w, height:h} = canvas;
   ctx.fillStyle = '#090a0d';
@@ -268,12 +286,15 @@ function draw() {
   const video = asset?.kind === 'video' ? source : undefined;
   setActiveVideo(video);
   if (video?.readyState >= 2) {
-    const target = clip.offset + position - clip.start;
-    if (Math.abs(video.currentTime - target) > (animation ? .3 : .025)) video.currentTime = target;
+    const speed=clipSpeed(clip);
+    const target = clip.freeze ? clip.offset : clip.offset + (position - clip.start)*speed;
+    if (Math.abs(video.playbackRate-speed)>.001) video.playbackRate=speed;
+    if (Math.abs(video.currentTime - target) > (animation && !clip.freeze ? .3*Math.max(1,speed) : .025)) video.currentTime = target;
     if (audioContext) routeAudio(video,clip);
-    if (animation && video.paused) {
+    if (animation && video.paused && !clip.freeze) {
       void video.play().catch(() => {});
     }
+    if (clip.freeze && !video.paused) video.pause();
   }
   let transformSaved=false;
   if(clip){
@@ -738,7 +759,7 @@ function installSegmentGestures(segment,trackId,item,asset) {
           delta = (e.clientX-initial.x)/pixels;
           let nextStart=initial.start,nextLength=initial.length;
           if (edge === 'right') {
-            const max=videoClip ? Math.max(.1,(asset?.duration||initial.length)-initial.offset) : 300;
+            const max=videoClip ? (item.freeze?300:Math.max(.1,((asset?.duration||initial.length)-initial.offset)/clipSpeed(item))) : 300;
             nextLength=Math.max(.1,Math.min(max,initial.length+delta));
           } else if(videoClip) {
             const index=project.clips.indexOf(item);
@@ -805,7 +826,7 @@ function trimItem(trackId,item,edge,delta) {
     if (index<0) return;
     const asset=assets.get(item.asset);
     if (edge==='right') {
-      const max=Math.max(.1,(asset?.duration||item.length)-item.offset);
+      const max=item.freeze?300:sourceRoom(item);
       delta=clamp(delta,.1-item.length,max-item.length);
     } else {
       const previous=project.clips[index-1];
@@ -893,12 +914,22 @@ function inspect() {
   if (title || sound) field('Start (seconds)','number',item.start,value => { item.start = value; },{min:0,max:300,step:'any',required:true});
   field('Duration (seconds)','number',item.length,value => {
     if(clip){
-      const limit=Math.max(.1,(assets.get(clip.asset)?.duration??item.length)-clip.offset);
+      const limit=clip.freeze?300:Math.min(300,sourceRoom(clip));
       const next=Math.max(.1,Math.min(limit,value));
       const clips=trimTimelineClip(project,assets,project.ratio,clip.id,'right',next-clip.length);
       if(clips)project.clips=clips;else report('The clip could not be trimmed to that duration.');
     } else item.length=value;
-  },{min:.1,max:clip ? Math.max(.1,(assets.get(clip.asset)?.duration ?? item.length) - clip.offset) : 60,step:'any',required:true});
+  },{min:.1,max:clip ? (clip.freeze?300:Math.min(300,sourceRoom(clip))) : 300,step:'any',required:true});
+  if (clip && assets.get(clip.asset)?.kind==='video') {
+    addSelect(container,'Speed',String(clipSpeed(clip)),[['0.25','0.25× slow motion'],['0.5','0.5×'],['0.75','0.75×'],['1','1× normal'],['1.25','1.25×'],['1.5','1.5×'],['2','2×'],['3','3×'],['4','4×']],value=>{
+      const next=Number(value),previous=clipSpeed(clip);
+      const length=Math.max(.1,clip.length*previous/next);
+      clip.speed=next;
+      const clips=trimTimelineClip(project,assets,project.ratio,clip.id,'right',length-clip.length);
+      if(clips)project.clips=clips.map(item=>item.id===clip.id?{...item,speed:next}:item);
+    });
+    addSelect(container,'Freeze frame',clip.freeze?'on':'off',[['off','Play normally'],['on','Hold the first frame']],value=>{clip.freeze=value==='on';});
+  }
   if (clip) field('Source in (seconds)','number',clip.offset,value => {
     const duration=assets.get(clip.asset)?.duration??clip.length;
     const nextOffset=Math.max(0,Math.min(duration-.1,value));
@@ -1374,6 +1405,15 @@ function renderAudioControls(){
   toggle.append(mute,'Mute '+(clip?'source audio':'sound effect'));panel.append(toggle);
   rangeControl(panel,clip?'Volume':'Gain',clip?(clip.volume??1):(sound.gain??1),0,clip?2:1,.01,value=>update(clip?'volume':'gain',value),finish);
   rangeControl(panel,'Stereo pan',clip?(clip.pan??0):(sound.pan??0),-1,1,.01,value=>update('pan',value),finish,value=>`${value<0?'L ':value>0?'R ':''}${Math.abs(Number(value)).toFixed(2)}`);
+  if(sound){
+    rangeControl(panel,'Fade in',sound.fadeIn??0,0,Math.min(5,sound.length),.05,value=>update('fadeIn',value),finish,value=>`${Number(value).toFixed(2)} s`);
+    rangeControl(panel,'Fade out',sound.fadeOut??0,0,Math.min(5,sound.length),.05,value=>update('fadeOut',value),finish,value=>`${Number(value).toFixed(2)} s`);
+    const duck=document.createElement('label');duck.className='layer-toggle';
+    const duckBox=document.createElement('input');duckBox.type='checkbox';duckBox.checked=Boolean(sound.duck);
+    duckBox.onchange=()=>change(()=>{sound.duck=duckBox.checked;});
+    duck.append(duckBox,'Duck under captions (lower this while someone speaks)');panel.append(duck);
+    if(sound.duck)rangeControl(panel,'Ducked level',sound.duckLevel??.35,0,1,.01,value=>update('duckLevel',value),finish,value=>`${Math.round(value*100)}%`);
+  }
 }
 function renderFusionControls(){
   const panel=$('fusion-controls');panel.replaceChildren();
