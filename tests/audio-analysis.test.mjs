@@ -47,3 +47,12 @@ test('every synthesized SFX is finite and audible',()=>{
     assert.ok(peak>.1&&peak<=1,kind+' '+peak);
   }
 });
+
+import {waveformPeaks} from '../public/audio-analysis.js';
+test('waveformPeaks returns per-bucket peaks inside a window',()=>{
+  const s=new Float32Array(1000);s[150]=.5;s[650]=-.9;
+  const p=waveformPeaks(s,1000,4);
+  assert.deepEqual([...p].map(v=>Math.round(v*10)/10),[.5,0,.9,0]);
+  const q=waveformPeaks(s,1000,2,.5,1);
+  assert.equal(Math.round(q[0]*10)/10,.9);
+});

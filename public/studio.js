@@ -17,7 +17,7 @@ import {installGraphicsUI} from './graphics-ui.js';
 import {transitionKinds,transitionAt,paintTransition} from './transitions.js';
 import {maskShapes,defaultMask,paintMaskedFrame,silhouette} from './masks.js';
 import {clipLooks,lookDefaults,paintClipLooks} from './clipfx.js';
-import {detectOnsets,estimateTempo,clipOnsetsToTimeline,snapItems,mixToMono} from './audio-analysis.js';
+import {waveformPeaks,detectOnsets,estimateTempo,clipOnsetsToTimeline,snapItems,mixToMono} from './audio-analysis.js';
 
 const $ = id => document.getElementById(id);
 const inspector=document.querySelector('.inspector');
@@ -722,6 +722,7 @@ function renderTrack(id, items) {
     segment.style.left = item.start * pixels + 'px';
     segment.style.width = Math.max(item.sound ? 12 : 4,item.length * pixels) + 'px';
     if (id !== 'person-track' && asset?.kind === 'image' && sample.includes(asset)) segment.style.backgroundImage = 'linear-gradient(#0005,#0009),url(' + asset.url + ')';
+    if ((id === 'sound-track' && asset) || (id === 'video-track' && asset?.kind === 'video')) waveformBackground(segment,item,asset,id==='video-track');
     segment.onclick = event => {
       if (movedSegments.has(segment)) { movedSegments.delete(segment); return; }
       if (exporting) return;
@@ -735,6 +736,27 @@ function renderTrack(id, items) {
     if (id !== 'person-track') installSegmentGestures(segment,id,item,asset);
     track.append(segment);
   }
+}
+const waveformCache=new Map(),waveformPending=new Set();
+function waveformBackground(segment,item,asset,overlay){
+  const buffer=decodedAudio.get(asset.id);
+  if(!buffer){
+    if(!waveformPending.has(asset.id)){waveformPending.add(asset.id);void decodeAudioAsset(asset).then(()=>refresh()).catch(()=>{});}
+    return;
+  }
+  const width=Math.max(12,Math.min(4000,Math.round(item.length*pixels))),speed=item.sound?1:clipSpeed(item);
+  const from=item.offset||0,to=from+item.length*speed,key=[asset.id,width,from,to].join(':');
+  let url=waveformCache.get(key);
+  if(!url){
+    const data=buffer.getChannelData(0),peaks=waveformPeaks(data,buffer.sampleRate,Math.ceil(width/2),from,to);
+    const c=document.createElement('canvas');c.width=width;c.height=44;const g=c.getContext('2d');
+    g.fillStyle=overlay?'rgba(160,240,255,.5)':'rgba(255,214,120,.75)';
+    peaks.forEach((v,i)=>{const hgt=Math.max(1,Math.min(1,v*1.4)*40);g.fillRect(i*2,22-hgt/2,1.4,hgt);});
+    url=c.toDataURL();if(waveformCache.size>300)waveformCache.clear();waveformCache.set(key,url);
+  }
+  segment.style.backgroundImage=(overlay?'':'linear-gradient(#0004,#0004),')+'url('+url+')';
+  segment.style.backgroundSize='100% 100%';
+  segment.classList.add('has-wave');
 }
 const movedSegments = new WeakSet();
 function installSegmentGestures(segment,trackId,item,asset) {
@@ -1340,6 +1362,18 @@ function recordEdit(){
 function renderBeatControls(panel){
   const box=document.createElement('fieldset');const legend=document.createElement('legend');legend.textContent='Master and beat sync';box.append(legend);
   addSelect(box,'Master loudness',project.master||'natural',[['natural','Natural'],['punchy','Punchy social'],['hot','Hot and compressed'],['off','No processing']],value=>{project.master=value;applyMaster();});
+  const sting=document.createElement('button');sting.textContent='Add outro sting';sting.title='Fades music out, leaves a beat of silence and hits a sting at the outro';
+  sting.onclick=()=>{
+    const end=total();if(!end)return report('Add something to the timeline first.');
+    const outro=graphics().find(layer=>layer.type==='outro');
+    const at=Math.max(0,outro?outro.start:end-1.6);
+    change(()=>{
+      for(const cue of sounds())if(cue.asset&&cue.start<at&&cue.start+cue.length>at-.35){cue.length=Math.max(.2,at-.35-cue.start);cue.fadeOut=Math.max(cue.fadeOut||0,.3);}
+      project.sounds=[...sounds().filter(cue=>!cue.outroSting),{...soundCue('sting',at),outroSting:true}];
+    });
+    report('Outro sting added at '+timecode(at)+'.');
+  };
+  box.append(sting);
   const onsets=project.onsets||[];
   const info=document.createElement('p');info.className='grade-note';
   info.textContent=onsets.length?`${onsets.length} audio onsets marked on the ruler${project.tempo?` · about ${project.tempo} BPM`:''}.`:'Find the hits in your clips\' audio, then snap cuts, text pops and SFX to them.';

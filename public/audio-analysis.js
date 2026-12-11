@@ -89,3 +89,17 @@ export function mixToMono(buffer) {
   for (let c = 0; c < channels; c++) { const data = buffer.getChannelData(c); for (let i = 0; i < out.length; i++) out[i] += data[i] / channels; }
   return out;
 }
+
+// Peak envelope for drawing a waveform: `buckets` max-abs values for samples in [from,to) seconds.
+export function waveformPeaks(samples, sampleRate, buckets, from = 0, to = samples.length / sampleRate) {
+  const out = new Float32Array(Math.max(1, buckets | 0));
+  const a = Math.max(0, Math.floor(from * sampleRate)), b = Math.min(samples.length, Math.ceil(to * sampleRate));
+  const per = Math.max(1, (b - a) / out.length);
+  for (let k = 0; k < out.length; k++) {
+    let peak = 0;
+    const end = Math.min(b, Math.floor(a + (k + 1) * per));
+    for (let i = Math.floor(a + k * per); i < end; i++) { const v = Math.abs(samples[i]); if (v > peak) peak = v; }
+    out[k] = peak;
+  }
+  return out;
+}
