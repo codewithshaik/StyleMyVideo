@@ -17,7 +17,7 @@ const mediaHosts = new Set(['cdn.muapi.ai','api.muapi.ai','d3adwkbyhxyrtq.cloudf
 const port = Number(process.env.PORT || 4173);
 const host = '127.0.0.1';
 const origin = 'http://' + host + ':' + port;
-const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.mjs':'text/javascript; charset=utf-8','.wasm':'application/wasm','.tflite':'application/octet-stream'};
+const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.mjs':'text/javascript; charset=utf-8','.wasm':'application/wasm','.tflite':'application/octet-stream','.woff2':'font/woff2'};
 
 await build({
   entryPoints:[new URL('./public/elah-engine-entry.js',import.meta.url).pathname],
@@ -173,7 +173,7 @@ const server = createServer(async (req,res) => {
       return json(res,200,{ready:Boolean(job.output)});
     }
     const file = pathname === '/' ? '/index.html' : pathname;
-    if (req.method !== 'GET' || !/^\/(?:[a-z]+(?:-[a-z]+)*\.(?:html|css|js)|media\/[a-z]+\.jpg|vision\/(?:vision_bundle\.mjs|person\.tflite|vision_wasm_(?:nosimd_)?internal\.(?:js|wasm)))$/.test(file)) {
+    if (req.method !== 'GET' || !/^\/(?:[a-z]+(?:-[a-z]+)*\.(?:html|css|js)|media\/[a-z]+\.jpg|fonts\/[a-z]+(?:-[a-z]+)*-[0-9]{3}-(?:normal|italic)\.woff2|vision\/(?:vision_bundle\.mjs|person\.tflite|vision_wasm_(?:nosimd_)?internal\.(?:js|wasm)))$/.test(file)) {
       throw new RequestError(404,'Page not found.');
     }
     const content = await readFile(new URL('./public' + file,import.meta.url));

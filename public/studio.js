@@ -8,6 +8,7 @@ import {loadPersonModel,personLayer,drawPersonCircle,drawPersonOutline} from './
 import {editorialSequence,motionStyles,soundStyles,soundCue,soundBuffer,paintEditorial,motionUsesPlate,motionPunch} from './motion.js';
 import {interpolateTransform,setTransformKeyframe,normalizeTransform} from './compositing.js';
 import {easingNames} from './keyframes.js';
+import {loadBundledFonts,registerUserFont} from './fonts.js';
 
 const $ = id => document.getElementById(id);
 const inspector=document.querySelector('.inspector');
@@ -1497,6 +1498,13 @@ $('files').onchange = async () => {
   for (const file of $('files').files) {
     if (exporting) break;
     try {
+      if (/\.(?:woff2?|ttf|otf)$/i.test(file.name)) {
+        const font=await registerUserFont(file.name,await file.arrayBuffer());
+        if (db) await stored('readwrite',store=>store.put({name:file.name,blob:file},'font:'+font.id));
+        report('Added font '+font.family+'. It is now available in text and caption styles.');
+        refresh();
+        continue;
+      }
       await importAsset(file,file.name);
       report('Imported ' + file.name);
     } catch (error) { report(error.message); }
@@ -1523,6 +1531,7 @@ $('export').onclick = async () => {
     }catch(error){return report(error.message);}
   }
   stop();
+  await loadBundledFonts();
   exporting = true;
   const restore = position;
   const controls = Array.from(document.querySelectorAll('button,input,textarea,select'));
@@ -1644,7 +1653,10 @@ try {
   previousCut=await stored('readonly',store=>store.get('previous-motion-cut'));
   for (const {blob,...record} of records) assets.set(record.id,{...record,url:URL.createObjectURL(blob)});
   for (const cube of luts) registerColorCube(cube);
+  const fonts=await stored('readonly',store=>store.getAll(IDBKeyRange.bound('font:','font:\uffff')));
+  for (const font of fonts||[]) await registerUserFont(font.name,await font.blob.arrayBuffer()).catch(()=>{});
 } catch { report('Local project storage is unavailable.'); }
+void loadBundledFonts().then(failed=>{if(failed.length)report(failed.length+' bundled fonts could not load.');draw();});
 renderAssets();
 refresh();
 void Promise.allSettled([...assets.values()].map(load)).then(draw);
