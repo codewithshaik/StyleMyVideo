@@ -15,8 +15,7 @@ await writeFile(out + 'api/config', JSON.stringify({static: true, configured: fa
 
 // One base URL for canonical links, Open Graph, robots.txt and the sitemap.
 const config = JSON.parse(await readFile(new URL('./site.config.json', import.meta.url), 'utf8'));
-const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-const siteUrl = (process.env.SITE_URL || (vercelDomain ? `https://${vercelDomain}` : config.siteUrl)).replace(/\/+$/, '');
+const siteUrl = (process.env.SITE_URL || config.siteUrl).replace(/\/+$/, '');
 const buildDate = new Date().toISOString().slice(0, 10);
 for (const name of await readdir(out)) {
   if (!/\.(html|xml|txt|webmanifest)$/.test(name)) continue;
