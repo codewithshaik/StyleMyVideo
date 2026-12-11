@@ -5,6 +5,7 @@ import {fontOptions} from './fonts.js';
 import {easingNames, setKey, sampleTrack} from './keyframes.js';
 import {maskShapes, defaultMask} from './masks.js';
 import {builtInTemplates, applyTemplate, captureTemplate} from './templates.js';
+import {exportProject, parseProject, missingAssets, applyBrand, defaultBrand} from './project-io.js';
 
 const el = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -132,6 +133,47 @@ export function installGraphicsUI(api) {
       fields.append(numberInput('Back card tilt (°)', layout.tilt, value => setLayout('tilt', value), {min:-30, max:30, step:1}));
       body.append(fields);
     }
+
+    // Brand kit: remembered in this browser and applied to captions, text, cards and outros.
+    body.append(el('h3', {textContent:'Brand kit'}));
+    const brandKey = 'style-my-video-brand';
+    const storedBrand = () => { try { return {...defaultBrand, ...JSON.parse(localStorage.getItem(brandKey) || 'null'), ...project.brand}; } catch { return {...defaultBrand, ...project.brand}; } };
+    const brand = storedBrand();
+    const brandFields = el('div', {className:'fields'});
+    const setBrand = (key, value) => { brand[key] = value; try { localStorage.setItem(brandKey, JSON.stringify(brand)); } catch {} api.change(() => { project.brand = {...brand}; }); };
+    brandFields.append(textInput('Handle', brand.handle, value => setBrand('handle', value.trim())));
+    brandFields.append(textInput('Display name', brand.displayName, value => setBrand('displayName', value.trim())));
+    brandFields.append(colorInput('Accent colour', brand.accent, value => setBrand('accent', value)));
+    brandFields.append(labelled('Brand font', select([['', 'Keep template fonts'], ...fontOptions()], brand.font, value => setBrand('font', value))));
+    const images = [...api.assets.values()].filter(asset => asset.kind === 'image');
+    brandFields.append(labelled('Logo', select([['', 'No logo'], ...images.map(asset => [asset.id, asset.name])], brand.logo, value => setBrand('logo', value))));
+    brandFields.append(el('button', {textContent:'Apply brand to this project', onclick:() => {
+      let count = 0; api.change(() => { count = applyBrand(project, brand); });
+      api.report(count ? `Brand applied to ${count} parts of the edit.` : 'Add captions, text or an outro first, then apply the brand.');
+    }}));
+    body.append(brandFields);
+
+    // Project file: backup, move between devices, or edit with scripts and AI agents.
+    body.append(el('h3', {textContent:'Project file'}));
+    const fileRow = el('div', {className:'graphics-grid'});
+    const picker = el('input', {type:'file', accept:'.json,application/json', hidden:true});
+    picker.onchange = async () => {
+      const file = picker.files?.[0]; picker.value = '';
+      if (!file) return;
+      try {
+        const next = parseProject(await file.text());
+        api.replaceProject(next);
+        const missing = missingAssets(next, new Set(api.assets.keys()));
+        api.report(missing.length ? `Project opened. ${missing.length} media file(s) are not on this device yet; import them to relink.` : 'Project opened.');
+      } catch (error) { api.report(error.message); }
+    };
+    fileRow.append(el('button', {textContent:'Save project file (.json)', onclick:() => {
+      const blob = new Blob([exportProject(project)], {type:'application/json'});
+      const link = el('a', {href:URL.createObjectURL(blob), download:(project.name || 'project').replace(/[^a-z0-9-_ ]+/gi, '').trim().replace(/\s+/g, '-') + '.smv.json'});
+      document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+      api.report('Project file saved. Media stays on this device and is matched by ID when you reopen it.');
+    }}), el('button', {textContent:'Open project file', onclick:() => picker.click()}), picker);
+    body.append(fileRow);
   }
 
   // Small control builders. Every edit goes through api.change so undo and save work.

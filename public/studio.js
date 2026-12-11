@@ -2,6 +2,8 @@ import {paintHeadHalo} from './halo.js';
 import {editLooks,frameLooks,frameTransitions,planAutoCut,paintFrame,paintFrameTransition} from './autocut.js';
 import {loadHeadTracker,trackHead,headTrackingStatus,clipFrame,captionStyles,captionAnimation,clamp} from './tracking.js';
 import {defaultColorGrade,parseCube,colorCubes,colorCube,registerColorCube,paintColorGrade,colorGradeError,drawRgbScope,bakeCube} from './color.js';
+import {exportProject,parseProject,applyBrand} from './project-io.js';
+import {builtInTemplates,applyTemplate} from './templates.js';
 import {safeZoneOptions,avoidPoint,paintSafeZones} from './safezones.js';
 import {findSilences,cutSilences,remapItems} from './silence.js';
 import {splitTimelineClip,insertTimelineClip,trimTimelineClip,moveTimelineClip,duplicateTimelineClip,removeTimelineClip} from './timeline-engine.js';
@@ -1782,9 +1784,24 @@ $('add-title').onclick = () => {
   });
   if (!exporting) tab('edit');
 };
+function replaceProject(next){if(exporting)return;recordEdit();project=next;selected=undefined;position=0;refresh();draw();void save();}
 const graphicsUI=installGraphicsUI({
   get project(){return project;},get position(){return position;},get selected(){return selected;},
   select:id=>{selected=id;},change,draw,refresh,report,tab,assets,canvas,recordEdit:()=>recordEdit(),save:()=>save(),
+  replaceProject,
+});
+// Scripting surface for automation and AI agents: read the project, change it, re-render.
+window.styleMyVideo=Object.freeze({
+  version:1,
+  getProject:()=>structuredClone(project),
+  exportProject:()=>exportProject(project),
+  loadProject:input=>{const next=parseProject(input);replaceProject(next);return true;},
+  edit:fn=>{change(()=>fn(project));return structuredClone(project);},
+  seek:time=>{seek(Number(time)||0);return position;},
+  templates:()=>builtInTemplates.map(({id,name,description})=>({id,name,description})),
+  applyTemplate:id=>{const template=builtInTemplates.find(item=>item.id===id);if(!template)throw new Error('Unknown template '+id);change(()=>applyTemplate(project,template));return true;},
+  applyBrand:brand=>{let n=0;change(()=>{n=applyBrand(project,brand);});return n;},
+  assets:()=>[...assets.values()].map(({id,name,kind,duration})=>({id,name,kind,duration})),
 });
 for (const button of document.querySelectorAll('[data-tab]')) button.onclick = () => tab(button.dataset.tab);
 $('auto-captions').onclick = async () => {
