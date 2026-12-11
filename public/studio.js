@@ -14,6 +14,7 @@ import {paintWords} from './kinetic.js';
 import {installGraphicsUI} from './graphics-ui.js';
 import {transitionKinds,transitionAt,paintTransition} from './transitions.js';
 import {maskShapes,defaultMask,paintMaskedFrame,silhouette} from './masks.js';
+import {clipLooks,lookDefaults,paintClipLooks} from './clipfx.js';
 import {detectOnsets,estimateTempo,clipOnsetsToTimeline,snapItems,mixToMono} from './audio-analysis.js';
 
 const $ = id => document.getElementById(id);
@@ -414,6 +415,11 @@ function draw() {
       paintColorGrade(ctx,clip.grade);
       if(layers)paintColorGrade(layers.subject.getContext('2d'),clip.grade);
     }
+  }
+  if(clip?.looks?.length){
+    if(snapshotCanvas.width!==w||snapshotCanvas.height!==h){snapshotCanvas.width=w;snapshotCanvas.height=h;}
+    const copy=snapshotCanvas.getContext('2d');copy.clearRect(0,0,w,h);copy.drawImage(canvas,0,0);
+    paintClipLooks(ctx,snapshotCanvas,clip.looks,{w,h,t:position-clip.start,createCanvas:surfaceCanvas});
   }
   if(clip?.mask?.shape && clip.mask.shape!=='none'){
     if(snapshotCanvas.width!==w||snapshotCanvas.height!==h){snapshotCanvas.width=w;snapshotCanvas.height=h;}
@@ -966,6 +972,24 @@ function renderEffects() {
     label.append('Background image',selector);
     controls.append(label);
   }
+  const looks=document.createElement('fieldset');
+  const legend=document.createElement('legend');legend.textContent='Stackable looks';looks.append(legend);
+  for(const [id,name] of clipLooks){
+    const look=(clip.looks||[]).find(item=>item.id===id);
+    const row=document.createElement('label');row.className='layer-toggle';
+    const check=document.createElement('input');check.type='checkbox';check.checked=Boolean(look);
+    check.onchange=()=>change(()=>{
+      clip.looks=(clip.looks||[]).filter(item=>item.id!==id);
+      if(check.checked)clip.looks.push({id,amount:.5,...lookDefaults[id]});
+      if(!clip.looks.length)delete clip.looks;
+    });
+    row.append(check,name);looks.append(row);
+    if(look){
+      rangeControl(looks,name+' amount',look.amount??.5,0,1,.01,value=>{look.amount=value;draw();},()=>void save());
+      if(lookDefaults[id]){colorField(looks,'Shadow colour',look.color,value=>{look.color=value;});colorField(looks,'Highlight colour',look.color2,value=>{look.color2=value;});}
+    }
+  }
+  controls.append(looks);
   for (const {id,name,description} of [{id:'',name:'None',description:'Remove the clip effect.'},...effects]) {
     const button = document.createElement('button');
     button.textContent = name;
