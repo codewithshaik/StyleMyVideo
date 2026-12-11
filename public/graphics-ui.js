@@ -3,6 +3,7 @@ import {createLayer, layerTypes, layerBands, enterPresets, exitPresets, shapeKin
 import {textPresets, presetStyle, wordAnimations, revealModes, decorations, textPaths, defaultTextStyle} from './kinetic.js';
 import {fontOptions} from './fonts.js';
 import {easingNames, setKey, sampleTrack} from './keyframes.js';
+import {maskShapes, defaultMask} from './masks.js';
 
 const el = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -289,6 +290,21 @@ export function installGraphicsUI(api) {
       if (keyed) box.append(el('button', {type:'button', textContent:'Clear keyframes', onclick:() => api.change(() => { layer.tracks = {}; })}));
       box.append(labelled('Blend', select([['source-over', 'Normal'], ['screen', 'Screen'], ['multiply', 'Multiply'], ['overlay', 'Overlay'], ['lighter', 'Add'], ['difference', 'Difference']], layer.blend || 'source-over', value => set('blend', value))));
       container.append(box);
+    }
+    if (!['outro', 'fx', 'hud'].includes(layer.type)) {
+      const maskBox = el('fieldset', {}, el('legend', {textContent:'Mask'}));
+      const mask = {...defaultMask, w:.5, h:.5, ...layer.mask};
+      const setMask = (key, value) => api.change(() => { layer.mask = {...mask, [key]:value}; });
+      maskBox.append(labelled('Shape', select(maskShapes.filter(([id]) => id !== 'text'), mask.shape, value => setMask('shape', value))));
+      if (mask.shape !== 'none') {
+        maskBox.append(el('div', {className:'row'},
+          numberInput('Width (% of frame)', percent(mask.w), value => setMask('w', value / 100), {min:1, max:300, step:.5}),
+          numberInput('Height (% of width)', percent(mask.h), value => setMask('h', value / 100), {min:1, max:300, step:.5})));
+        maskBox.append(el('div', {className:'row'},
+          numberInput('Offset X (%)', percent(mask.x - .5), value => setMask('x', value / 100 + .5), {step:.5}),
+          numberInput('Offset Y (%)', percent(mask.y - .5), value => setMask('y', value / 100 + .5), {step:.5})));
+      }
+      container.append(maskBox);
     }
     const anim = el('fieldset', {}, el('legend', {textContent:'Entry and exit'}));
     anim.append(el('div', {className:'row'},

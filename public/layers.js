@@ -4,9 +4,10 @@
 import {animateProperties, easings, popScale, easingFunction} from './keyframes.js';
 import {paintWords, splitWords, presetStyle, defaultTextStyle} from './kinetic.js';
 import {fontString} from './fonts.js';
+import {maskPath, depthSplitY} from './masks.js';
 
 const clamp = (n, min = 0, max = 1) => Math.min(max, Math.max(min, Number.isFinite(n) ? n : min));
-export const layerBands = [['back','Behind everything (over the clip)'],['behind','Behind the person'],['front','In front of the person'],['top','Top overlay']];
+export const layerBands = [['back','Behind everything (over the clip)'],['behind','Behind the person'],['split','Behind the head, in front of the body'],['front','In front of the person'],['top','Top overlay']];
 export const enterPresets = [['none','None'],['fade','Fade'],['pop','Pop'],['slide-up','Slide up'],['slide-down','Slide down'],['slide-left','Slide from right'],['slide-right','Slide from left'],['blur','Blur in'],['zoom','Zoom in'],['wipe','Wipe'],['spin','Spin in'],['drop','Drop + bounce']];
 export const exitPresets = [['none','None'],['fade','Fade'],['pop','Pop out'],['slide-up','Slide up'],['slide-down','Slide down'],['blur','Blur out'],['zoom','Zoom out'],['wipe','Wipe']];
 export const shapeKinds = [['rect','Rectangle'],['round','Rounded rectangle'],['ellipse','Ellipse'],['star','Star'],['burst','Star burst'],['cross','Cross'],['line','Bar'],['arrow','Arrow'],['bang','Exclamation marks'],['ring','Ring']];
@@ -349,6 +350,10 @@ export function paintLayer(ctx, layer, position, env) {
   const blur = (props.blur || 0) + motion.blur;
   if (blur > .3 && 'filter' in ctx) ctx.filter = `blur(${(blur * env.unit / 1080).toFixed(2)}px)`;
   if (motion.wipe < 1) { ctx.beginPath(); ctx.rect(-env.w, -env.h, env.w * 2 * motion.wipe, env.h * 2); ctx.clip(); }
+  if (layer.mask?.shape && layer.mask.shape !== 'none' && layer.mask.shape !== 'text') {
+    maskPath(ctx, layer.mask, ((layer.mask.x ?? .5) - .5) * env.w, ((layer.mask.y ?? .5) - .5) * env.h, (layer.mask.w ?? .5) * env.w, (layer.mask.h ?? .5) * env.w, env.unit);
+    ctx.clip();
+  }
   painters[layer.type]?.(ctx, layer, t, env);
   ctx.restore();
   return true;
@@ -356,7 +361,20 @@ export function paintLayer(ctx, layer, position, env) {
 
 export function paintBand(ctx, layers, band, position, env) {
   let painted = 0;
-  for (const layer of layers) if ((layer.z || 'front') === band && paintLayer(ctx, layer, position, env)) painted++;
+  const splitY = depthSplitY(env.face, env.h);
+  for (const layer of layers) {
+    const z = layer.z || 'front';
+    if (z === 'split' && (band === 'behind' || band === 'front')) {
+      // Upper part behind the person (behind the head), lower part in front (in front of the body).
+      ctx.save(); ctx.beginPath();
+      if (band === 'behind') ctx.rect(0, 0, env.w, splitY); else ctx.rect(0, splitY, env.w, env.h - splitY);
+      ctx.clip();
+      if (paintLayer(ctx, layer, position, env)) painted++;
+      ctx.restore();
+      continue;
+    }
+    if (z === band && paintLayer(ctx, layer, position, env)) painted++;
+  }
   return painted;
 }
 

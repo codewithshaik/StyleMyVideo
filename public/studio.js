@@ -13,6 +13,7 @@ import {activeLayers,paintBand,paintLayout} from './layers.js';
 import {paintWords} from './kinetic.js';
 import {installGraphicsUI} from './graphics-ui.js';
 import {transitionKinds,transitionAt,paintTransition} from './transitions.js';
+import {maskShapes,defaultMask,paintMaskedFrame,silhouette} from './masks.js';
 
 const $ = id => document.getElementById(id);
 const inspector=document.querySelector('.inspector');
@@ -198,6 +199,8 @@ function syncSounds() {
 }
 const layerVideos=new Map();
 const layoutCanvas=document.createElement('canvas');
+const silhouetteCanvas=document.createElement('canvas');
+const blurPlate=document.createElement('canvas');
 const snapshotCanvas=document.createElement('canvas');
 function layerVideo(layer,t){
   const asset=assets.get(layer.asset);
@@ -303,6 +306,9 @@ function draw() {
         try { layers = personLayer(source,w,h,sourceTime,crop); }
         catch { trackingError=true; report('Person detection could not process this frame.'); }
       }
+      if(layers && clip.personFill){
+        layers={...layers,subject:silhouette(layers.subject,clip.personFillColor||'#000000',silhouetteCanvas)};
+      }
       const layerStatus=$('person-layer-status');
       if(layerStatus&&clip.id===selected){
         const message=!personReady?'Loading person segmentation…':layers?.stale?'Holding the last clean matte briefly':layers?'Person matte active':'Person matte not found in this frame';
@@ -320,7 +326,21 @@ function draw() {
     const backdrop = layers && clip.personBackdrop;
     const backgroundImage = backdrop && sources.get(backdrop);
     let plate = backgroundImage?.naturalWidth ? backgroundImage : source;
-    if (backdrop === 'studio' || backdrop === 'black') {
+    if (backdrop === 'blur' || backdrop === 'grey') {
+      if(blurPlate.width!==w||blurPlate.height!==h){blurPlate.width=w;blurPlate.height=h;}
+      const b=blurPlate.getContext('2d');
+      b.filter=backdrop==='blur'?`blur(${Math.round(Math.min(w,h)*(clip.personBlur??.025))}px)`:'grayscale(1) brightness(.8)';
+      b.drawImage(source,crop.x,crop.y,crop.w,crop.h);b.filter='none';
+      plate=blurPlate;
+    } else if (backdrop === 'cream' || backdrop === 'color') {
+      const fill=backdrop==='cream'?'#f3ead9':clip.personBackdropColor||'#111111';
+      if (backgroundPlate.width !== w || backgroundPlate.height !== h || backgroundPlate.dataset.style !== fill) {
+        backgroundPlate.width=w;backgroundPlate.height=h;
+        const backgroundContext=backgroundPlate.getContext('2d');backgroundContext.fillStyle=fill;backgroundContext.fillRect(0,0,w,h);
+        backgroundPlate.dataset.style=fill;
+      }
+      plate=backgroundPlate;
+    } else if (backdrop === 'studio' || backdrop === 'black') {
       if (backgroundPlate.width !== w || backgroundPlate.height !== h || backgroundPlate.dataset.style !== backdrop) {
         backgroundPlate.width=w;
         backgroundPlate.height=h;
@@ -367,6 +387,11 @@ function draw() {
       paintColorGrade(ctx,clip.grade);
       if(layers)paintColorGrade(layers.subject.getContext('2d'),clip.grade);
     }
+  }
+  if(clip?.mask?.shape && clip.mask.shape!=='none'){
+    if(snapshotCanvas.width!==w||snapshotCanvas.height!==h){snapshotCanvas.width=w;snapshotCanvas.height=h;}
+    const copy=snapshotCanvas.getContext('2d');copy.clearRect(0,0,w,h);copy.drawImage(canvas,0,0);
+    paintMaskedFrame(ctx,snapshotCanvas,clip.mask,{w,h,elapsed:position-clip.start,createCanvas:surfaceCanvas});
   }
   const transition=transitionAt(project.clips,position);
   if(transition){
@@ -846,6 +871,15 @@ function inspect() {
       addSelect(container,'Transition into this clip',clip.transition?.type || 'none',transitionKinds,value=>{clip.transition={duration:.4,...clip.transition,type:value};});
       if (clip.transition?.type && clip.transition.type!=='none') field('Transition duration (s)','number',clip.transition.duration ?? .4,value=>{clip.transition={...clip.transition,duration:value};},{min:.04,max:3,step:.01});
     }
+    addSelect(container,'Shape mask',clip.mask?.shape || 'none',maskShapes,value=>{clip.mask={...defaultMask,...clip.mask,shape:value};});
+    if (clip.mask?.shape && clip.mask.shape!=='none') {
+      field('Mask width (%)','number',Math.round((clip.mask.w??.7)*100),value=>{clip.mask={...clip.mask,w:value/100};},{min:5,max:200,step:1});
+      field('Mask height (%)','number',Math.round((clip.mask.h??.7)*100),value=>{clip.mask={...clip.mask,h:value/100};},{min:5,max:200,step:1});
+      field('Mask grows in over (s)','number',clip.mask.reveal??0,value=>{clip.mask={...clip.mask,reveal:value};},{min:0,max:10,step:.05});
+      field('Background behind mask','color',clip.mask.background||'#d9d9dc',value=>{clip.mask={...clip.mask,background:value};});
+      if (clip.mask.shape==='text') field('Mask text','text',clip.mask.text||'STYLE',value=>{clip.mask={...clip.mask,text:value};},{maxLength:40});
+      addSelect(container,'Invert mask',clip.mask.invert?'yes':'no',[['no','Show video inside'],['yes','Show video outside']],value=>{clip.mask={...clip.mask,invert:value==='yes'};});
+    }
     for (const [label, direction] of [['Move earlier',-1],['Move later',1]]) {
       const neighbor = index + direction;
       const button = document.createElement('button');
@@ -916,6 +950,10 @@ function renderEffects() {
     };
     list.append(button);
   }
+}
+function colorField(parent,label,value,edit){
+  const wrapper=document.createElement('label');const input=document.createElement('input');input.type='color';input.value=value;
+  input.onchange=()=>change(()=>edit(input.value));wrapper.append(label,input);parent.append(wrapper);
 }
 function addSelect(parent,label,value,options,edit) {
   const wrapper=document.createElement('label');
@@ -1047,12 +1085,20 @@ function renderPersonControls() {
   toggle('Place text behind person',clip.personText !== 'front',value => {clip.personText=value ? 'back' : 'front';});
   const label = document.createElement('label');
   const select = document.createElement('select');
-  select.append(new Option('Original background',''),new Option('Studio gradient','studio'),new Option('Person on black','black'));
+  select.append(new Option('Original background',''),new Option('Blurred background (portrait focus)','blur'),new Option('Black and white background','grey'),new Option('Studio gradient','studio'),new Option('Person on black','black'),new Option('Person on cream','cream'),new Option('Person on a colour','color'));
   for (const asset of assets.values()) if (asset.kind === 'image') select.append(new Option(asset.name,asset.id));
   select.value = clip.personBackdrop || '';
   select.onchange = () => change(() => {clip.personBackdrop=select.value;});
   label.append('Background layer',select);
   panel.append(label);
+  if(clip.personBackdrop==='color')colorField(panel,'Background colour',clip.personBackdropColor||'#111111',value=>{clip.personBackdropColor=value;});
+  if(clip.personBackdrop==='blur'){
+    const blurLabel=document.createElement('label');blurLabel.textContent='Background blur';
+    const blur=document.createElement('input');blur.type='range';blur.min='.005';blur.max='.08';blur.step='.005';blur.value=clip.personBlur??.025;
+    blur.onchange=()=>change(()=>{clip.personBlur=Number(blur.value);});blurLabel.append(blur);panel.append(blurLabel);
+  }
+  toggle('Silhouette (fill the person with a colour)',Boolean(clip.personFill),value=>{clip.personFill=value;});
+  if(clip.personFill)colorField(panel,'Silhouette colour',clip.personFillColor||'#000000',value=>{clip.personFillColor=value;});
   if(clip.personBackdrop){
     addSelect(panel,'Matte transition',clip.personTransitionStyle||'fade',[
       ['fade','Crossfade to background'],['cut','Cut to background'],
