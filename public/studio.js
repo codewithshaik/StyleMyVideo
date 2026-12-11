@@ -2071,4 +2071,12 @@ void fetch('/api/config').then(responseJson).then(result => {
   config = result;
   if (!result.localReady && result.configured) $('engine').value = 'muapi';
   engines();
-}).catch(engines);
+}).catch(async () => {
+  engines();
+  // Static hosting has no server: switch off the features that need one.
+  const staticMode = await fetch('/static-mode.json').then(response => response.ok ? response.json() : null).catch(() => null);
+  if (!staticMode?.static) return;
+  for (const id of ['auto-captions','whisper-model']) { const node = $(id); node.disabled = true; node.title = 'Transcription needs the local app. Import SRT captions instead.'; }
+  $('model-name').textContent = 'Needs the local app';
+  document.querySelector('#generation button[type=submit]').disabled = true;
+});

@@ -1,0 +1,6 @@
+{
+  "buildCommand": "node build-static.mjs",
+  "outputDirectory": "dist",
+  "installCommand": "pnpm install",
+  "headers": [{"source": "/(.*)", "headers": [{"key": "X-Content-Type-Options", "value": "nosniff"}]}]
+}
