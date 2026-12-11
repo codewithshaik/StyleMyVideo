@@ -7,6 +7,7 @@ import {effects,paintEffect} from './effects.js';
 import {loadPersonModel,personLayer,drawPersonCircle,drawPersonOutline} from './person.js';
 import {editorialSequence,motionStyles,soundStyles,soundCue,soundBuffer,paintEditorial,motionUsesPlate,motionPunch} from './motion.js';
 import {interpolateTransform,setTransformKeyframe,normalizeTransform} from './compositing.js';
+import {easingNames} from './keyframes.js';
 
 const $ = id => document.getElementById(id);
 const inspector=document.querySelector('.inspector');
@@ -1143,7 +1144,9 @@ function renderFusionControls(){
   if(!clip){panel.textContent='Select a video or still on the timeline to adjust its composite transform.';return;}
   const local=Math.max(0,position-clip.start),value=normalizeTransform(interpolateTransform(clip,local));
   const keys=clip.transformKeyframes||[];
-  const info=document.createElement('p');info.className='grade-note';info.textContent=keys.length?`${keys.length} transform keyframe${keys.length===1?'':'s'} · linear interpolation`:'Set a keyframe to animate the transform across this clip.';panel.append(info);
+  const info=document.createElement('p');info.className='grade-note';info.textContent=keys.length?`${keys.length} transform keyframe${keys.length===1?'':'s'} · eased interpolation`:'Set a keyframe to animate the transform across this clip.';panel.append(info);
+  const nearKey=keys.find(key=>Math.abs(key.time-local)<.05);
+  if(nearKey)addSelect(panel,'Easing into this keyframe',nearKey.ease||'linear',easingNames.map(name=>[name,name.replace(/([A-Z])/g,' $1').toLowerCase()]),value=>{nearKey.ease=value;});
   const button=document.createElement('button');button.textContent='◉  Set keyframe at '+timecode(local);
   button.onclick=()=>change(()=>{
     setTransformKeyframe(clip,local,interpolateTransform(clip,local));
