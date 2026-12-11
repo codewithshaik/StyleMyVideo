@@ -2,6 +2,7 @@ import {paintHeadHalo} from './halo.js';
 import {editLooks,frameLooks,frameTransitions,planAutoCut,paintFrame,paintFrameTransition} from './autocut.js';
 import {loadHeadTracker,trackHead,headTrackingStatus,clipFrame,captionStyles,captionAnimation,clamp} from './tracking.js';
 import {defaultColorGrade,parseCube,colorCubes,colorCube,registerColorCube,paintColorGrade,colorGradeError,drawRgbScope,bakeCube} from './color.js';
+import {findSilences,cutSilences,remapItems} from './silence.js';
 import {splitTimelineClip,insertTimelineClip,trimTimelineClip,moveTimelineClip,duplicateTimelineClip,removeTimelineClip} from './timeline-engine.js';
 import {effects,paintEffect} from './effects.js';
 import {loadPersonModel,personLayer,drawPersonCircle,drawPersonOutline} from './person.js';
@@ -1377,12 +1378,45 @@ function renderBeatControls(panel){
   }
   panel.append(box);
 }
+function renderSilenceControls(panel){
+  const box=document.createElement('fieldset');const legend=document.createElement('legend');legend.textContent='Remove silences (auto jump cuts)';box.append(legend);
+  const note=document.createElement('p');note.className='grade-note';note.textContent='Cuts the quiet parts out of your video clips and closes the gaps. Captions, graphics and SFX move with the cut.';box.append(note);
+  const settings=project.silence||(project.silence={threshold:-38,minSilence:.45,padding:.08});
+  rangeControl(box,'Quiet below (dB)',settings.threshold,-60,-20,1,value=>{settings.threshold=value;},()=>void save());
+  rangeControl(box,'Shortest gap to cut (s)',settings.minSilence,.2,2,.05,value=>{settings.minSilence=value;},()=>void save());
+  rangeControl(box,'Breathing room (s)',settings.padding,0,.3,.01,value=>{settings.padding=value;},()=>void save());
+  const run=document.createElement('button');run.textContent='Find and remove silences';
+  run.onclick=async()=>{
+    const videos=project.clips.filter(clip=>assets.get(clip.asset)?.kind==='video');
+    if(!videos.length)return report('Add a video clip with speech first.');
+    run.disabled=true;report('Listening for silences…');
+    try{
+      const silences=new Map();
+      for(const id of new Set(videos.map(clip=>clip.asset))){
+        const buffer=await decodeAudioAsset(assets.get(id)).catch(()=>null);
+        if(buffer)silences.set(id,findSilences(mixToMono(buffer),buffer.sampleRate,settings));
+      }
+      const result=cutSilences(project.clips,silences,{makeId:()=>crypto.randomUUID()});
+      if(result.removed<.05)return report('No silences long enough to cut were found.');
+      change(()=>{
+        project.clips=result.clips;
+        project.titles=remapItems(project.titles,result.map);
+        project.layers=remapItems(graphics(),result.map);
+        project.sounds=[...sounds().filter(cue=>cue.asset),...remapItems(sounds().filter(cue=>!cue.asset),result.map)];
+        delete project.onsets;delete project.tempo;
+      });
+      report(`Removed ${result.removed.toFixed(1)} s of silence in ${result.clips.length} cuts.`);
+    }finally{run.disabled=false;}
+  };
+  box.append(run);panel.append(box);
+}
 function createFlashLayer(time){
   return {id:crypto.randomUUID(),type:'fx',name:'Flash',fx:'flash',color:'#ffffff',amount:.55,start:time,length:.12,z:'top',x:.5,y:.5,scale:1,rotation:0,opacity:1,blur:0,tracks:{},enter:{preset:'none'},exit:{preset:'none'}};
 }
 function renderAudioControls(){
   const panel=$('audio-controls');panel.replaceChildren();
   renderBeatControls(panel);
+  renderSilenceControls(panel);
   const clip=project.clips.find(item=>item.id===selected),sound=sounds().find(item=>item.id===selected);
   if(!clip&&!sound){const note=document.createElement('p');note.className='grade-note';note.textContent='Select a video clip or sound cue on the timeline to mix it.';panel.append(note);return;}
   let editing=false;
