@@ -31,7 +31,7 @@ export function createLayer(type, start = 0, overrides = {}) {
     hud:{name:'Tracking HUD', z:'top', style:'brackets', color:'#ffd84a', size:1, readout:true, label:'FACE', attach:'face', enter:{preset:'fade', duration:.2}},
     list:{name:'List', items:'Type wall|The stack|Depth scatter|Rack focus|Spatial glass|Spotlight', step:1, color:'#ffffff', highlightColor:'#ffd84a', font:'inter', size:.034, columns:2, x:.5, y:.2, enter:{preset:'fade', duration:.3}},
     card:{name:'Social card', handle:'@yourhandle', displayName:'Your Name', comment:'Comment "STYLE" and I\'ll send you the link', avatar:'', accent:'#ffd84a', y:.62, enter:{preset:'slide-up', duration:.4}},
-    outro:{name:'Outro', z:'top', handle:'@YOURHANDLE', logo:'', dim:.7, cta:'', colors:['#feda75','#fa7e1e','#d62976','#962fbf','#4f5bd5'], length:4, enter:{preset:'none', duration:.2}, exit:{preset:'none', duration:.2}},
+    outro:{name:'Outro', z:'top', handle:'@YOURHANDLE', logo:'', dim:.7, cta:'', colors:['#ffd84a','#ff8a1f','#ff2d55'], length:4, enter:{preset:'none', duration:.2}, exit:{preset:'none', duration:.2}},
     fx:{name:'Overlay effect', z:'top', fx:'vignette', amount:.6, color:'#000000', enter:{preset:'fade', duration:.3}},
   };
   return {...base, ...(kinds[type] || {}), ...overrides};

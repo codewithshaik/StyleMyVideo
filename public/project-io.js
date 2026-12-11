@@ -66,7 +66,7 @@ export function applyBrand(project, brand) {
     changed++;
   }
   for (const layer of project.layers || []) {
-    if (layer.type === 'outro') { if (handle) layer.handle = handle; if (b.logo) layer.logo = b.logo; changed++; }
+    if (layer.type === 'outro') { if (handle) layer.handle = handle; if (b.logo) layer.logo = b.logo; layer.colors = [b.accent, b.primary || '#ffffff']; changed++; }
     else if (layer.type === 'card') { if (handle) layer.handle = handle; if (b.displayName) layer.displayName = b.displayName; layer.accent = b.accent; if (b.logo) layer.avatar = b.logo; changed++; }
     else if (layer.type === 'text' && layer.style) { layer.style = {...layer.style, accentColor: b.accent, ...(b.font ? {font: b.font} : {})}; changed++; }
     else if (layer.type === 'hud' || layer.type === 'list') { layer.color = b.accent; changed++; }
