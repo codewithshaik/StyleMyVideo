@@ -2,11 +2,26 @@ import {paintHeadHalo} from './halo.js';
 import {editLooks,frameLooks,frameTransitions,planAutoCut,paintFrame,paintFrameTransition} from './autocut.js';
 import {loadHeadTracker,trackHead,headTrackingStatus,clipFrame,captionStyles,captionAnimation,clamp} from './tracking.js';
 import {defaultColorGrade,parseCube,colorCubes,colorCube,registerColorCube,paintColorGrade,colorGradeError,drawRgbScope,bakeCube} from './color.js';
+import {applyIcons,setPlayIcon} from './icons.js';
+import {startTrial} from './trial.js';
+import {exportProject,parseProject,applyBrand} from './project-io.js';
+import {builtInTemplates,applyTemplate} from './templates.js';
+import {safeZoneOptions,avoidPoint,paintSafeZones} from './safezones.js';
+import {findSilences,cutSilences,remapItems} from './silence.js';
 import {splitTimelineClip,insertTimelineClip,trimTimelineClip,moveTimelineClip,duplicateTimelineClip,removeTimelineClip} from './timeline-engine.js';
 import {effects,paintEffect} from './effects.js';
 import {loadPersonModel,personLayer,drawPersonCircle,drawPersonOutline} from './person.js';
 import {editorialSequence,motionStyles,soundStyles,soundCue,soundBuffer,paintEditorial,motionUsesPlate,motionPunch} from './motion.js';
 import {interpolateTransform,setTransformKeyframe,normalizeTransform} from './compositing.js';
+import {easingNames} from './keyframes.js';
+import {loadBundledFonts,registerUserFont} from './fonts.js';
+import {activeLayers,paintBand,paintLayout,createLayer} from './layers.js';
+import {paintWords} from './kinetic.js';
+import {installGraphicsUI} from './graphics-ui.js';
+import {transitionKinds,transitionAt,paintTransition} from './transitions.js';
+import {maskShapes,defaultMask,paintMaskedFrame,silhouette,makeSticker} from './masks.js';
+import {clipLooks,lookDefaults,paintClipLooks} from './clipfx.js';
+import {waveformPeaks,detectOnsets,estimateTempo,clipOnsetsToTimeline,snapItems,mixToMono} from './audio-analysis.js';
 
 const $ = id => document.getElementById(id);
 const inspector=document.querySelector('.inspector');
@@ -14,7 +29,7 @@ const inspectorNav=inspector.querySelector('nav');
 const loadTestLink=document.createElement('a');loadTestLink.href='/benchmark.html';loadTestLink.textContent='Device load test';
 loadTestLink.title='Measure local rendering, tracking, cutout and color performance';document.querySelector('footer').append(loadTestLink);
 const colorTab=document.createElement('button');
-colorTab.dataset.tab='color';colorTab.textContent='◉  Color';
+colorTab.dataset.tab='color';colorTab.textContent='Color';
 inspectorNav.append(colorTab);
 const colorPanel=document.createElement('div');
 colorPanel.id='color';colorPanel.hidden=true;
@@ -26,14 +41,17 @@ function addInspectorPanel(id,label,title,controlsClass='fields'){
   panel.innerHTML='<div class="panel-heading"><h2>'+title+'</h2></div><div id="'+id+'-controls" class="'+controlsClass+'"></div>';
   inspector.append(panel);return panel;
 }
-addInspectorPanel('audio','♫  Audio','Fairlight · Clip mixer');
-addInspectorPanel('fusion','◈  Fusion','Fusion · Transform and keyframes');
-addInspectorPanel('deliver','⇧  Deliver','Deliver · Render settings');
-for(const [id,label] of Object.entries({generate:'✦ Gen',edit:'☷ Edit',effects:'✧ FX',person:'◉ Layers',color:'◉ Color',audio:'♫ Audio',fusion:'◈ Fusion',deliver:'⇧ Render'})){
+addInspectorPanel('audio','Audio','Fairlight · Clip mixer');
+addInspectorPanel('fusion','Fusion','Fusion · Transform and keyframes');
+addInspectorPanel('deliver','Deliver','Deliver · Render settings');
+for(const [id,label] of Object.entries({generate:'Generate',edit:'Edit',effects:'FX',person:'Layers',color:'Color',audio:'Audio',fusion:'Fusion',deliver:'Render'})){
   const button=inspectorNav.querySelector(`[data-tab="${id}"]`);
   if(button){button.textContent=label;button.setAttribute('aria-label',({generate:'Generate',edit:'Edit',effects:'Effects',person:'Layers',color:'Color',audio:'Audio mixer',fusion:'Fusion compositor',deliver:'Deliver export'})[id]);button.title=button.getAttribute('aria-label');}
 }
 const canvas = $('canvas');
+const guides=document.getElementById('guides');
+document.getElementById('whisper-model').onchange=event=>{project.whisperModel=event.target.value;void save();};
+let lastCutout;
 const ctx = canvas.getContext('2d');
 let pixels = 50;
 const sample = [
@@ -51,10 +69,11 @@ const sources = new Map();
 const history = [];
 let db, previousCut, position = 0, selected = 'cliffs', origin, animation, exporting = false,exportCanvas,exportContext;
 let gradeClipboard;
-let audioContext, audioOutput, audioMaster, activeVideo;
+let audioContext, audioOutput, audioMaster, audioMakeup, audioLimiter, activeVideo;
 const scheduledSounds = new Set();
 const voiceRoutes=new WeakMap();
 const sounds = () => project.sounds || [];
+const graphics = () => project.layers || [];
 let personReady = false, trackingError = false;
 const backgroundPlate = document.createElement('canvas');
 const cameraPlate = document.createElement('canvas');
@@ -69,7 +88,7 @@ const tracked = clip => clip?.person === true || clip?.effect === 'doodle';
 function preparePerson() {
   return loadPersonModel().then(() => { personReady = true; }).catch(error => { trackingError = true; throw error; });
 }
-const total = () => Math.max(0, ...[...project.clips, ...project.titles, ...sounds()].map(item => item.start + item.length));
+const total = () => Math.max(0, ...[...project.clips, ...project.titles, ...sounds(), ...graphics()].map(item => item.start + item.length));
 const timecode = time => [Math.floor(time / 60), (time % 60).toFixed(2)].map((part, i) => String(part).padStart(i ? 5 : 2,'0')).join(':');
 const report = message => { $('status').textContent = message; };
 
@@ -106,9 +125,9 @@ function change(edit) {
   void save();
 }
 function load(asset) {
-  const node = document.createElement(asset.kind === 'video' ? 'video' : 'img');
+  const node = document.createElement(asset.kind === 'video' ? 'video' : asset.kind === 'audio' ? 'audio' : 'img');
   const ready = new Promise((resolve, reject) => {
-    node.addEventListener(asset.kind === 'video' ? 'loadeddata' : 'load', resolve, {once:true});
+    node.addEventListener(asset.kind === 'video' ? 'loadeddata' : asset.kind === 'audio' ? 'loadedmetadata' : 'load', resolve, {once:true});
     node.addEventListener('error', () => reject(new Error('Could not open ' + asset.name)), {once:true});
   });
   node.src = asset.url;
@@ -131,12 +150,36 @@ function audio() {
     audioContext = new AudioContext();
     audioOutput = audioContext.createMediaStreamDestination();
     audioMaster=audioContext.createDynamicsCompressor();
-    audioMaster.threshold.value=-12;audioMaster.knee.value=16;audioMaster.ratio.value=3;
-    audioMaster.attack.value=.005;audioMaster.release.value=.16;
-    audioMaster.connect(audioOutput);
-    audioMaster.connect(audioContext.destination);
+    audioMakeup=audioContext.createGain();
+    audioLimiter=audioContext.createDynamicsCompressor();
+    audioLimiter.threshold.value=-1;audioLimiter.knee.value=0;audioLimiter.ratio.value=20;audioLimiter.attack.value=.001;audioLimiter.release.value=.08;
+    audioMaster.connect(audioMakeup);audioMakeup.connect(audioLimiter);
+    audioLimiter.connect(audioOutput);
+    audioLimiter.connect(audioContext.destination);
+    applyMaster();
   }
   return audioContext.resume();
+}
+const masterPresets={
+  natural:{threshold:-12,knee:16,ratio:3,attack:.005,release:.16,makeup:1},
+  punchy:{threshold:-20,knee:10,ratio:4,attack:.003,release:.12,makeup:1.6},
+  hot:{threshold:-28,knee:6,ratio:8,attack:.002,release:.09,makeup:2.4},
+  off:{threshold:0,knee:0,ratio:1,attack:.003,release:.25,makeup:1},
+};
+function applyMaster(){
+  if(!audioMaster)return;
+  const preset=masterPresets[project.master]||masterPresets.natural;
+  for(const key of ['threshold','knee','ratio','attack','release'])audioMaster[key].value=preset[key];
+  audioMakeup.gain.value=preset.makeup;
+}
+const decodedAudio=new Map();
+async function decodeAudioAsset(asset){
+  if(decodedAudio.has(asset.id))return decodedAudio.get(asset.id);
+  if(!audioContext)await audio().catch(()=>{});
+  const data=await fetch(asset.url).then(response=>response.arrayBuffer());
+  const buffer=await audioContext.decodeAudioData(data);
+  decodedAudio.set(asset.id,buffer);
+  return buffer;
 }
 function routeAudio(video,clip) {
   let route=voiceRoutes.get(video);
@@ -171,11 +214,29 @@ function syncSounds() {
   for (const cue of sounds()) {
     if (cue.muted || cue.start+cue.length<=position) continue;
     const source=audioContext.createBufferSource(), gain=audioContext.createGain(),panner=audioContext.createStereoPanner();
-    source.buffer=soundBuffer(audioContext,cue.sound);
+    const buffer=cue.asset?decodedAudio.get(cue.asset):soundBuffer(audioContext,cue.sound);
+    if(!buffer){const asset=assets.get(cue.asset);if(asset)void decodeAudioAsset(asset).then(()=>{if(animation)syncSounds();}).catch(()=>{});continue;}
+    source.buffer=buffer;
     const skip=Math.max(0,position-cue.start);
     const remaining=Math.min(cue.length,source.buffer.duration)-skip;
     if (remaining<=0) continue;
-    gain.gain.value=clamp(Number(cue.gain??1),0,1);
+    const level=clamp(Number(cue.gain??1),0,1),startAt=now+Math.max(0,cue.start-position);
+    gain.gain.value=level;
+    const fadeIn=Math.max(0,Number(cue.fadeIn)||0),fadeOut=Math.max(0,Number(cue.fadeOut)||0);
+    const end=Math.min(cue.length,source.buffer.duration);
+    const at=time=>startAt+time-skip;
+    gain.gain.setValueAtTime(fadeIn>skip?level*(skip/fadeIn):level,now);
+    if(fadeIn>skip)gain.gain.linearRampToValueAtTime(level,at(fadeIn));
+    if(cue.duck){
+      const duckLevel=level*clamp(Number(cue.duckLevel??.35),0,1);
+      for(const title of project.titles.filter(t=>t.caption||t.duckSource)){
+        const s0=title.start-cue.start,s1=title.start+title.length-cue.start;
+        if(s1<=skip||s0>=end)continue;
+        gain.gain.setTargetAtTime(duckLevel,at(Math.max(skip,s0-.1)),.06);
+        gain.gain.setTargetAtTime(level,at(Math.min(end,s1+.05)),.15);
+      }
+    }
+    if(fadeOut>0&&end-fadeOut>skip){gain.gain.setValueAtTime(level,at(end-fadeOut));gain.gain.linearRampToValueAtTime(0,at(end));}
     panner.pan.value=clamp(Number(cue.pan??0),-1,1);
     source.connect(gain);
     gain.connect(panner);panner.connect(audioMaster);
@@ -189,6 +250,39 @@ function syncSounds() {
     source.start(now+Math.max(0,cue.start-position),skip,remaining);
   }
 }
+const layerVideos=new Map();
+const layoutCanvas=document.createElement('canvas');
+const silhouetteCanvas=document.createElement('canvas');
+const blurPlate=document.createElement('canvas');
+const snapshotCanvas=document.createElement('canvas');
+function layerVideo(layer,t){
+  const asset=assets.get(layer.asset);
+  if(!asset)return null;
+  if(asset.kind!=='video')return sources.get(asset.id)||null;
+  let video=layerVideos.get(layer.id);
+  if(!video||video.dataset.asset!==asset.id){
+    video?.pause();
+    video=document.createElement('video');
+    Object.assign(video,{muted:true,playsInline:true,preload:'auto',src:asset.url});
+    video.dataset.asset=asset.id;
+    video.onseeked=video.onloadeddata=()=>{if(!animation)draw();};
+    layerVideos.set(layer.id,video);
+  }
+  const duration=video.duration||asset.duration||1;
+  let target=(layer.offset||0)+t;
+  target=layer.loop===false?Math.min(target,Math.max(0,duration-.05)):target%Math.max(.1,duration);
+  if(video.readyState>=1&&Math.abs(video.currentTime-target)>(animation?.3:.03))video.currentTime=target;
+  if(animation&&video.paused)void video.play().catch(()=>{});
+  if(!animation&&!video.paused)video.pause();
+  return video.readyState>=2?video:null;
+}
+function pauseLayerVideos(position){
+  const live=new Set(activeLayers(graphics(),position).map(layer=>layer.id));
+  for(const [id,video] of layerVideos){if(!live.has(id)&&!video.paused)video.pause();}
+}
+function surfaceCanvas(width,height){const c=document.createElement('canvas');c.width=width;c.height=height;return c;}
+const clipSpeed=clip=>clamp(Number(clip?.speed)||1,.1,8);
+const sourceRoom=clip=>Math.max(.1,((assets.get(clip.asset)?.duration??clip.length)-clip.offset)/(clip.freeze?1e-9:clipSpeed(clip)));
 function draw() {
   const {width:w, height:h} = canvas;
   ctx.fillStyle = '#090a0d';
@@ -201,12 +295,15 @@ function draw() {
   const video = asset?.kind === 'video' ? source : undefined;
   setActiveVideo(video);
   if (video?.readyState >= 2) {
-    const target = clip.offset + position - clip.start;
-    if (Math.abs(video.currentTime - target) > (animation ? .3 : .025)) video.currentTime = target;
+    const speed=clipSpeed(clip);
+    const target = clip.freeze ? clip.offset : clip.offset + (position - clip.start)*speed;
+    if (Math.abs(video.playbackRate-speed)>.001) video.playbackRate=speed;
+    if (Math.abs(video.currentTime - target) > (animation && !clip.freeze ? .3*Math.max(1,speed) : .025)) video.currentTime = target;
     if (audioContext) routeAudio(video,clip);
-    if (animation && video.paused) {
+    if (animation && video.paused && !clip.freeze) {
       void video.play().catch(() => {});
     }
+    if (clip.freeze && !video.paused) video.pause();
   }
   let transformSaved=false;
   if(clip){
@@ -267,6 +364,10 @@ function draw() {
         try { layers = personLayer(source,w,h,sourceTime,crop); }
         catch { trackingError=true; report('Person detection could not process this frame.'); }
       }
+      if(layers)lastCutout={canvas:layers.subject,clip:clip.id,time:position};
+      if(layers && clip.personFill){
+        layers={...layers,subject:silhouette(layers.subject,clip.personFillColor||'#000000',silhouetteCanvas)};
+      }
       const layerStatus=$('person-layer-status');
       if(layerStatus&&clip.id===selected){
         const message=!personReady?'Loading person segmentation…':layers?.stale?'Holding the last clean matte briefly':layers?'Person matte active':'Person matte not found in this frame';
@@ -284,7 +385,21 @@ function draw() {
     const backdrop = layers && clip.personBackdrop;
     const backgroundImage = backdrop && sources.get(backdrop);
     let plate = backgroundImage?.naturalWidth ? backgroundImage : source;
-    if (backdrop === 'studio' || backdrop === 'black') {
+    if (backdrop === 'blur' || backdrop === 'grey') {
+      if(blurPlate.width!==w||blurPlate.height!==h){blurPlate.width=w;blurPlate.height=h;}
+      const b=blurPlate.getContext('2d');
+      b.filter=backdrop==='blur'?`blur(${Math.round(Math.min(w,h)*(clip.personBlur??.025))}px)`:'grayscale(1) brightness(.8)';
+      b.drawImage(source,crop.x,crop.y,crop.w,crop.h);b.filter='none';
+      plate=blurPlate;
+    } else if (backdrop === 'cream' || backdrop === 'color') {
+      const fill=backdrop==='cream'?'#f3ead9':clip.personBackdropColor||'#111111';
+      if (backgroundPlate.width !== w || backgroundPlate.height !== h || backgroundPlate.dataset.style !== fill) {
+        backgroundPlate.width=w;backgroundPlate.height=h;
+        const backgroundContext=backgroundPlate.getContext('2d');backgroundContext.fillStyle=fill;backgroundContext.fillRect(0,0,w,h);
+        backgroundPlate.dataset.style=fill;
+      }
+      plate=backgroundPlate;
+    } else if (backdrop === 'studio' || backdrop === 'black') {
       if (backgroundPlate.width !== w || backgroundPlate.height !== h || backgroundPlate.dataset.style !== backdrop) {
         backgroundPlate.width=w;
         backgroundPlate.height=h;
@@ -332,12 +447,38 @@ function draw() {
       if(layers)paintColorGrade(layers.subject.getContext('2d'),clip.grade);
     }
   }
+  if(clip?.looks?.length){
+    if(snapshotCanvas.width!==w||snapshotCanvas.height!==h){snapshotCanvas.width=w;snapshotCanvas.height=h;}
+    const copy=snapshotCanvas.getContext('2d');copy.clearRect(0,0,w,h);copy.drawImage(canvas,0,0);
+    paintClipLooks(ctx,snapshotCanvas,clip.looks,{w,h,t:position-clip.start,createCanvas:surfaceCanvas});
+  }
+  if(clip?.mask?.shape && clip.mask.shape!=='none'){
+    if(snapshotCanvas.width!==w||snapshotCanvas.height!==h){snapshotCanvas.width=w;snapshotCanvas.height=h;}
+    const copy=snapshotCanvas.getContext('2d');copy.clearRect(0,0,w,h);copy.drawImage(canvas,0,0);
+    paintMaskedFrame(ctx,snapshotCanvas,clip.mask,{w,h,elapsed:position-clip.start,createCanvas:surfaceCanvas});
+  }
+  const transition=transitionAt(project.clips,position);
+  if(transition){
+    if(snapshotCanvas.width!==w||snapshotCanvas.height!==h){snapshotCanvas.width=w;snapshotCanvas.height=h;}
+    const copy=snapshotCanvas.getContext('2d');copy.clearRect(0,0,w,h);copy.drawImage(canvas,0,0);
+    paintTransition(ctx,snapshotCanvas,transition,{w,h,createCanvas:surfaceCanvas});
+  }
+  const liveLayers=activeLayers(graphics(),position);
+  pauseLayerVideos(position);
+  const layerEnv={w,h,unit:Math.min(w,h),source:id=>sources.get(id),video:layerVideo,createCanvas:surfaceCanvas,
+    face:headPoint?{x:headPoint.x,y:headPoint.y,height:headPoint.height||Math.min(w,h)*.2,confidence:.92}:undefined,
+    snapshot:()=>{if(snapshotCanvas.width!==w||snapshotCanvas.height!==h){snapshotCanvas.width=w;snapshotCanvas.height=h;}const s=snapshotCanvas.getContext('2d');s.clearRect(0,0,w,h);s.drawImage(canvas,0,0);return snapshotCanvas;}};
+  if(liveLayers.length)paintBand(ctx,liveLayers,'back',position,layerEnv);
   const media = Boolean(sw && sh && (!video || video.readyState >= 2));
   if (motion && motionUsesPlate(motion.motion)) layers=undefined;
   const motionOptions={hasSubject:Boolean(layers),hasMedia:media,photos:sample.map(asset=>sources.get(asset.id)).filter(Boolean)};
   if (motion) paintEditorial(ctx,motion,position,motionOptions);
   const matteTop=layers && (haloWanted || clip.personText!=='front');
-  if (layers && !matteTop) ctx.drawImage(layers.subject,0,0);
+  const earlySubject=Boolean(layers && !matteTop);
+  if (earlySubject) {
+    if(liveLayers.length)paintBand(ctx,liveLayers,'behind',position,layerEnv);
+    ctx.drawImage(layers.subject,0,0);
+  }
   const foregroundHalos=[];
   for (const [index, title] of active.filter(title=>!title.motion&&!title.frame).entries()) {
     if (title.caption) {
@@ -348,6 +489,20 @@ function draw() {
       const groupStart=Math.floor(Math.max(0,last)/5)*5;
       const current=timed.slice(groupStart,last+1);
       if(style==='halo' && title!==haloCue)continue;
+      const kit=title.kit || (project.captionKit && !title.captionStyle ? project.captionKit : null);
+      if(kit && style!=='halo'){
+        const unit=Math.min(w,h);
+        const following=headPoint && ['captions','both'].includes(clip?.headMode);
+        const behindPerson=layers && clip.personText!=='front';
+        const y=following ? headPoint.y+(clip?.captionSide==='above'?-1:1)*(headPoint.height*.61+kit.size*unit*.9)
+          : h*(kit.y ?? (behindPerson ? Math.min(.38,Math.max(.18,layers.bounds[1]+.09)) : .78));
+        const fitted=following?{x:clamp(headPoint.x,w*.25,w*.75)/w,y:y/h}:safeFit(kit.x ?? .5,y/h,.3,kit.size*unit/h);
+        ctx.save();
+        ctx.translate(w*fitted.x,clamp(h*fitted.y,unit*.08,h-unit*.08));
+        paintWords(ctx,timed,kit,elapsed,{unit,width:w});
+        ctx.restore();
+        continue;
+      }
       if(style==='halo' && headPoint){
         const halo={head:headPoint,words:current,elapsed,accent:title.accent || '#83eaff',settings:clip?.halo};
         paintHeadHalo(ctx,{...halo,front:false});
@@ -377,7 +532,8 @@ function draw() {
       const fit=Math.min(1,max/Math.max(1,width));
       const margin=Math.min(w*.44,width*fit*.5)+w*.025;
       const x=clamp((following ? headPoint.x : w/2)+(fx.x||0),margin,w-margin);
-      const y=clamp(anchorY+(fx.y||0),size*.75,h-size*.75);
+      const safeY=following?anchorY:h*safeFit(.5,anchorY/h,0,size*.75/h).y;
+      const y=clamp(safeY+(fx.y||0),size*.75,h-size*.75);
       ctx.translate(x,y);
       if(title.captionLook==='neon'){ctx.shadowColor='#69d9ff';ctx.shadowBlur=size*.22;}
       if(title.captionLook==='walk' && last>=0){
@@ -418,9 +574,11 @@ function draw() {
     ctx.fillText(title.text,w/2,h * .72 + index * size * 1.15,w * .87);
     ctx.restore();
   }
+  if (!earlySubject && liveLayers.length) paintBand(ctx,liveLayers,'behind',position,layerEnv);
   if (matteTop) ctx.drawImage(layers.subject,0,0);
   for(const halo of foregroundHalos)paintHeadHalo(ctx,{...halo,front:true});
   if (motion) paintEditorial(ctx,motion,position,{...motionOptions,front:true});
+  if (liveLayers.length) paintBand(ctx,liveLayers,'front',position,layerEnv);
   const frameStyle=clip?.frameStyle || frameCue?.frame;
   if(frameStyle && frameStyle!=='full'){
     previewFrame=paintFrame(ctx,frameStyle,position,frameCue?.start??clip?.start??0,sources.get(clip?.frameBackground));
@@ -434,6 +592,15 @@ function draw() {
     ctx.beginPath();ctx.arc(headPoint.x,headPoint.y,18,0,Math.PI*2);ctx.stroke();ctx.restore();
   }
   if(transformSaved)ctx.restore();
+  if (liveLayers.length) paintBand(ctx,liveLayers,'top',position,layerEnv);
+  if (project.layout?.type && project.layout.type!=='none') {
+    if(layoutCanvas.width!==w||layoutCanvas.height!==h){layoutCanvas.width=w;layoutCanvas.height=h;}
+    const edited=layoutCanvas.getContext('2d');edited.clearRect(0,0,w,h);edited.drawImage(canvas,0,0);
+    const raw=source && (!video || video.readyState>=2) ? source : null;
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);
+    paintLayout(ctx,project.layout,layoutCanvas,raw,position,layerEnv);
+    ctx.restore();
+  }
   if(exportCanvas&&exportContext)exportContext.drawImage(canvas,0,0,exportCanvas.width,exportCanvas.height);
   if(clip?.grade&&colorGradeError())report('Color grade unavailable: '+colorGradeError());
   if(!colorPanel.hidden)drawRgbScope($('rgb-scope'),canvas);
@@ -444,9 +611,10 @@ function draw() {
 function stop() {
   if (animation) cancelAnimationFrame(animation);
   animation = undefined;
+  for (const video of layerVideos.values()) video.pause();
   syncSounds();
   activeVideo?.pause();
-  $('play').textContent = '▶';
+  setPlayIcon($('play'),false);
   $('play').setAttribute('aria-label','Play');
 }
 function keepPlayheadVisible() {
@@ -465,7 +633,7 @@ function seek(time,{scroll=true}={}) {
 function start(onEnd) {
   if (position >= total() - .02) position = 0;
   origin = performance.now() - position * 1000;
-  $('play').textContent = '❚❚';
+  setPlayIcon($('play'),true);
   $('play').setAttribute('aria-label','Pause');
   const frame = now => {
     const elapsed = (now - origin) / 1000;
@@ -484,7 +652,7 @@ function start(onEnd) {
   draw();
 }
 function tab(name) {
-  const group = ['media','titles','motion','autocut'].includes(name) ? ['media','titles','motion','autocut'] : ['generate','edit','effects','person','color','audio','fusion','deliver'];
+  const group = ['media','titles','motion','autocut','graphics'].includes(name) ? ['media','titles','motion','autocut','graphics'] : ['generate','edit','effects','person','color','audio','fusion','deliver'];
   for (const item of group) {
     $(item).hidden = item !== name;
     const button = document.querySelector('[data-tab="' + item + '"]');
@@ -498,15 +666,15 @@ function renderAssets() {
   for (const asset of assets.values()) {
     const card = document.createElement('div');
     card.className = 'asset';
-    const preview = document.createElement(asset.kind === 'video' ? 'video' : 'img');
-    preview.src = asset.url;
+    const preview = document.createElement(asset.kind === 'video' ? 'video' : asset.kind === 'audio' ? 'div' : 'img');
+    if (asset.kind === 'audio') {preview.textContent='♫';preview.className='audio-thumb';} else preview.src = asset.url;
     preview.setAttribute('aria-hidden','true');
     const label = document.createElement('span');
     label.textContent = asset.name;
     label.title = asset.name;
     const add = document.createElement('button');
     add.className = 'asset-add';
-    add.textContent = '＋ Add at playhead';
+    add.textContent = 'Add at playhead';
     add.title = 'Insert ' + asset.name + ' at the playhead';
     add.onclick = () => addAtPlayhead(asset);
     card.append(preview,label,add);
@@ -529,8 +697,15 @@ function append(asset) {
   });
   report(asset.name + ' added to the end of the timeline.');
 }
+function addAudioCue(asset,start=position){
+  const cue={id:crypto.randomUUID(),sound:'file',asset:asset.id,start,length:Math.max(.1,asset.duration||1),gain:.8};
+  change(()=>{project.sounds=[...sounds(),cue];selected=cue.id;});
+  void decodeAudioAsset(asset).catch(()=>report('This audio file could not be decoded.'));
+  report(asset.name+' added to the sound lane at '+timecode(start)+'.');
+}
 function addAtPlayhead(asset) {
   if (exporting) return;
+  if (asset.kind === 'audio') return addAudioCue(asset);
   const inserted=insertTimelineClip(project,assets,project.ratio,asset,position);
   if(!inserted)return report('The video track could not place this clip here.');
   change(() => {
@@ -547,13 +722,14 @@ function renderTrack(id, items) {
   for (const item of items) {
     const asset = assets.get(item.asset);
     const segment = document.createElement('button');
-    segment.className = 'segment' + (id === 'person-track' ? ' person' : item.sound ? ' sound' : item.motion || item.frame ? ' motion' : asset ? '' : ' title') + (item.id === selected ? ' selected' : '');
-    segment.textContent = id === 'person-track' ? 'Person matte' : item.sound
-      ? soundStyles.find(([kind])=>kind===item.sound)?.[1] : asset?.name ?? item.text?.replaceAll('|',' / ') ?? 'Unavailable media';
+    segment.className = 'segment' + (id === 'graphics-track' ? ' graphic' : id === 'person-track' ? ' person' : item.sound ? ' sound' : item.motion || item.frame ? ' motion' : asset ? '' : ' title') + (item.id === selected ? ' selected' : '');
+    segment.textContent = id === 'graphics-track' ? (item.type==='text' ? item.text : item.name || item.type) : id === 'person-track' ? 'Person matte' : item.sound
+      ? (soundStyles.find(([kind])=>kind===item.sound)?.[1] ?? assets.get(item.asset)?.name ?? 'Audio') : asset?.name ?? item.text?.replaceAll('|',' / ') ?? 'Unavailable media';
     segment.title=segment.textContent || '';
     segment.style.left = item.start * pixels + 'px';
     segment.style.width = Math.max(item.sound ? 12 : 4,item.length * pixels) + 'px';
     if (id !== 'person-track' && asset?.kind === 'image' && sample.includes(asset)) segment.style.backgroundImage = 'linear-gradient(#0005,#0009),url(' + asset.url + ')';
+    if ((id === 'sound-track' && asset) || (id === 'video-track' && asset?.kind === 'video')) waveformBackground(segment,item,asset,id==='video-track');
     segment.onclick = event => {
       if (movedSegments.has(segment)) { movedSegments.delete(segment); return; }
       if (exporting) return;
@@ -561,22 +737,46 @@ function renderTrack(id, items) {
       seek(event.detail ? timelineTimeAtClientX(event.clientX) : item.start,{scroll:event.detail===0});
       refresh();
       if (id === 'person-track') tab('person');
+      else if (id === 'graphics-track') tab('edit');
       else if (!asset || ($('effects').hidden && $('person').hidden)) tab('edit');
     };
     if (id !== 'person-track') installSegmentGestures(segment,id,item,asset);
     track.append(segment);
   }
 }
+const waveformCache=new Map(),waveformPending=new Set();
+function waveformBackground(segment,item,asset,overlay){
+  const buffer=decodedAudio.get(asset.id);
+  if(!buffer){
+    if(!waveformPending.has(asset.id)){waveformPending.add(asset.id);void decodeAudioAsset(asset).then(()=>refresh()).catch(()=>{});}
+    return;
+  }
+  const width=Math.max(12,Math.min(4000,Math.round(item.length*pixels))),speed=item.sound?1:clipSpeed(item);
+  const from=item.offset||0,to=from+item.length*speed,key=[asset.id,width,from,to].join(':');
+  let url=waveformCache.get(key);
+  if(!url){
+    const data=buffer.getChannelData(0),peaks=waveformPeaks(data,buffer.sampleRate,Math.ceil(width/2),from,to);
+    const c=document.createElement('canvas');c.width=width;c.height=44;const g=c.getContext('2d');
+    g.fillStyle=overlay?'rgba(160,240,255,.5)':'rgba(255,214,120,.75)';
+    peaks.forEach((v,i)=>{const hgt=Math.max(1,Math.min(1,v*1.4)*40);g.fillRect(i*2,22-hgt/2,1.4,hgt);});
+    url=c.toDataURL();if(waveformCache.size>300)waveformCache.clear();waveformCache.set(key,url);
+  }
+  segment.style.backgroundImage=(overlay?'':'linear-gradient(#0004,#0004),')+'url('+url+')';
+  segment.style.backgroundSize='100% 100%';
+  segment.classList.add('has-wave');
+}
 const movedSegments = new WeakSet();
 function installSegmentGestures(segment,trackId,item,asset) {
   const videoClip = trackId === 'video-track';
-  const editable = videoClip || trackId === 'title-track' || trackId === 'sound-track';
+  const editable = videoClip || trackId === 'title-track' || trackId === 'sound-track' || trackId === 'graphics-track';
   if (!editable) return;
   if (item.length > .3) {
     for (const edge of ['left','right']) {
       const handle = document.createElement('span');
       handle.className = 'trim-handle ' + edge;
       handle.setAttribute('role','slider');
+      const edgeTime=edge==='left'?item.start:item.start+item.length;
+      handle.setAttribute('aria-valuenow',edgeTime.toFixed(2));handle.setAttribute('aria-valuemin','0');handle.setAttribute('aria-valuemax',String(Math.max(edgeTime,total()).toFixed(2)));handle.setAttribute('aria-valuetext',timecode(edgeTime));
       handle.tabIndex = 0;
       handle.setAttribute('aria-label',(edge === 'left' ? 'Trim start of ' : 'Trim end of ') + (asset?.name || item.text || 'clip'));
       handle.title = edge === 'left' ? 'Drag to trim the start' : 'Drag to trim the end';
@@ -595,7 +795,7 @@ function installSegmentGestures(segment,trackId,item,asset) {
           delta = (e.clientX-initial.x)/pixels;
           let nextStart=initial.start,nextLength=initial.length;
           if (edge === 'right') {
-            const max=videoClip ? Math.max(.1,(asset?.duration||initial.length)-initial.offset) : 300;
+            const max=videoClip ? (item.freeze?300:Math.max(.1,((asset?.duration||initial.length)-initial.offset)/clipSpeed(item))) : 300;
             nextLength=Math.max(.1,Math.min(max,initial.length+delta));
           } else if(videoClip) {
             const index=project.clips.indexOf(item);
@@ -662,7 +862,7 @@ function trimItem(trackId,item,edge,delta) {
     if (index<0) return;
     const asset=assets.get(item.asset);
     if (edge==='right') {
-      const max=Math.max(.1,(asset?.duration||item.length)-item.offset);
+      const max=item.freeze?300:sourceRoom(item);
       delta=clamp(delta,.1-item.length,max-item.length);
     } else {
       const previous=project.clips[index-1];
@@ -688,12 +888,14 @@ function inspect() {
   const clip = project.clips.find(item => selected === item.id);
   const title = project.titles.find(item => selected === item.id);
   const sound = sounds().find(item=>item.id===selected);
-  const item = clip ?? title ?? sound;
+  const graphic = graphics().find(item=>selected===item.id);
+  const item = clip ?? title ?? sound ?? graphic;
   const container = $('properties');
   container.replaceChildren();
   container.className = 'fields';
+  if (graphic) { graphicsUI.inspectLayer(container,graphic); return; }
   if (!item) {
-    container.textContent = 'Select a clip, title, or sound on the timeline.';
+    container.textContent = 'Select a clip, title, graphic or sound on the timeline.';
     return;
   }
   const field = (label,type,value,apply,limits={}) => {
@@ -718,6 +920,7 @@ function inspect() {
     }
     if(title.caption) addSelect(container,'Caption animation',title.captionStyle || '',
       [['','Use clip setting'],...captionStyles],value=>{title.captionStyle=value;});
+    if(title.caption) graphicsUI.inspectCaptionStyle(container,title);
   }
   if (title?.motion) {
     const label=document.createElement('label');
@@ -747,12 +950,22 @@ function inspect() {
   if (title || sound) field('Start (seconds)','number',item.start,value => { item.start = value; },{min:0,max:300,step:'any',required:true});
   field('Duration (seconds)','number',item.length,value => {
     if(clip){
-      const limit=Math.max(.1,(assets.get(clip.asset)?.duration??item.length)-clip.offset);
+      const limit=clip.freeze?300:Math.min(300,sourceRoom(clip));
       const next=Math.max(.1,Math.min(limit,value));
       const clips=trimTimelineClip(project,assets,project.ratio,clip.id,'right',next-clip.length);
       if(clips)project.clips=clips;else report('The clip could not be trimmed to that duration.');
     } else item.length=value;
-  },{min:.1,max:clip ? Math.max(.1,(assets.get(clip.asset)?.duration ?? item.length) - clip.offset) : 60,step:'any',required:true});
+  },{min:.1,max:clip ? (clip.freeze?300:Math.min(300,sourceRoom(clip))) : 300,step:'any',required:true});
+  if (clip && assets.get(clip.asset)?.kind==='video') {
+    addSelect(container,'Speed',String(clipSpeed(clip)),[['0.25','0.25× slow motion'],['0.5','0.5×'],['0.75','0.75×'],['1','1× normal'],['1.25','1.25×'],['1.5','1.5×'],['2','2×'],['3','3×'],['4','4×']],value=>{
+      const next=Number(value),previous=clipSpeed(clip);
+      const length=Math.max(.1,clip.length*previous/next);
+      clip.speed=next;
+      const clips=trimTimelineClip(project,assets,project.ratio,clip.id,'right',length-clip.length);
+      if(clips)project.clips=clips.map(item=>item.id===clip.id?{...item,speed:next}:item);
+    });
+    addSelect(container,'Freeze frame',clip.freeze?'on':'off',[['off','Play normally'],['on','Hold the first frame']],value=>{clip.freeze=value==='on';});
+  }
   if (clip) field('Source in (seconds)','number',clip.offset,value => {
     const duration=assets.get(clip.asset)?.duration??clip.length;
     const nextOffset=Math.max(0,Math.min(duration-.1,value));
@@ -761,6 +974,19 @@ function inspect() {
   },{min:0,max:Math.max(0,(assets.get(clip.asset)?.duration ?? clip.length)-.1),step:'any',required:true});
   if (clip) {
     const index = project.clips.indexOf(clip);
+    if (index > 0) {
+      addSelect(container,'Transition into this clip',clip.transition?.type || 'none',transitionKinds,value=>{clip.transition={duration:.4,...clip.transition,type:value};});
+      if (clip.transition?.type && clip.transition.type!=='none') field('Transition duration (s)','number',clip.transition.duration ?? .4,value=>{clip.transition={...clip.transition,duration:value};},{min:.04,max:3,step:.01});
+    }
+    addSelect(container,'Shape mask',clip.mask?.shape || 'none',maskShapes,value=>{clip.mask={...defaultMask,...clip.mask,shape:value};});
+    if (clip.mask?.shape && clip.mask.shape!=='none') {
+      field('Mask width (%)','number',Math.round((clip.mask.w??.7)*100),value=>{clip.mask={...clip.mask,w:value/100};},{min:5,max:200,step:1});
+      field('Mask height (%)','number',Math.round((clip.mask.h??.7)*100),value=>{clip.mask={...clip.mask,h:value/100};},{min:5,max:200,step:1});
+      field('Mask grows in over (s)','number',clip.mask.reveal??0,value=>{clip.mask={...clip.mask,reveal:value};},{min:0,max:10,step:.05});
+      field('Background behind mask','color',clip.mask.background||'#d9d9dc',value=>{clip.mask={...clip.mask,background:value};});
+      if (clip.mask.shape==='text') field('Mask text','text',clip.mask.text||'STYLE',value=>{clip.mask={...clip.mask,text:value};},{maxLength:40});
+      addSelect(container,'Invert mask',clip.mask.invert?'yes':'no',[['no','Show video inside'],['yes','Show video outside']],value=>{clip.mask={...clip.mask,invert:value==='yes'};});
+    }
     for (const [label, direction] of [['Move earlier',-1],['Move later',1]]) {
       const neighbor = index + direction;
       const button = document.createElement('button');
@@ -813,6 +1039,24 @@ function renderEffects() {
     label.append('Background image',selector);
     controls.append(label);
   }
+  const looks=document.createElement('fieldset');
+  const legend=document.createElement('legend');legend.textContent='Stackable looks';looks.append(legend);
+  for(const [id,name] of clipLooks){
+    const look=(clip.looks||[]).find(item=>item.id===id);
+    const row=document.createElement('label');row.className='layer-toggle';
+    const check=document.createElement('input');check.type='checkbox';check.checked=Boolean(look);
+    check.onchange=()=>change(()=>{
+      clip.looks=(clip.looks||[]).filter(item=>item.id!==id);
+      if(check.checked)clip.looks.push({id,amount:.5,...lookDefaults[id]});
+      if(!clip.looks.length)delete clip.looks;
+    });
+    row.append(check,name);looks.append(row);
+    if(look){
+      rangeControl(looks,name+' amount',look.amount??.5,0,1,.01,value=>{look.amount=value;draw();},()=>void save());
+      if(lookDefaults[id]){colorField(looks,'Shadow colour',look.color,value=>{look.color=value;});colorField(looks,'Highlight colour',look.color2,value=>{look.color2=value;});}
+    }
+  }
+  controls.append(looks);
   for (const {id,name,description} of [{id:'',name:'None',description:'Remove the clip effect.'},...effects]) {
     const button = document.createElement('button');
     button.textContent = name;
@@ -831,6 +1075,10 @@ function renderEffects() {
     };
     list.append(button);
   }
+}
+function colorField(parent,label,value,edit){
+  const wrapper=document.createElement('label');const input=document.createElement('input');input.type='color';input.value=value;
+  input.onchange=()=>change(()=>edit(input.value));wrapper.append(label,input);parent.append(wrapper);
 }
 function addSelect(parent,label,value,options,edit) {
   const wrapper=document.createElement('label');
@@ -962,12 +1210,37 @@ function renderPersonControls() {
   toggle('Place text behind person',clip.personText !== 'front',value => {clip.personText=value ? 'back' : 'front';});
   const label = document.createElement('label');
   const select = document.createElement('select');
-  select.append(new Option('Original background',''),new Option('Studio gradient','studio'),new Option('Person on black','black'));
+  select.append(new Option('Original background',''),new Option('Blurred background (portrait focus)','blur'),new Option('Black and white background','grey'),new Option('Studio gradient','studio'),new Option('Person on black','black'),new Option('Person on cream','cream'),new Option('Person on a colour','color'));
   for (const asset of assets.values()) if (asset.kind === 'image') select.append(new Option(asset.name,asset.id));
   select.value = clip.personBackdrop || '';
   select.onchange = () => change(() => {clip.personBackdrop=select.value;});
   label.append('Background layer',select);
   panel.append(label);
+  if(clip.personBackdrop==='color')colorField(panel,'Background colour',clip.personBackdropColor||'#111111',value=>{clip.personBackdropColor=value;});
+  if(clip.personBackdrop==='blur'){
+    const blurLabel=document.createElement('label');blurLabel.textContent='Background blur';
+    const blur=document.createElement('input');blur.type='range';blur.min='.005';blur.max='.08';blur.step='.005';blur.value=clip.personBlur??.025;
+    blur.onchange=()=>change(()=>{clip.personBlur=Number(blur.value);});blurLabel.append(blur);panel.append(blurLabel);
+  }
+  const sticker=document.createElement('button');sticker.textContent='Make sticker from this frame';
+  sticker.title='Cuts the person out of the current frame with a white die-cut border and adds it as an image layer';
+  sticker.onclick=async()=>{
+    if(!tracked(clip))return report('Turn on the person cut-out for this clip, pause on a frame, then make the sticker.');
+    draw();
+    if(!lastCutout||lastCutout.clip!==clip.id)return report('No person found on this frame yet. Wait for person detection, then try again.');
+    const make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+    const result=makeSticker(lastCutout.canvas,make,{color:clip.stickerColor||'#ffffff'});
+    if(!result)return report('No person found on this frame.');
+    const blob=await new Promise(resolve=>result.toBlob(resolve,'image/png'));
+    const name='Sticker '+timecode(position).replace(':','m')+'.png';
+    const asset=await importAsset(new File([blob],name,{type:'image/png'}),name,{place:false});
+    const layer=createLayer('image',position,{asset:asset.id,name:'Sticker',w:.34,x:.72,y:.7,rotation:-6,length:2.5,enter:{preset:'pop',duration:.25}});
+    change(()=>{project.layers=[...graphics(),layer];selected=layer.id;});
+    tab('edit');report('Sticker added as an image layer. It is also in your media for reuse.');
+  };
+  panel.append(sticker);
+  toggle('Silhouette (fill the person with a colour)',Boolean(clip.personFill),value=>{clip.personFill=value;});
+  if(clip.personFill)colorField(panel,'Silhouette colour',clip.personFillColor||'#000000',value=>{clip.personFillColor=value;});
   if(clip.personBackdrop){
     addSelect(panel,'Matte transition',clip.personTransitionStyle||'fade',[
       ['fade','Crossfade to background'],['cut','Cut to background'],
@@ -1085,7 +1358,7 @@ function renderColorControls(){
     }catch(error){report(error.message);}
     finally{file.value='';}
   };
-  const importButton=document.createElement('button');importButton.textContent='＋ Import .cube LUT';importButton.onclick=()=>file.click();
+  const importButton=document.createElement('button');importButton.textContent='Import .cube LUT';importButton.onclick=()=>file.click();
   const exportButton=document.createElement('button');exportButton.textContent='Export grade as .cube';
   exportButton.onclick=()=>{
     try{
@@ -1112,10 +1385,104 @@ function recordEdit(){
   if(history.length>50)history.shift();
   $('undo').disabled=false;
 }
+function renderBeatControls(panel){
+  const box=document.createElement('fieldset');const legend=document.createElement('legend');legend.textContent='Master and beat sync';box.append(legend);
+  addSelect(box,'Master loudness',project.master||'natural',[['natural','Natural'],['punchy','Punchy social'],['hot','Hot and compressed'],['off','No processing']],value=>{project.master=value;applyMaster();});
+  const sting=document.createElement('button');sting.textContent='Add outro sting';sting.title='Fades music out, leaves a beat of silence and hits a sting at the outro';
+  sting.onclick=()=>{
+    const end=total();if(!end)return report('Add something to the timeline first.');
+    const outro=graphics().find(layer=>layer.type==='outro');
+    const at=Math.max(0,outro?outro.start:end-1.6);
+    change(()=>{
+      for(const cue of sounds())if(cue.asset&&cue.start<at&&cue.start+cue.length>at-.35){cue.length=Math.max(.2,at-.35-cue.start);cue.fadeOut=Math.max(cue.fadeOut||0,.3);}
+      project.sounds=[...sounds().filter(cue=>!cue.outroSting),{...soundCue('sting',at),outroSting:true}];
+    });
+    report('Outro sting added at '+timecode(at)+'.');
+  };
+  box.append(sting);
+  const onsets=project.onsets||[];
+  const info=document.createElement('p');info.className='grade-note';
+  info.textContent=onsets.length?`${onsets.length} audio onsets marked on the ruler${project.tempo?` · about ${project.tempo} BPM`:''}.`:'Find the hits in your clips\' audio, then snap cuts, text pops and SFX to them.';
+  box.append(info);
+  const detect=document.createElement('button');detect.textContent=onsets.length?'Detect onsets again':'Detect audio onsets';
+  detect.onclick=async()=>{
+    const videos=project.clips.filter(clip=>assets.get(clip.asset)?.kind==='video');
+    const music=sounds().filter(cue=>cue.asset);
+    if(!videos.length&&!music.length)return report('Add a video clip or an audio file first.');
+    detect.disabled=true;report('Analysing audio…');
+    try{
+      const found=[];
+      for(const clip of videos){
+        const buffer=await decodeAudioAsset(assets.get(clip.asset)).catch(()=>null);
+        if(buffer)found.push(...clipOnsetsToTimeline(detectOnsets(mixToMono(buffer),buffer.sampleRate),clip));
+      }
+      for(const cue of music){
+        const buffer=await decodeAudioAsset(assets.get(cue.asset)).catch(()=>null);
+        if(buffer)found.push(...detectOnsets(mixToMono(buffer),buffer.sampleRate).map(t=>cue.start+t).filter(t=>t<cue.start+cue.length));
+      }
+      found.sort((a,b)=>a-b);
+      change(()=>{project.onsets=found;project.tempo=estimateTempo(found);});
+      report(found.length?`Found ${found.length} onsets.`:'No clear onsets found in this audio.');
+    }finally{detect.disabled=false;}
+  };
+  box.append(detect);
+  if(onsets.length){
+    const snap=document.createElement('button');snap.textContent='Snap titles, graphics and SFX to onsets';
+    snap.onclick=()=>{let moved=0;change(()=>{moved=snapItems([...project.titles,...graphics(),...sounds().filter(cue=>!cue.asset)],project.onsets,.18);});report(moved+' items snapped to the nearest onset.');};
+    box.append(snap);
+    const kind=document.createElement('select');for(const [value,name] of soundStyles)kind.append(new Option(name,value));kind.value='pop';
+    const label=document.createElement('label');label.append('SFX for every onset',kind);box.append(label);
+    const addSfx=document.createElement('button');addSfx.textContent='Add SFX on every onset';
+    addSfx.onclick=()=>change(()=>{project.sounds=[...sounds().filter(cue=>!cue.onset),...project.onsets.map(time=>({...soundCue(kind.value,time),onset:true,gain:.18}))];});
+    box.append(addSfx);
+    const flash=document.createElement('button');flash.textContent='Add a white flash on every onset';
+    flash.onclick=()=>change(()=>{project.layers=[...graphics().filter(layer=>!layer.onset),...project.onsets.map(time=>({...createFlashLayer(time),onset:true}))];});
+    box.append(flash);
+    const clear=document.createElement('button');clear.textContent='Clear onsets';clear.onclick=()=>change(()=>{delete project.onsets;delete project.tempo;});box.append(clear);
+  }
+  panel.append(box);
+}
+function renderSilenceControls(panel){
+  const box=document.createElement('fieldset');const legend=document.createElement('legend');legend.textContent='Remove silences (auto jump cuts)';box.append(legend);
+  const note=document.createElement('p');note.className='grade-note';note.textContent='Cuts the quiet parts out of your video clips and closes the gaps. Captions, graphics and SFX move with the cut.';box.append(note);
+  const settings=project.silence||(project.silence={threshold:-38,minSilence:.45,padding:.08});
+  rangeControl(box,'Quiet below (dB)',settings.threshold,-60,-20,1,value=>{settings.threshold=value;},()=>void save());
+  rangeControl(box,'Shortest gap to cut (s)',settings.minSilence,.2,2,.05,value=>{settings.minSilence=value;},()=>void save());
+  rangeControl(box,'Breathing room (s)',settings.padding,0,.3,.01,value=>{settings.padding=value;},()=>void save());
+  const run=document.createElement('button');run.textContent='Find and remove silences';
+  run.onclick=async()=>{
+    const videos=project.clips.filter(clip=>assets.get(clip.asset)?.kind==='video');
+    if(!videos.length)return report('Add a video clip with speech first.');
+    run.disabled=true;report('Listening for silences…');
+    try{
+      const silences=new Map();
+      for(const id of new Set(videos.map(clip=>clip.asset))){
+        const buffer=await decodeAudioAsset(assets.get(id)).catch(()=>null);
+        if(buffer)silences.set(id,findSilences(mixToMono(buffer),buffer.sampleRate,settings));
+      }
+      const result=cutSilences(project.clips,silences,{makeId:()=>crypto.randomUUID()});
+      if(result.removed<.05)return report('No silences long enough to cut were found.');
+      change(()=>{
+        project.clips=result.clips;
+        project.titles=remapItems(project.titles,result.map);
+        project.layers=remapItems(graphics(),result.map);
+        project.sounds=[...sounds().filter(cue=>cue.asset),...remapItems(sounds().filter(cue=>!cue.asset),result.map)];
+        delete project.onsets;delete project.tempo;
+      });
+      report(`Removed ${result.removed.toFixed(1)} s of silence in ${result.clips.length} cuts.`);
+    }finally{run.disabled=false;}
+  };
+  box.append(run);panel.append(box);
+}
+function createFlashLayer(time){
+  return {id:crypto.randomUUID(),type:'fx',name:'Flash',fx:'flash',color:'#ffffff',amount:.55,start:time,length:.12,z:'top',x:.5,y:.5,scale:1,rotation:0,opacity:1,blur:0,tracks:{},enter:{preset:'none'},exit:{preset:'none'}};
+}
 function renderAudioControls(){
   const panel=$('audio-controls');panel.replaceChildren();
+  renderBeatControls(panel);
+  renderSilenceControls(panel);
   const clip=project.clips.find(item=>item.id===selected),sound=sounds().find(item=>item.id===selected);
-  if(!clip&&!sound){panel.textContent='Select a video clip or SFX cue on the timeline to mix it.';return;}
+  if(!clip&&!sound){const note=document.createElement('p');note.className='grade-note';note.textContent='Select a video clip or sound cue on the timeline to mix it.';panel.append(note);return;}
   let editing=false;
   const update=(key,value)=>{
     if(!editing){recordEdit();editing=true;}
@@ -1136,6 +1503,15 @@ function renderAudioControls(){
   toggle.append(mute,'Mute '+(clip?'source audio':'sound effect'));panel.append(toggle);
   rangeControl(panel,clip?'Volume':'Gain',clip?(clip.volume??1):(sound.gain??1),0,clip?2:1,.01,value=>update(clip?'volume':'gain',value),finish);
   rangeControl(panel,'Stereo pan',clip?(clip.pan??0):(sound.pan??0),-1,1,.01,value=>update('pan',value),finish,value=>`${value<0?'L ':value>0?'R ':''}${Math.abs(Number(value)).toFixed(2)}`);
+  if(sound){
+    rangeControl(panel,'Fade in',sound.fadeIn??0,0,Math.min(5,sound.length),.05,value=>update('fadeIn',value),finish,value=>`${Number(value).toFixed(2)} s`);
+    rangeControl(panel,'Fade out',sound.fadeOut??0,0,Math.min(5,sound.length),.05,value=>update('fadeOut',value),finish,value=>`${Number(value).toFixed(2)} s`);
+    const duck=document.createElement('label');duck.className='layer-toggle';
+    const duckBox=document.createElement('input');duckBox.type='checkbox';duckBox.checked=Boolean(sound.duck);
+    duckBox.onchange=()=>change(()=>{sound.duck=duckBox.checked;});
+    duck.append(duckBox,'Duck under captions (lower this while someone speaks)');panel.append(duck);
+    if(sound.duck)rangeControl(panel,'Ducked level',sound.duckLevel??.35,0,1,.01,value=>update('duckLevel',value),finish,value=>`${Math.round(value*100)}%`);
+  }
 }
 function renderFusionControls(){
   const panel=$('fusion-controls');panel.replaceChildren();
@@ -1143,8 +1519,10 @@ function renderFusionControls(){
   if(!clip){panel.textContent='Select a video or still on the timeline to adjust its composite transform.';return;}
   const local=Math.max(0,position-clip.start),value=normalizeTransform(interpolateTransform(clip,local));
   const keys=clip.transformKeyframes||[];
-  const info=document.createElement('p');info.className='grade-note';info.textContent=keys.length?`${keys.length} transform keyframe${keys.length===1?'':'s'} · linear interpolation`:'Set a keyframe to animate the transform across this clip.';panel.append(info);
-  const button=document.createElement('button');button.textContent='◉  Set keyframe at '+timecode(local);
+  const info=document.createElement('p');info.className='grade-note';info.textContent=keys.length?`${keys.length} transform keyframe${keys.length===1?'':'s'} · eased interpolation`:'Set a keyframe to animate the transform across this clip.';panel.append(info);
+  const nearKey=keys.find(key=>Math.abs(key.time-local)<.05);
+  if(nearKey)addSelect(panel,'Easing into this keyframe',nearKey.ease||'linear',easingNames.map(name=>[name,name.replace(/([A-Z])/g,' $1').toLowerCase()]),value=>{nearKey.ease=value;});
+  const button=document.createElement('button');button.textContent='Set keyframe at '+timecode(local);
   button.onclick=()=>change(()=>{
     setTransformKeyframe(clip,local,interpolateTransform(clip,local));
   });panel.append(button);
@@ -1193,7 +1571,7 @@ function renderDeliverControls(){
   audioLabel.append(audioToggle,'Include timeline audio');panel.append(audioLabel);
   const note=document.createElement('p');note.className='grade-note';
   note.textContent='Renders the graded, composited timeline with its mixed audio. File picker saves as the render is written; browser fallback downloads a finished file. Export runs in real time.';panel.append(note);
-  const start=document.createElement('button');start.className='primary';start.textContent='⇧  Render video';start.onclick=()=>$('export').click();panel.append(start);
+  const start=document.createElement('button');start.className='primary';start.textContent='Render video';start.onclick=()=>$('export').click();panel.append(start);
 }
 for(const [value,name] of editLooks) $('auto-look').append(new Option(name,value));
 $('run-autocut').onclick=async()=>{
@@ -1272,11 +1650,16 @@ $('add-sound').onclick=()=>change(()=>{
 function refresh() {
   const [w,h] = {'16:9':[1280,720],'9:16':[720,1280],'1:1':[1080,1080]}[project.ratio];
   if (w !== canvas.width || h !== canvas.height) { canvas.width = w; canvas.height = h; }
+  if (guides.width !== w || guides.height !== h) { guides.width = w; guides.height = h; }
   $('ratio').value = project.ratio;
+  $('safe-zone').value = project.safeZone || 'none';
+  $('whisper-model').value = project.whisperModel || 'tiny';
+  $('safe-avoid').checked = Boolean(project.safeAvoid);
+  paintSafeZones(guides.getContext('2d'),project.safeZone||'none',w,h);
   if (document.activeElement !== $('project')) $('project').value = project.name;
   $('duration').textContent = timecode(total());
   $('clip-count').textContent = project.clips.length + (project.clips.length === 1 ? ' clip' : ' clips');
-  for (const id of ['ruler','person-track','title-track','video-track','sound-track']) {
+  for (const id of ['ruler','person-track','graphics-track','title-track','video-track','sound-track']) {
     const lane=$(id);
     lane.style.minWidth=Math.max(600,(total()+3)*pixels)+'px';
     lane.style.backgroundImage=`repeating-linear-gradient(90deg,transparent 0 ${pixels*2-1}px,#34363f ${pixels*2-1}px ${pixels*2}px)`;
@@ -1287,7 +1670,11 @@ function refresh() {
     tick.className = 'tick'; tick.style.left = second * pixels + 'px'; tick.textContent = timecode(second).slice(0,5);
     $('ruler').append(tick);
   }
+  for (const onset of project.onsets || []) {
+    const mark=document.createElement('span');mark.className='onset';mark.style.left=onset*pixels+'px';$('ruler').append(mark);
+  }
   renderTrack('person-track',project.clips.filter(tracked));
+  renderTrack('graphics-track',graphics());
   renderTrack('title-track',project.titles);
   renderTrack('video-track',project.clips);
   renderTrack('sound-track',sounds());
@@ -1300,23 +1687,25 @@ function refresh() {
   renderFusionControls();
   renderDeliverControls();
   $('timeline-zoom').value=String(pixels);
-  $('duplicate').disabled=![...project.clips,...project.titles,...sounds()].some(item=>item.id===selected);
+  $('duplicate').disabled=![...project.clips,...project.titles,...sounds(),...graphics()].some(item=>item.id===selected);
+  graphicsUI.refresh();
   $('undo').disabled = history.length === 0;
   seek(position);
 }
-async function importAsset(blob, name) {
-  const kind = blob.type.startsWith('video/') ? 'video' : 'image';
+async function importAsset(blob, name, {place=true}={}) {
+  const kind = blob.type.startsWith('video/') ? 'video' : blob.type.startsWith('audio/') || /\.(?:mp3|wav|m4a|aac|ogg|flac)$/i.test(name) ? 'audio' : 'image';
   const id = crypto.randomUUID();
   const url = URL.createObjectURL(blob);
   const asset = {id, url, kind, name, duration:5};
   try {
     await load(asset);
-    if (kind === 'video') asset.duration = sources.get(id).duration;
+    if (kind === 'video' || kind === 'audio') asset.duration = sources.get(id).duration;
     if (!Number.isFinite(asset.duration) || asset.duration < .1) throw new Error('Unsupported media duration.');
     if (db) await stored('readwrite', store => store.put({id, blob, kind, name, duration:asset.duration},'asset:' + id));
     assets.set(id, asset);
     renderAssets();
-    append(asset);
+    if (!place) return asset;
+    if (kind === 'audio') addAudioCue(asset); else append(asset);
   } catch (error) {
     sources.delete(id);
     URL.revokeObjectURL(url);
@@ -1362,7 +1751,8 @@ $('duplicate').onclick=()=>{
   const clip=project.clips.find(item=>item.id===selected);
   const title=project.titles.find(item=>item.id===selected);
   const sound=sounds().find(item=>item.id===selected);
-  const source=clip||title||sound;
+  const graphic=graphics().find(item=>item.id===selected);
+  const source=clip||title||sound||graphic;
   if(!source)return;
   const videoCopy=clip?duplicateTimelineClip(project,assets,project.ratio,clip.id):null;
   if(clip&&!videoCopy)return report('The clip could not be duplicated there.');
@@ -1372,6 +1762,7 @@ $('duplicate').onclick=()=>{
       project.clips=videoCopy.clips;
       selected=videoCopy.id;position=videoCopy.start;
     } else if(title){copy.start=title.start+title.length;project.titles.push(copy);}
+    else if(graphic){copy.start=graphic.start+graphic.length;project.layers=[...graphics(),copy];}
     else {copy.start=sound.start+sound.length;project.sounds=[...sounds(),copy];}
     if(!clip){selected=copy.id;position=copy.start;}
   });
@@ -1386,6 +1777,7 @@ $('delete').onclick = () => {
     if(deletingVideo)project.clips=videoClips;
     project.titles = project.titles.filter(item => item.id !== selected);
     project.sounds = sounds().filter(item=>item.id!==selected);
+    if(project.layers)project.layers = graphics().filter(item=>item.id!==selected);
     selected = undefined;
   });
 };
@@ -1407,6 +1799,10 @@ $('new-cut').onclick = () => {
 };
 $('project').onchange = () => change(() => { project.name = $('project').value.trim().slice(0,80) || 'Untitled project'; });
 $('ratio').onchange = () => change(() => { project.ratio = $('ratio').value; });
+for(const [value,name] of safeZoneOptions)$('safe-zone').append(new Option(name,value));
+$('safe-zone').onchange = () => change(() => { project.safeZone = $('safe-zone').value; if(project.safeZone!=='none'&&project.safeAvoid===undefined)project.safeAvoid=true; });
+$('safe-avoid').onchange = () => change(() => { project.safeAvoid = $('safe-avoid').checked; });
+function safeFit(x,y,halfW,halfH){return project.safeAvoid&&project.safeZone&&project.safeZone!=='none'?avoidPoint(project.safeZone,x,y,halfW,halfH):{x,y};}
 $('add-title').onclick = () => {
   change(() => {
     selected = crypto.randomUUID();
@@ -1414,6 +1810,27 @@ $('add-title').onclick = () => {
   });
   if (!exporting) tab('edit');
 };
+function replaceProject(next){if(exporting)return;recordEdit();project=next;selected=undefined;position=0;refresh();draw();void save();}
+const graphicsUI=installGraphicsUI({
+  get project(){return project;},get position(){return position;},get selected(){return selected;},
+  select:id=>{selected=id;},change,draw,refresh,report,tab,assets,canvas,recordEdit:()=>recordEdit(),save:()=>save(),
+  replaceProject,
+});
+applyIcons();setPlayIcon($('play'),false);
+startTrial({isBusy:()=>exporting,onLock:()=>{if(animation)stop();}});
+// Scripting surface for automation and AI agents: read the project, change it, re-render.
+window.styleMyVideo=Object.freeze({
+  version:1,
+  getProject:()=>structuredClone(project),
+  exportProject:()=>exportProject(project),
+  loadProject:input=>{const next=parseProject(input);replaceProject(next);return true;},
+  edit:fn=>{change(()=>fn(project));return structuredClone(project);},
+  seek:time=>{seek(Number(time)||0);return position;},
+  templates:()=>builtInTemplates.map(({id,name,description})=>({id,name,description})),
+  applyTemplate:id=>{const template=builtInTemplates.find(item=>item.id===id);if(!template)throw new Error('Unknown template '+id);change(()=>applyTemplate(project,template));return true;},
+  applyBrand:brand=>{let n=0;change(()=>{n=applyBrand(project,brand);});return n;},
+  assets:()=>[...assets.values()].map(({id,name,kind,duration})=>({id,name,kind,duration})),
+});
 for (const button of document.querySelectorAll('[data-tab]')) button.onclick = () => tab(button.dataset.tab);
 $('auto-captions').onclick = async () => {
   const sources = [...new Set(project.clips.map(clip=>clip.asset))].map(id=>assets.get(id)).filter(asset=>asset?.kind==='video');
@@ -1425,7 +1842,7 @@ $('auto-captions').onclick = async () => {
     for (const [index,asset] of sources.entries()) {
       report('Transcribing clip ' + (index+1) + ' of ' + sources.length + ' on this Mac…');
       const blob = await fetch(asset.url).then(response=>response.blob());
-      const {words} = await fetch('/api/transcribe',{
+      const {words} = await fetch('/api/transcribe?model='+encodeURIComponent(project.whisperModel||$('whisper-model').value),{
         method:'POST',headers:{'Content-Type':'application/octet-stream'},body:blob,
       }).then(responseJson);
       transcripts.set(asset.id,words);
@@ -1494,6 +1911,13 @@ $('files').onchange = async () => {
   for (const file of $('files').files) {
     if (exporting) break;
     try {
+      if (/\.(?:woff2?|ttf|otf)$/i.test(file.name)) {
+        const font=await registerUserFont(file.name,await file.arrayBuffer());
+        if (db) await stored('readwrite',store=>store.put({name:file.name,blob:file},'font:'+font.id));
+        report('Added font '+font.family+'. It is now available in text and caption styles.');
+        refresh();
+        continue;
+      }
       await importAsset(file,file.name);
       report('Imported ' + file.name);
     } catch (error) { report(error.message); }
@@ -1520,6 +1944,7 @@ $('export').onclick = async () => {
     }catch(error){return report(error.message);}
   }
   stop();
+  await loadBundledFonts();
   exporting = true;
   const restore = position;
   const controls = Array.from(document.querySelectorAll('button,input,textarea,select'));
@@ -1641,12 +2066,33 @@ try {
   previousCut=await stored('readonly',store=>store.get('previous-motion-cut'));
   for (const {blob,...record} of records) assets.set(record.id,{...record,url:URL.createObjectURL(blob)});
   for (const cube of luts) registerColorCube(cube);
+  const fonts=await stored('readonly',store=>store.getAll(IDBKeyRange.bound('font:','font:\uffff')));
+  for (const font of fonts||[]) await registerUserFont(font.name,await font.blob.arrayBuffer()).catch(()=>{});
 } catch { report('Local project storage is unavailable.'); }
+void loadBundledFonts().then(failed=>{if(failed.length)report(failed.length+' bundled fonts could not load.');draw();});
 renderAssets();
 refresh();
 void Promise.allSettled([...assets.values()].map(load)).then(draw);
+// Opened from the home page with a style: apply it, or ask for footage first.
+{
+  const wanted=new URLSearchParams(location.search).get('template');
+  const template=builtInTemplates.find(item=>item.id===wanted);
+  if(template){
+    window.history.replaceState(null,'',location.pathname);
+    tab('graphics');
+    if(project.clips.length){change(()=>applyTemplate(project,template));report(template.name+' applied. Change anything on the timeline or in the Graphics tab.');}
+    else report('Import your clips, then choose "'+template.name+'" in the Graphics tab to apply the style.');
+  }
+}
+// Static hosting has no server: the build writes api/config with static:true, so switch off the features that need one.
+function serverlessMode(){
+  for (const id of ['auto-captions','whisper-model']) { const node = $(id); node.disabled = true; node.title = 'Transcription needs the local app. Import SRT captions instead.'; }
+  $('model-name').textContent = 'Needs the local app';
+  document.querySelector('#generation button[type=submit]').disabled = true;
+}
 void fetch('/api/config').then(responseJson).then(result => {
   config = result;
+  if (result.static) { engines(); serverlessMode(); return; }
   if (!result.localReady && result.configured) $('engine').value = 'muapi';
   engines();
 }).catch(engines);

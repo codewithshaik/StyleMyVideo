@@ -17,7 +17,7 @@ const mediaHosts = new Set(['cdn.muapi.ai','api.muapi.ai','d3adwkbyhxyrtq.cloudf
 const port = Number(process.env.PORT || 4173);
 const host = '127.0.0.1';
 const origin = 'http://' + host + ':' + port;
-const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.mjs':'text/javascript; charset=utf-8','.wasm':'application/wasm','.tflite':'application/octet-stream'};
+const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.mjs':'text/javascript; charset=utf-8','.wasm':'application/wasm','.tflite':'application/octet-stream','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.webmanifest':'application/manifest+json','.mp4':'video/mp4','.webm':'video/webm'};
 
 await build({
   entryPoints:[new URL('./public/elah-engine-entry.js',import.meta.url).pathname],
@@ -112,7 +112,7 @@ async function submit(req, res) {
 const server = createServer(async (req,res) => {
   try {
     if (req.headers.host !== host + ':' + port) throw new RequestError(403,'Use ' + origin + ' to open Style My Video.');
-    const {pathname} = new URL(req.url,origin);
+    const {pathname,searchParams} = new URL(req.url,origin);
     if (pathname === '/api/config' && req.method === 'GET') {
       return json(res,200,{configured:Boolean(key),model:model.name,localReady:await localEngineReady()});
     }
@@ -130,7 +130,7 @@ const server = createServer(async (req,res) => {
       if (req.headers.origin !== origin || req.headers['content-type'] !== 'application/octet-stream') {
         throw new RequestError(403,'Request must originate from Style My Video.');
       }
-      return json(res,200,{words:await transcribe(req)});
+      return json(res,200,{words:await transcribe(req,searchParams.get('model')||'tiny')});
     }
     if (pathname === '/api/generate' && req.method === 'POST') return await submit(req,res);
     const match = pathname.match(/^\/api\/generate\/([a-f0-9-]+)(\/video)?$/);
@@ -173,10 +173,11 @@ const server = createServer(async (req,res) => {
       return json(res,200,{ready:Boolean(job.output)});
     }
     const file = pathname === '/' ? '/index.html' : pathname;
-    if (req.method !== 'GET' || !/^\/(?:[a-z]+(?:-[a-z]+)*\.(?:html|css|js)|media\/[a-z]+\.jpg|vision\/(?:vision_bundle\.mjs|person\.tflite|vision_wasm_(?:nosimd_)?internal\.(?:js|wasm)))$/.test(file)) {
+    if (req.method !== 'GET' || !/^\/(?:[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*\.(?:html|css|js|svg|png|jpg|txt|xml|webmanifest)|previews\/[a-z0-9]+(?:-[a-z0-9]+)*\.(?:mp4|webm|jpg)|media\/[a-z]+\.jpg|fonts\/[a-z]+(?:-[a-z]+)*-[0-9]{3}-(?:normal|italic)\.woff2|vision\/(?:vision_bundle\.mjs|person\.tflite|vision_wasm_(?:nosimd_)?internal\.(?:js|wasm)))$/.test(file)) {
       throw new RequestError(404,'Page not found.');
     }
-    const content = await readFile(new URL('./public' + file,import.meta.url));
+    let content = await readFile(new URL('./public' + file,import.meta.url));
+    if (/\.(?:html|xml|txt)$/.test(file)) content = content.toString('utf8').replaceAll('%SITE_URL%',origin).replaceAll('%BUILD_DATE%',new Date().toISOString().slice(0,10));
     res.writeHead(200,{'Content-Type':types[extname(file)],'X-Content-Type-Options':'nosniff'});
     res.end(content);
   } catch (error) {

@@ -4,7 +4,7 @@ Style My Video is a local video studio for creating and editing short videos. Th
 
 ## Run locally
 
-From this project directory, run `pnpm install` once, then `pnpm dev` and open [Style My Video](http://127.0.0.1:4173). The editor uses Node 24. The local server bundles Elah's framework-free timeline core when it starts.
+From this project directory, run `pnpm install` once, then `pnpm dev` and open [Style My Video](http://127.0.0.1:4173). The home page is at `/` and the editor at `/studio.html`. Free users get a 2-minute daily editor trial (client-side placeholder); add `?plan=pro` to the editor URL to unlock it while testing. Put real home-page preview videos in `public/previews/` and set their `src` in `public/home.js`. The editor uses Node 24. The local server bundles Elah's framework-free timeline core when it starts.
 
 - **Import media** adds new video or stills to the end of the video track and scrolls the timeline to the inserted clip. In the Media panel, **Add at playhead** inserts an existing asset where the playhead is and splits the clip underneath when needed. Click a clip to place the playhead at that exact time; drag the ruler or an empty lane to scrub. Drag a clip edge to trim, or drag its body across a neighbor to reorder the single video track. Use **Split** at the playhead to cut it into two clips. **Duplicate** and **Remove** work on the selected clip, title, or sound cue. Zoom controls change timeline scale. Clip duration and source-in remain available in the inspector.
 - Add a title at the playhead from the Titles tab. The inspector changes its text, color, start and duration.
