@@ -22,11 +22,20 @@ export function loadPersonModel() {
   return loading;
 }
 
+export function retainPersonMask(previous,source,frame,second,bounds,maxAge=.32){
+  if(bounds)return {source,frame,bounds,validAt:second,stale:false};
+  if(previous?.source===source&&second>=previous.validAt&&second-previous.validAt<=maxAge){
+    return {...previous,frame,stale:true};
+  }
+  return {source,frame,bounds:null,validAt:second,stale:false};
+}
+
 export function personLayer(source,width,height,second,crop) {
   if (!engine) return null;
   const video = source instanceof HTMLVideoElement;
   const frame = video ? Math.round(second*12) : 0;
   if (last?.source !== source || last?.frame !== frame) {
+    const previous=last?.source===source?last:undefined;
     const sw=source.videoWidth || source.naturalWidth;
     const sh=source.videoHeight || source.naturalHeight;
     const scale=frameSize/Math.max(sw,sh);
@@ -34,32 +43,34 @@ export function personLayer(source,width,height,second,crop) {
     input.height=Math.max(2,Math.round(sh*scale));
     input.getContext('2d').drawImage(source,0,0,input.width,input.height);
     let bounds;
-    engine.segment(input,result => {
-      const field = result.confidenceMasks?.[0];
-      if (!field) return;
-      const isBackground = result.confidenceMasks.length > 1;
-      const pixels = field.getAsFloat32Array();
-      const w = field.width, h = field.height;
-      mask.width = w;
-      mask.height = h;
-      const ctx = mask.getContext('2d');
-      const alpha = ctx.createImageData(w,h);
-      let left=w, top=h, right=0, bottom=0, count=0;
-      for (let i=0;i<pixels.length;i++) {
-        const probability = isBackground ? 1-pixels[i] : pixels[i];
-        alpha.data[4*i+3] = 255*clamp((probability-.38)/.36,0,1);
-        if (probability>.67) {
-          const x=i%w,y=Math.floor(i/w);
-          left=Math.min(left,x);right=Math.max(right,x);
-          top=Math.min(top,y);bottom=Math.max(bottom,y);
-          count++;
+    try{
+      engine.segment(input,result => {
+        const field = result.confidenceMasks?.[0];
+        if (!field) return;
+        const isBackground = result.confidenceMasks.length > 1;
+        const pixels = field.getAsFloat32Array();
+        const w = field.width, h = field.height;
+        const ctx = mask.getContext('2d');
+        const alpha = ctx.createImageData(w,h);
+        let left=w, top=h, right=0, bottom=0, count=0;
+        for (let i=0;i<pixels.length;i++) {
+          const probability = isBackground ? 1-pixels[i] : pixels[i];
+          const edge=clamp((probability-.38)/.36,0,1);
+          alpha.data[4*i+3] = 255*edge*edge*(3-2*edge);
+          if (probability>.67) {
+            const x=i%w,y=Math.floor(i/w);
+            left=Math.min(left,x);right=Math.max(right,x);
+            top=Math.min(top,y);bottom=Math.max(bottom,y);
+            count++;
+          }
         }
-      }
-      if (count < w*h*.012 || right <= left || bottom <= top) return;
-      ctx.putImageData(alpha,0,0);
-      bounds = [left/w,top/h,(right+1)/w,(bottom+1)/h];
-    });
-    last = {source,frame,bounds};
+        if (count < w*h*.012 || right <= left || bottom <= top) return;
+        mask.width=w;mask.height=h;
+        mask.getContext('2d').putImageData(alpha,0,0);
+        bounds = [left/w,top/h,(right+1)/w,(bottom+1)/h];
+      });
+    }catch{}
+    last=retainPersonMask(previous,source,frame,second,bounds);
   }
   if (!last.bounds) return null;
   if (subject.width !== width || subject.height !== height) {

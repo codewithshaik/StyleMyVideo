@@ -1,14 +1,41 @@
 import {paintHeadHalo} from './halo.js';
 import {editLooks,frameLooks,frameTransitions,planAutoCut,paintFrame,paintFrameTransition} from './autocut.js';
-import {loadHeadTracker,trackHead,clipFrame,captionStyles,captionAnimation,clamp} from './tracking.js';
+import {loadHeadTracker,trackHead,headTrackingStatus,clipFrame,captionStyles,captionAnimation,clamp} from './tracking.js';
+import {defaultColorGrade,parseCube,colorCubes,colorCube,registerColorCube,paintColorGrade,colorGradeError,drawRgbScope,bakeCube} from './color.js';
+import {splitTimelineClip,insertTimelineClip,trimTimelineClip,moveTimelineClip,duplicateTimelineClip,removeTimelineClip} from './timeline-engine.js';
 import {effects,paintEffect} from './effects.js';
 import {loadPersonModel,personLayer,drawPersonCircle,drawPersonOutline} from './person.js';
 import {editorialSequence,motionStyles,soundStyles,soundCue,soundBuffer,paintEditorial,motionUsesPlate,motionPunch} from './motion.js';
+import {interpolateTransform,setTransformKeyframe,normalizeTransform} from './compositing.js';
 
 const $ = id => document.getElementById(id);
+const inspector=document.querySelector('.inspector');
+const inspectorNav=inspector.querySelector('nav');
+const loadTestLink=document.createElement('a');loadTestLink.href='/benchmark.html';loadTestLink.textContent='Device load test';
+loadTestLink.title='Measure local rendering, tracking, cutout and color performance';document.querySelector('footer').append(loadTestLink);
+const colorTab=document.createElement('button');
+colorTab.dataset.tab='color';colorTab.textContent='◉  Color';
+inspectorNav.append(colorTab);
+const colorPanel=document.createElement('div');
+colorPanel.id='color';colorPanel.hidden=true;
+colorPanel.innerHTML='<div class="panel-heading"><h2>Color grade</h2><button id="reset-grade" type="button">Reset</button></div><div id="color-controls" class="color-controls"></div>';
+inspector.append(colorPanel);
+function addInspectorPanel(id,label,title,controlsClass='fields'){
+  const button=document.createElement('button');button.dataset.tab=id;button.textContent=label;inspectorNav.append(button);
+  const panel=document.createElement('div');panel.id=id;panel.hidden=true;
+  panel.innerHTML='<div class="panel-heading"><h2>'+title+'</h2></div><div id="'+id+'-controls" class="'+controlsClass+'"></div>';
+  inspector.append(panel);return panel;
+}
+addInspectorPanel('audio','♫  Audio','Fairlight · Clip mixer');
+addInspectorPanel('fusion','◈  Fusion','Fusion · Transform and keyframes');
+addInspectorPanel('deliver','⇧  Deliver','Deliver · Render settings');
+for(const [id,label] of Object.entries({generate:'✦ Gen',edit:'☷ Edit',effects:'✧ FX',person:'◉ Layers',color:'◉ Color',audio:'♫ Audio',fusion:'◈ Fusion',deliver:'⇧ Render'})){
+  const button=inspectorNav.querySelector(`[data-tab="${id}"]`);
+  if(button){button.textContent=label;button.setAttribute('aria-label',({generate:'Generate',edit:'Edit',effects:'Effects',person:'Layers',color:'Color',audio:'Audio mixer',fusion:'Fusion compositor',deliver:'Deliver export'})[id]);button.title=button.getAttribute('aria-label');}
+}
 const canvas = $('canvas');
 const ctx = canvas.getContext('2d');
-const pixels = 50;
+let pixels = 50;
 const sample = [
   {id:'cliffs', name:'Emerald cliffs', url:'/media/cliffs.jpg', duration:5, kind:'image'},
   {id:'island', name:'Headland', url:'/media/island.jpg', duration:5, kind:'image'},
@@ -22,7 +49,8 @@ let project = {
 const assets = new Map(sample.map(asset => [asset.id, asset]));
 const sources = new Map();
 const history = [];
-let db, previousCut, position = 0, selected = 'cliffs', origin, animation, exporting = false;
+let db, previousCut, position = 0, selected = 'cliffs', origin, animation, exporting = false,exportCanvas,exportContext;
+let gradeClipboard;
 let audioContext, audioOutput, audioMaster, activeVideo;
 const scheduledSounds = new Set();
 const voiceRoutes=new WeakMap();
@@ -110,19 +138,26 @@ function audio() {
   }
   return audioContext.resume();
 }
-function routeAudio(video,muted) {
+function routeAudio(video,clip) {
   let route=voiceRoutes.get(video);
   if(!route){
     const source=audioContext.createMediaElementSource(video);
     const gain=audioContext.createGain();
-    source.connect(gain);gain.connect(audioMaster);
-    route={source,gain,muted:undefined};
+    const panner=audioContext.createStereoPanner();
+    source.connect(gain);gain.connect(panner);panner.connect(audioMaster);
+    route={source,gain,panner,volume:undefined,pan:undefined};
     voiceRoutes.set(video,route);
     video.muted=false;
   }
-  if(route.muted!==muted){
-    route.muted=muted;
-    route.gain.gain.setTargetAtTime(muted?0:1,audioContext.currentTime,.01);
+  const volume=clip?.muteSource?0:clamp(Number(clip?.volume??1),0,2);
+  const pan=clamp(Number(clip?.pan??0),-1,1);
+  if(route.volume!==volume){
+    route.volume=volume;
+    route.gain.gain.setTargetAtTime(volume,audioContext.currentTime,.025);
+  }
+  if(route.pan!==pan){
+    route.pan=pan;
+    route.panner.pan.setTargetAtTime(pan,audioContext.currentTime,.025);
   }
 }
 function syncSounds() {
@@ -134,20 +169,22 @@ function syncSounds() {
   if (!animation || audioContext?.state !== 'running') return;
   const now=audioContext.currentTime;
   for (const cue of sounds()) {
-    if (cue.start+cue.length<=position) continue;
-    const source=audioContext.createBufferSource(), gain=audioContext.createGain();
+    if (cue.muted || cue.start+cue.length<=position) continue;
+    const source=audioContext.createBufferSource(), gain=audioContext.createGain(),panner=audioContext.createStereoPanner();
     source.buffer=soundBuffer(audioContext,cue.sound);
     const skip=Math.max(0,position-cue.start);
     const remaining=Math.min(cue.length,source.buffer.duration)-skip;
     if (remaining<=0) continue;
-    gain.gain.value=cue.gain;
+    gain.gain.value=clamp(Number(cue.gain??1),0,1);
+    panner.pan.value=clamp(Number(cue.pan??0),-1,1);
     source.connect(gain);
-    gain.connect(audioMaster);
+    gain.connect(panner);panner.connect(audioMaster);
     scheduledSounds.add(source);
     source.onended=()=>{
       scheduledSounds.delete(source);
       source.disconnect();
       gain.disconnect();
+      panner.disconnect();
     };
     source.start(now+Math.max(0,cue.start-position),skip,remaining);
   }
@@ -166,10 +203,21 @@ function draw() {
   if (video?.readyState >= 2) {
     const target = clip.offset + position - clip.start;
     if (Math.abs(video.currentTime - target) > (animation ? .3 : .025)) video.currentTime = target;
-    if (animation && audioContext?.state === 'running') routeAudio(video,Boolean(clip.muteSource));
+    if (audioContext) routeAudio(video,clip);
     if (animation && video.paused) {
       void video.play().catch(() => {});
     }
+  }
+  let transformSaved=false;
+  if(clip){
+    const transform=normalizeTransform(interpolateTransform(clip,position-clip.start));
+    ctx.save();transformSaved=true;
+    ctx.translate(w/2+transform.x,h/2+transform.y);
+    ctx.rotate(transform.rotation*Math.PI/180);
+    ctx.scale(transform.scale,transform.scale);
+    ctx.globalAlpha=transform.opacity;
+    ctx.globalCompositeOperation=['source-over','screen','multiply','overlay','lighter'].includes(clip.transform?.blend)?clip.transform.blend:'source-over';
+    ctx.translate(-w/2,-h/2);
   }
   const sw = source?.videoWidth || source?.naturalWidth;
   const sh = source?.videoHeight || source?.naturalHeight;
@@ -206,7 +254,11 @@ function draw() {
     if(indicator && clip.id===selected) {
       const destination=clip.headAnchor || {x:.5,y:.39};
       const pinned=face && (!lock || Math.hypot(headPoint.x/w-destination.x,headPoint.y/h-destination.y)<.022);
-      const status=face?(pinned?'Head tracked':'Head tracked · crop limit'):headError?'Tracker unavailable':!headReady?'Loading head tracker…':'Searching for a face…';
+      const trackingStatus=headTrackingStatus();
+      const status=headError?'Tracker unavailable':!headReady?'Loading head tracker…':
+        trackingStatus==='lost'?'Face lost · pick face again':
+        trackingStatus==='holding'?'Face occluded · holding position':
+        face?(pinned?'Head tracked':'Head tracked · crop limit'):'Searching for a face…';
       if(indicator.textContent!==status) indicator.textContent=status;
     }
     if (tracked(clip) || haloWanted) {
@@ -214,6 +266,11 @@ function draw() {
       if (personReady && !trackingError) {
         try { layers = personLayer(source,w,h,sourceTime,crop); }
         catch { trackingError=true; report('Person detection could not process this frame.'); }
+      }
+      const layerStatus=$('person-layer-status');
+      if(layerStatus&&clip.id===selected){
+        const message=!personReady?'Loading person segmentation…':layers?.stale?'Holding the last clean matte briefly':layers?'Person matte active':'Person matte not found in this frame';
+        if(layerStatus.textContent!==message)layerStatus.textContent=message;
       }
       if(haloWanted && !headPoint && layers){
         const [left,top,right,bottom]=layers.bounds;
@@ -241,6 +298,8 @@ function draw() {
       }
       plate=backgroundPlate;
     }
+    const matteMix=layers&&backdrop&&plate!==source&&clip.personTransitionStyle!=='cut'
+      ?clamp((position-clip.start)/clamp(clip.personTransition??.28,.08,1),0,1):1;
     let effectPlate=plate;
     if (plate===source && lock && face && clip.effect) {
       if(cameraPlate.width!==w || cameraPlate.height!==h){cameraPlate.width=w;cameraPlate.height=h;}
@@ -255,13 +314,22 @@ function draw() {
     });
     if (!painted) {
       const frame=plate===source ? crop : clipFrame(w,h,plate.naturalWidth || plate.width,plate.naturalHeight || plate.height);
-      ctx.drawImage(plate,frame.x,frame.y,frame.w,frame.h);
+      if(layers&&backdrop&&plate!==source&&matteMix<1){
+        const alpha=ctx.globalAlpha;ctx.save();
+        ctx.globalAlpha=alpha*(1-matteMix);ctx.drawImage(source,crop.x,crop.y,crop.w,crop.h);
+        ctx.globalAlpha=alpha*matteMix;ctx.drawImage(plate,frame.x,frame.y,frame.w,frame.h);
+        ctx.restore();
+      }else ctx.drawImage(plate,frame.x,frame.y,frame.w,frame.h);
     }
     if (layers && (clip.personCircle || clip.effect === 'doodle')) {
       drawPersonCircle(ctx,layers.bounds,position-clip.start,clip.effect === 'doodle');
     }
     if (layers && clip.effect === 'doodle') {
       drawPersonOutline(ctx,layers.subject,position-clip.start);
+    }
+    if(clip.grade){
+      paintColorGrade(ctx,clip.grade);
+      if(layers)paintColorGrade(layers.subject.getContext('2d'),clip.grade);
     }
   }
   const media = Boolean(sw && sh && (!video || video.readyState >= 2));
@@ -365,6 +433,11 @@ function draw() {
     ctx.save();ctx.strokeStyle='#deff61';ctx.lineWidth=3;
     ctx.beginPath();ctx.arc(headPoint.x,headPoint.y,18,0,Math.PI*2);ctx.stroke();ctx.restore();
   }
+  if(transformSaved)ctx.restore();
+  if(exportCanvas&&exportContext)exportContext.drawImage(canvas,0,0,exportCanvas.width,exportCanvas.height);
+  if(clip?.grade&&colorGradeError())report('Color grade unavailable: '+colorGradeError());
+  if(!colorPanel.hidden)drawRgbScope($('rgb-scope'),canvas);
+  if(animation)keepPlayheadVisible();
   $('head').style.left = (position * pixels) + 'px';
   $('time').textContent = timecode(position);
 }
@@ -376,10 +449,18 @@ function stop() {
   $('play').textContent = '▶';
   $('play').setAttribute('aria-label','Play');
 }
-function seek(time) {
+function keepPlayheadVisible() {
+  const scroll=$('ruler').parentElement;
+  const x=position*pixels,view=scroll.clientWidth,margin=24;
+  if(x<scroll.scrollLeft+margin||x>scroll.scrollLeft+view-margin){
+    scroll.scrollLeft=Math.max(0,Math.min(scroll.scrollWidth-view,x-view*.4));
+  }
+}
+function seek(time,{scroll=true}={}) {
   position = Math.min(Math.max(0,time), Math.max(0,total() - .001));
   if (animation) {origin = performance.now() - position * 1000; syncSounds();}
   draw();
+  if(scroll)keepPlayheadVisible();
 }
 function start(onEnd) {
   if (position >= total() - .02) position = 0;
@@ -403,37 +484,62 @@ function start(onEnd) {
   draw();
 }
 function tab(name) {
-  const group = ['media','titles','motion','autocut'].includes(name) ? ['media','titles','motion','autocut'] : ['generate','edit','effects','person'];
+  const group = ['media','titles','motion','autocut'].includes(name) ? ['media','titles','motion','autocut'] : ['generate','edit','effects','person','color','audio','fusion','deliver'];
   for (const item of group) {
     $(item).hidden = item !== name;
     const button = document.querySelector('[data-tab="' + item + '"]');
     button.classList.toggle('current', item === name);
     button.setAttribute('aria-pressed',String(item === name));
   }
+  if(name==='color')draw();
 }
 function renderAssets() {
   $('assets').replaceChildren();
   for (const asset of assets.values()) {
-    const button = document.createElement('button');
-    button.className = 'asset';
-    button.title = 'Append ' + asset.name + ' to timeline';
+    const card = document.createElement('div');
+    card.className = 'asset';
     const preview = document.createElement(asset.kind === 'video' ? 'video' : 'img');
     preview.src = asset.url;
     preview.setAttribute('aria-hidden','true');
     const label = document.createElement('span');
-    label.textContent = asset.name + ' ＋';
-    button.append(preview,label);
-    button.onclick = () => append(asset);
-    $('assets').append(button);
+    label.textContent = asset.name;
+    label.title = asset.name;
+    const add = document.createElement('button');
+    add.className = 'asset-add';
+    add.textContent = '＋ Add at playhead';
+    add.title = 'Insert ' + asset.name + ' at the playhead';
+    add.onclick = () => addAtPlayhead(asset);
+    card.append(preview,label,add);
+    $('assets').append(card);
   }
+}
+function timelineTimeAtClientX(clientX) {
+  const scroll=$('ruler').parentElement;
+  const bounds=scroll.getBoundingClientRect();
+  return Math.max(0,Math.min(total()-.001,(clientX-bounds.left+scroll.scrollLeft)/pixels));
 }
 function append(asset) {
   const start = Math.max(0,...project.clips.map(clip => clip.start + clip.length));
+  const inserted=insertTimelineClip(project,assets,project.ratio,asset,start);
+  if(!inserted)return report('The video track could not place this clip.');
   change(() => {
-    selected = crypto.randomUUID();
-    project.clips.push({id:selected, asset:asset.id, start, length:asset.duration, offset:0});
-    position = start;
+    project.clips=inserted.clips;
+    selected=inserted.id;
+    position=inserted.start;
   });
+  report(asset.name + ' added to the end of the timeline.');
+}
+function addAtPlayhead(asset) {
+  if (exporting) return;
+  const inserted=insertTimelineClip(project,assets,project.ratio,asset,position);
+  if(!inserted)return report('The video track could not place this clip here.');
+  change(() => {
+    project.clips=inserted.clips;
+    selected=inserted.id;
+    position=inserted.start;
+  });
+  tab('edit');
+  report(asset.name + ' inserted at ' + timecode(position) + '.');
 }
 function renderTrack(id, items) {
   const track = $(id);
@@ -448,16 +554,135 @@ function renderTrack(id, items) {
     segment.style.left = item.start * pixels + 'px';
     segment.style.width = Math.max(item.sound ? 12 : 4,item.length * pixels) + 'px';
     if (id !== 'person-track' && asset?.kind === 'image' && sample.includes(asset)) segment.style.backgroundImage = 'linear-gradient(#0005,#0009),url(' + asset.url + ')';
-    segment.onclick = () => {
+    segment.onclick = event => {
+      if (movedSegments.has(segment)) { movedSegments.delete(segment); return; }
       if (exporting) return;
       selected = item.id;
-      seek(item.start);
+      seek(event.detail ? timelineTimeAtClientX(event.clientX) : item.start,{scroll:event.detail===0});
       refresh();
       if (id === 'person-track') tab('person');
       else if (!asset || ($('effects').hidden && $('person').hidden)) tab('edit');
     };
+    if (id !== 'person-track') installSegmentGestures(segment,id,item,asset);
     track.append(segment);
   }
+}
+const movedSegments = new WeakSet();
+function installSegmentGestures(segment,trackId,item,asset) {
+  const videoClip = trackId === 'video-track';
+  const editable = videoClip || trackId === 'title-track' || trackId === 'sound-track';
+  if (!editable) return;
+  if (item.length > .3) {
+    for (const edge of ['left','right']) {
+      const handle = document.createElement('span');
+      handle.className = 'trim-handle ' + edge;
+      handle.setAttribute('role','slider');
+      handle.tabIndex = 0;
+      handle.setAttribute('aria-label',(edge === 'left' ? 'Trim start of ' : 'Trim end of ') + (asset?.name || item.text || 'clip'));
+      handle.title = edge === 'left' ? 'Drag to trim the start' : 'Drag to trim the end';
+      handle.onkeydown = event => {
+        if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        trimItem(trackId,item,edge,(event.key === 'ArrowRight' ? 1 : -1) * (event.shiftKey ? 1 : .1));
+      };
+      handle.onpointerdown = event => {
+        if (exporting || event.button !== 0) return;
+        event.preventDefault();event.stopPropagation();
+        handle.setPointerCapture(event.pointerId);
+        const initial = {x:event.clientX,start:item.start,length:item.length,offset:item.offset||0};
+        let delta = 0;
+        const move = e => {
+          delta = (e.clientX-initial.x)/pixels;
+          let nextStart=initial.start,nextLength=initial.length;
+          if (edge === 'right') {
+            const max=videoClip ? Math.max(.1,(asset?.duration||initial.length)-initial.offset) : 300;
+            nextLength=Math.max(.1,Math.min(max,initial.length+delta));
+          } else if(videoClip) {
+            const index=project.clips.indexOf(item);
+            const previous=project.clips[index-1];
+            const earliest=previous ? previous.start+previous.length : 0;
+            const min=Math.max(-initial.offset,earliest-initial.start);
+            delta=Math.max(min,Math.min(initial.length-.1,delta));
+            nextStart=initial.start+delta;nextLength=initial.length-delta;
+          } else {
+            delta=Math.max(-initial.start,Math.min(initial.length-.1,delta));
+            nextStart=initial.start+delta;nextLength=initial.length-delta;
+          }
+          segment.style.left=nextStart*pixels+'px';
+          segment.style.width=Math.max(4,nextLength*pixels)+'px';
+        };
+        const finish = e => {
+          handle.onpointermove=null;handle.onpointerup=null;handle.onpointercancel=null;
+          const actual=(e.clientX-initial.x)/pixels;
+          if (Math.abs(actual)<.015) return;
+          trimItem(trackId,item,edge,delta);
+          movedSegments.add(segment);
+        };
+        handle.onpointermove=move;handle.onpointerup=finish;handle.onpointercancel=finish;
+      };
+      segment.append(handle);
+    }
+  }
+  segment.onpointerdown = event => {
+    if (exporting || event.button !== 0 || event.target.classList?.contains('trim-handle')) return;
+    const initialX=event.clientX,initialStart=item.start;
+    let moved=false, latest=initialStart;
+    segment.setPointerCapture(event.pointerId);
+    segment.onpointermove=e=>{
+      const delta=(e.clientX-initialX)/pixels;
+      if (!moved && Math.abs(e.clientX-initialX)<4) return;
+      moved=true;latest=Math.max(0,initialStart+delta);
+      segment.style.left=latest*pixels+'px';
+    };
+    const finish=()=>{
+      segment.onpointermove=null;segment.onpointerup=null;segment.onpointercancel=null;
+      if (!moved) return;
+      if (videoClip) {
+        const clips=moveTimelineClip(project,assets,project.ratio,item.id,latest);
+        if(!clips)return report('The move could not be placed on the video track.');
+        change(()=>{
+          project.clips=clips;
+          selected=item.id;
+          position=clips.find(clip=>clip.id===item.id)?.start??latest;
+        });
+        report('Clip moved.');
+      } else {
+        change(()=>{item.start=latest;selected=item.id;});
+        report('Timeline item moved.');
+      }
+      movedSegments.add(segment);
+    };
+    segment.onpointerup=finish;segment.onpointercancel=finish;
+  };
+}
+function trimItem(trackId,item,edge,delta) {
+  if (exporting || Math.abs(delta)<.015) return;
+  if (trackId==='video-track') {
+    const index=project.clips.indexOf(item);
+    if (index<0) return;
+    const asset=assets.get(item.asset);
+    if (edge==='right') {
+      const max=Math.max(.1,(asset?.duration||item.length)-item.offset);
+      delta=clamp(delta,.1-item.length,max-item.length);
+    } else {
+      const previous=project.clips[index-1];
+      const earliest=previous?previous.start+previous.length:0;
+      delta=clamp(delta,Math.max(-item.offset,earliest-item.start),item.length-.1);
+    }
+    if(Math.abs(delta)<.01)return;
+    const clips=trimTimelineClip(project,assets,project.ratio,item.id,edge,delta);
+    if(!clips)return report('The clip could not be trimmed at that position.');
+    change(()=>{project.clips=clips;selected=item.id;});
+  } else {
+    const actual=edge==='right'?Math.max(.1,item.length+delta)-item.length:Math.max(-item.start,Math.min(item.length-.1,delta));
+    if(Math.abs(actual)<.01)return;
+    change(()=>{
+      if(edge==='right')item.length=Math.max(.1,item.length+actual);
+      else {item.start+=actual;item.length-=actual;}
+      selected=item.id;
+    });
+  }
+  report(edge==='left'?'Clip start trimmed.':'Clip end trimmed.');
 }
 function inspect() {
   const clip = project.clips.find(item => selected === item.id);
@@ -521,10 +746,19 @@ function inspect() {
   }
   if (title || sound) field('Start (seconds)','number',item.start,value => { item.start = value; },{min:0,max:300,step:'any',required:true});
   field('Duration (seconds)','number',item.length,value => {
-    item.length = value;
-    if (clip) ripple();
+    if(clip){
+      const limit=Math.max(.1,(assets.get(clip.asset)?.duration??item.length)-clip.offset);
+      const next=Math.max(.1,Math.min(limit,value));
+      const clips=trimTimelineClip(project,assets,project.ratio,clip.id,'right',next-clip.length);
+      if(clips)project.clips=clips;else report('The clip could not be trimmed to that duration.');
+    } else item.length=value;
   },{min:.1,max:clip ? Math.max(.1,(assets.get(clip.asset)?.duration ?? item.length) - clip.offset) : 60,step:'any',required:true});
-  if (clip) field('Source in (seconds)','number',clip.offset,value => { clip.offset = value; },{min:0,max:Math.max(0,(assets.get(clip.asset)?.duration ?? clip.length)-clip.length),step:'any',required:true});
+  if (clip) field('Source in (seconds)','number',clip.offset,value => {
+    const duration=assets.get(clip.asset)?.duration??clip.length;
+    const nextOffset=Math.max(0,Math.min(duration-.1,value));
+    const clips=trimTimelineClip(project,assets,project.ratio,clip.id,'left',nextOffset-clip.offset);
+    if(clips)project.clips=clips;else report('The source in point could not be moved there.');
+  },{min:0,max:Math.max(0,(assets.get(clip.asset)?.duration ?? clip.length)-.1),step:'any',required:true});
   if (clip) {
     const index = project.clips.indexOf(clip);
     for (const [label, direction] of [['Move earlier',-1],['Move later',1]]) {
@@ -532,12 +766,13 @@ function inspect() {
       const button = document.createElement('button');
       button.textContent = label;
       button.disabled = neighbor < 0 || neighbor >= project.clips.length;
-      button.onclick = () => change(() => {
-        project.clips.splice(index,1);
-        project.clips.splice(neighbor,0,clip);
-        ripple();
-        position = clip.start;
-      });
+      button.onclick = () => {
+        const next=project.clips[neighbor];
+        const target=direction<0?next.start:next.start+next.length;
+        const clips=moveTimelineClip(project,assets,project.ratio,clip.id,target);
+        if(!clips)return report('That clip cannot be moved there.');
+        change(()=>{project.clips=clips;selected=clip.id;position=clips.find(item=>item.id===clip.id)?.start??target;});
+      };
       container.append(button);
     }
   }
@@ -719,6 +954,7 @@ function renderPersonControls() {
     }
   }
   if (!tracked(clip)) return;
+  const matteStatus=document.createElement('small');matteStatus.id='person-layer-status';matteStatus.textContent='Person matte will appear in the preview.';matteStatus.className='grade-note';panel.append(matteStatus);
   toggle('Draw circle behind person',Boolean(clip.personCircle || clip.effect === 'doodle'),value => {
     clip.personCircle = value;
     if (!value && clip.effect === 'doodle') clip.effect = '';
@@ -732,13 +968,232 @@ function renderPersonControls() {
   select.onchange = () => change(() => {clip.personBackdrop=select.value;});
   label.append('Background layer',select);
   panel.append(label);
-}
-function ripple() {
-  let start = 0;
-  for (const clip of project.clips) {
-    clip.start = start;
-    start += clip.length;
+  if(clip.personBackdrop){
+    addSelect(panel,'Matte transition',clip.personTransitionStyle||'fade',[
+      ['fade','Crossfade to background'],['cut','Cut to background'],
+    ],value=>{clip.personTransitionStyle=value;});
+    const transitionLabel=document.createElement('label');transitionLabel.textContent='Crossfade length · seconds';
+    const transition=document.createElement('input');transition.type='range';transition.min='.08';transition.max='1';transition.step='.02';transition.value=clip.personTransition??.28;
+    transition.onchange=()=>change(()=>{clip.personTransition=Number(transition.value);});
+    transitionLabel.append(transition);panel.append(transitionLabel);
+    const tip=document.createElement('small');tip.className='grade-note';tip.textContent='The matte softens its edge and holds briefly if segmentation misses a frame.';panel.append(tip);
   }
+}
+function renderColorControls(){
+  const panel=$('color-controls');
+  panel.replaceChildren();
+  const clip=project.clips.find(item=>item.id===selected);
+  const reset=$('reset-grade');
+  reset.disabled=!clip?.grade;
+  reset.onclick=()=>{if(clip?.grade)change(()=>{delete clip.grade;});};
+  if(!clip){panel.textContent='Select a video or image clip to grade its color.';return;}
+  const grade={...defaultColorGrade(),...(clip.grade||{})};
+  let editing=false;
+  const begin=()=>{
+    if(editing)return;
+    history.push(structuredClone(project));
+    if(history.length>50)history.shift();
+    editing=true;$('undo').disabled=false;
+  };
+  const update=(key,value)=>{
+    begin();clip.grade={...defaultColorGrade(),...(clip.grade||{}),[key]:value};draw();
+  };
+  const finish=()=>{if(editing){editing=false;void save();}};
+  const section=(title)=>{
+    const group=document.createElement('section');group.className='grade-section';
+    const heading=document.createElement('h3');heading.textContent=title;group.append(heading);panel.append(group);return group;
+  };
+  const range=(parent,label,key,min,max,step,format=value=>Number(value).toFixed(2),compact=false)=>{
+    const row=document.createElement('label');row.className='grade-range'+(compact?' compact':'');
+    const heading=document.createElement('span');heading.textContent=label;
+    const input=document.createElement('input');input.type='range';input.min=min;input.max=max;input.step=step;input.value=grade[key];
+    const output=document.createElement('output');output.textContent=format(input.value);
+    input.oninput=()=>{output.textContent=format(input.value);update(key,Number(input.value));};
+    input.onchange=finish;
+    row.append(heading,input,output);parent.append(row);return row;
+  };
+  const actions=document.createElement('div');actions.className='grade-actions';
+  const copy=document.createElement('button');copy.textContent='Copy grade';copy.onclick=()=>{gradeClipboard=structuredClone(grade);panel.querySelector('.paste-grade').disabled=false;report('Color grade copied.');};
+  const paste=document.createElement('button');paste.className='paste-grade';paste.textContent='Paste grade';paste.disabled=!gradeClipboard;
+  paste.onclick=()=>{if(gradeClipboard)change(()=>{clip.grade=structuredClone(gradeClipboard);});};
+  actions.append(copy,paste);panel.append(actions);
+  const presetRow=document.createElement('label');presetRow.className='grade-preset';
+  const presetSelect=document.createElement('select');
+  for(const [id,name] of [['','Apply a look preset'],['neutral','Neutral'],['warm','Warm film'],['teal','Teal shadows'],['night','Cool night'],['mono','Monochrome']])presetSelect.append(new Option(name,id));
+  presetSelect.onchange=()=>{
+    const looks={
+      neutral:defaultColorGrade(),
+      warm:{...defaultColorGrade(),temperature:.24,contrast:1.08,saturation:.96,liftColor:'#ffd6a1',liftTint:.18},
+      teal:{...defaultColorGrade(),contrast:1.12,saturation:1.08,liftColor:'#80d8d0',liftTint:.24,gainColor:'#ffd4a1',gainTint:.08},
+      night:{...defaultColorGrade(),exposure:-.38,temperature:-.28,saturation:.84,contrast:1.12,gamma:1.08},
+      mono:{...defaultColorGrade(),saturation:0,contrast:1.08},
+    };
+    if(looks[presetSelect.value])change(()=>{clip.grade=looks[presetSelect.value];});
+  };
+  presetRow.append('Look preset',presetSelect);panel.append(presetRow);
+  const scopeSection=section('RGB SCOPE');
+  const scope=document.createElement('canvas');scope.id='rgb-scope';scope.width=320;scope.height=112;scope.className='rgb-scope';scope.setAttribute('aria-label','RGB histogram of the graded preview');scopeSection.append(scope);
+  const scopeLegend=document.createElement('p');scopeLegend.className='scope-legend';scopeLegend.textContent='Output levels · shadows to highlights';scopeSection.append(scopeLegend);
+  const primary=section('PRIMARY ADJUSTMENTS');
+  range(primary,'Exposure · stops','exposure',-4,4,.01,value=>`${Number(value).toFixed(2)} stops`);
+  range(primary,'Contrast','contrast',0,2,.01);
+  range(primary,'Pivot','pivot',.1,.9,.005);
+  range(primary,'Saturation','saturation',0,2,.01);
+  range(primary,'Vibrance','vibrance',-1,1,.01);
+  range(primary,'Hue rotate','hue',-180,180,1,value=>`${Math.round(value)}°`);
+  range(primary,'Temperature','temperature',-1,1,.01);
+  range(primary,'Tint','tint',-1,1,.01);
+  const wheels=section('LIFT · GAMMA · GAIN');
+  wheels.classList.add('wheel-grid');
+  for(const [name,colorKey,levelKey,levelMin,levelMax,tintKey,tintLabel] of [
+    ['Lift · shadows','liftColor','lift',-.2,.2,'liftTint','Tint amount'],
+    ['Gamma · midtones','gammaColor','gamma',.5,2,'gammaTint','Tint amount'],
+    ['Gain · highlights','gainColor','gain',.5,1.5,'gainTint','Tint amount'],
+  ]){
+    const card=document.createElement('div');card.className='wheel-card';
+    const title=document.createElement('span');title.textContent=name;
+    const picker=document.createElement('input');picker.type='color';picker.value=grade[colorKey];picker.setAttribute('aria-label',name+' color wheel tint');
+    picker.oninput=()=>update(colorKey,picker.value);picker.onchange=finish;
+    card.append(title,picker);
+    range(card,name.split(' · ')[0],levelKey,levelMin,levelMax,.01,value=>Number(value).toFixed(2),true);
+    range(card,tintLabel,tintKey,0,1,.01,value=>Number(value).toFixed(2),true);
+    wheels.append(card);
+  }
+  const lutSection=section('3D LUT');
+  const lutSelect=document.createElement('select');lutSelect.setAttribute('aria-label','Select a 3D LUT');
+  lutSelect.append(new Option('No LUT',''));
+  for(const cube of colorCubes())lutSelect.append(new Option(`${cube.name} · ${cube.size}³`,cube.id));
+  if(grade.lutId&&!colorCube(grade.lutId)){const missing=new Option(`${grade.lutName||'Selected LUT'} · missing`,grade.lutId);lutSelect.append(missing);}
+  lutSelect.value=grade.lutId||'';
+  lutSelect.onchange=()=>change(()=>{
+    const cube=colorCube(lutSelect.value);
+    clip.grade={...defaultColorGrade(),...(clip.grade||{}),lutId:lutSelect.value||undefined,lutName:cube?.name};
+  });
+  lutSection.append(lutSelect);
+  if(grade.lutId)range(lutSection,'LUT strength','lutAmount',0,1,.01,value=>`${Math.round(value*100)}%`);
+  const file=document.createElement('input');file.type='file';file.accept='.cube,text/plain';file.hidden=true;
+  file.onchange=async()=>{
+    const chosen=file.files?.[0];if(!chosen)return;
+    try{
+      if(chosen.size>8*1024*1024)throw new Error('Choose a .cube LUT smaller than 8 MB.');
+      const parsed=parseCube(await chosen.text()),id=crypto.randomUUID();
+      const cube={id,name:chosen.name,size:parsed.size,domainMin:parsed.domainMin,domainMax:parsed.domainMax,data:parsed.data};
+      if(db)await stored('readwrite',store=>store.put(cube,'lut:'+id));
+      registerColorCube(cube);
+      change(()=>{clip.grade={...defaultColorGrade(),...(clip.grade||{}),lutId:id,lutName:chosen.name,lutAmount:1};});
+      report(`${chosen.name} imported and applied.`);
+    }catch(error){report(error.message);}
+    finally{file.value='';}
+  };
+  const importButton=document.createElement('button');importButton.textContent='＋ Import .cube LUT';importButton.onclick=()=>file.click();
+  const exportButton=document.createElement('button');exportButton.textContent='Export grade as .cube';
+  exportButton.onclick=()=>{
+    try{
+      const cube=colorCube(grade.lutId),contents=bakeCube(grade,cube,17);
+      const url=URL.createObjectURL(new Blob([contents],{type:'text/plain'}));
+      const name=(assets.get(clip.asset)?.name||'style-my-video').replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N}]+/gu,'-')||'style-my-video';
+      const link=document.createElement('a');link.href=url;link.download=name+'-look.cube';link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),30_000);report('Grade exported as a 17-point .cube LUT.');
+    }catch(error){report(error.message);}
+  };
+  lutSection.append(importButton,exportButton,file);
+  const note=document.createElement('p');note.className='grade-note';note.textContent='Grades render on the preview and final export. LUTs use trilinear 3D sampling; export creates a reusable 17-point .cube look.';panel.append(note);
+}
+function rangeControl(parent,label,value,min,max,step,onInput,onFinish,format=number=>Number(number).toFixed(2)){
+  const row=document.createElement('label');row.className='grade-range';
+  const heading=document.createElement('span');heading.textContent=label;
+  const input=document.createElement('input');input.type='range';input.min=min;input.max=max;input.step=step;input.value=value;
+  const output=document.createElement('output');output.textContent=format(value);
+  input.oninput=()=>{output.textContent=format(input.value);onInput(Number(input.value));};
+  input.onchange=()=>onFinish?.();row.append(heading,input,output);parent.append(row);return input;
+}
+function recordEdit(){
+  history.push(structuredClone(project));
+  if(history.length>50)history.shift();
+  $('undo').disabled=false;
+}
+function renderAudioControls(){
+  const panel=$('audio-controls');panel.replaceChildren();
+  const clip=project.clips.find(item=>item.id===selected),sound=sounds().find(item=>item.id===selected);
+  if(!clip&&!sound){panel.textContent='Select a video clip or SFX cue on the timeline to mix it.';return;}
+  let editing=false;
+  const update=(key,value)=>{
+    if(!editing){recordEdit();editing=true;}
+    if(clip){clip[key]=value;const node=sources.get(clip.asset);if(node&&audioContext)routeAudio(node,clip);}
+    else sound[key]=value;
+    if(sound&&animation)syncSounds();
+    draw();
+  };
+  const finish=()=>{if(editing){editing=false;void save();}};
+  const label=clip?'Source audio':'Sound effect';
+  const heading=document.createElement('p');heading.className='grade-note';heading.textContent=label+' · changes apply to this timeline item';panel.append(heading);
+  const toggle=document.createElement('label');toggle.className='layer-toggle';
+  const mute=document.createElement('input');mute.type='checkbox';mute.checked=clip?Boolean(clip.muteSource):Boolean(sound.muted);
+  mute.onchange=()=>change(()=>{
+    if(clip){clip.muteSource=mute.checked;const node=sources.get(clip.asset);if(node&&audioContext)routeAudio(node,clip);}
+    else {sound.muted=mute.checked;if(animation)syncSounds();}
+  });
+  toggle.append(mute,'Mute '+(clip?'source audio':'sound effect'));panel.append(toggle);
+  rangeControl(panel,clip?'Volume':'Gain',clip?(clip.volume??1):(sound.gain??1),0,clip?2:1,.01,value=>update(clip?'volume':'gain',value),finish);
+  rangeControl(panel,'Stereo pan',clip?(clip.pan??0):(sound.pan??0),-1,1,.01,value=>update('pan',value),finish,value=>`${value<0?'L ':value>0?'R ':''}${Math.abs(Number(value)).toFixed(2)}`);
+}
+function renderFusionControls(){
+  const panel=$('fusion-controls');panel.replaceChildren();
+  const clip=project.clips.find(item=>item.id===selected);
+  if(!clip){panel.textContent='Select a video or still on the timeline to adjust its composite transform.';return;}
+  const local=Math.max(0,position-clip.start),value=normalizeTransform(interpolateTransform(clip,local));
+  const keys=clip.transformKeyframes||[];
+  const info=document.createElement('p');info.className='grade-note';info.textContent=keys.length?`${keys.length} transform keyframe${keys.length===1?'':'s'} · linear interpolation`:'Set a keyframe to animate the transform across this clip.';panel.append(info);
+  const button=document.createElement('button');button.textContent='◉  Set keyframe at '+timecode(local);
+  button.onclick=()=>change(()=>{
+    setTransformKeyframe(clip,local,interpolateTransform(clip,local));
+  });panel.append(button);
+  const clear=document.createElement('button');clear.textContent='Clear transform keyframes';clear.disabled=!keys.length;
+  clear.onclick=()=>change(()=>{delete clip.transformKeyframes;});panel.append(clear);
+  let editing=false;
+  const update=(key,next)=>{
+    if(!editing){recordEdit();editing=true;}
+    const transform=normalizeTransform(interpolateTransform(clip,local));
+    transform[key]=next;
+    if(clip.transformKeyframes?.length)setTransformKeyframe(clip,local,transform);
+    else clip.transform={...clip.transform,...transform};
+    draw();
+  };
+  const finish=()=>{if(editing){editing=false;void save();}};
+  rangeControl(panel,'Scale',value.scale,.25,3,.01,next=>update('scale',next),finish,next=>`${Number(next).toFixed(2)}×`);
+  rangeControl(panel,'Position X',value.x,-Math.round(canvas.width*.5),Math.round(canvas.width*.5),1,next=>update('x',next),finish,next=>`${Math.round(next)} px`);
+  rangeControl(panel,'Position Y',value.y,-Math.round(canvas.height*.5),Math.round(canvas.height*.5),1,next=>update('y',next),finish,next=>`${Math.round(next)} px`);
+  rangeControl(panel,'Rotation',value.rotation,-180,180,1,next=>update('rotation',next),finish,next=>`${Math.round(next)}°`);
+  rangeControl(panel,'Opacity',value.opacity,0,1,.01,next=>update('opacity',next),finish,next=>`${Math.round(next*100)}%`);
+  const blendLabel=document.createElement('label');blendLabel.append('Blend mode');
+  const blend=document.createElement('select');
+  for(const [id,name] of [['source-over','Normal'],['screen','Screen'],['multiply','Multiply'],['overlay','Overlay'],['lighter','Add']])blend.append(new Option(name,id));
+  blend.value=clip.transform?.blend||'source-over';blend.onchange=()=>change(()=>{clip.transform={...clip.transform,blend:blend.value};});
+  blendLabel.append(blend);panel.append(blendLabel);
+}
+function renderDeliverControls(){
+  const panel=$('deliver-controls');panel.replaceChildren();
+  const defaults={format:'mp4',resolution:'timeline',fps:30,bitrate:12000000,audio:true};
+  const settings=project.deliver||defaults;
+  const select=(name,key,options)=>{
+    const row=document.createElement('label');row.append(name);
+    const input=document.createElement('select');
+    for(const [id,label] of options)input.append(new Option(label,id));
+    input.value=String(settings[key]);
+    input.onchange=()=>change(()=>{project.deliver={...(project.deliver||defaults),[key]:key==='fps'||key==='bitrate'?Number(input.value):input.value};});
+    row.append(input);panel.append(row);
+  };
+  select('Container','format',[['mp4','MP4 · H.264 + AAC'],['webm','WebM · VP9 + Opus']]);
+  select('Resolution','resolution',[['timeline','Timeline size'],['720','HD · 720'],['1080','Full HD · 1080'],['2160','Ultra HD · 4K']]);
+  select('Frame rate','fps',[[24,'24 fps'],[25,'25 fps'],[30,'30 fps'],[50,'50 fps'],[60,'60 fps']]);
+  select('Video bitrate','bitrate',[[3000000,'3 Mbps · compact'],[6000000,'6 Mbps · standard'],[12000000,'12 Mbps · high'],[24000000,'24 Mbps · very high'],[50000000,'50 Mbps · 4K high']]);
+  const audioLabel=document.createElement('label');audioLabel.className='layer-toggle';
+  const audioToggle=document.createElement('input');audioToggle.type='checkbox';audioToggle.checked=settings.audio!==false;
+  audioToggle.onchange=()=>change(()=>{project.deliver={...(project.deliver||defaults),audio:audioToggle.checked};});
+  audioLabel.append(audioToggle,'Include timeline audio');panel.append(audioLabel);
+  const note=document.createElement('p');note.className='grade-note';
+  note.textContent='Renders the graded, composited timeline with its mixed audio. File picker saves as the render is written; browser fallback downloads a finished file. Export runs in real time.';panel.append(note);
+  const start=document.createElement('button');start.className='primary';start.textContent='⇧  Render video';start.onclick=()=>$('export').click();panel.append(start);
 }
 for(const [value,name] of editLooks) $('auto-look').append(new Option(name,value));
 $('run-autocut').onclick=async()=>{
@@ -821,7 +1276,11 @@ function refresh() {
   if (document.activeElement !== $('project')) $('project').value = project.name;
   $('duration').textContent = timecode(total());
   $('clip-count').textContent = project.clips.length + (project.clips.length === 1 ? ' clip' : ' clips');
-  for (const id of ['ruler','person-track','title-track','video-track','sound-track']) $(id).style.minWidth = Math.max(600,(total()+3) * pixels) + 'px';
+  for (const id of ['ruler','person-track','title-track','video-track','sound-track']) {
+    const lane=$(id);
+    lane.style.minWidth=Math.max(600,(total()+3)*pixels)+'px';
+    lane.style.backgroundImage=`repeating-linear-gradient(90deg,transparent 0 ${pixels*2-1}px,#34363f ${pixels*2-1}px ${pixels*2}px)`;
+  }
   $('ruler').replaceChildren();
   for (let second = 0; second * pixels < Math.max(600,(total()+3)*pixels); second += 2) {
     const tick = document.createElement('span');
@@ -836,6 +1295,12 @@ function refresh() {
   inspect();
   renderEffects();
   renderPersonControls();
+  renderColorControls();
+  renderAudioControls();
+  renderFusionControls();
+  renderDeliverControls();
+  $('timeline-zoom').value=String(pixels);
+  $('duplicate').disabled=![...project.clips,...project.titles,...sounds()].some(item=>item.id===selected);
   $('undo').disabled = history.length === 0;
   seek(position);
 }
@@ -859,14 +1324,15 @@ async function importAsset(blob, name) {
   }
 }
 function split() {
-  const clip = project.clips.find(item => position - item.start >= .1 && item.start + item.length - position >= .1);
-  if (!clip) return report('Move the playhead inside a video clip to split it.');
+  const selectedClip=project.clips.find(item=>item.id===selected);
+  const underPlayhead=project.clips.find(item=>position>=item.start&&position<item.start+item.length);
+  const clip=selectedClip&&position>=selectedClip.start&&position<selectedClip.start+selectedClip.length?selectedClip:underPlayhead;
+  if (!clip || position-clip.start<.1 || clip.start+clip.length-position<.1) return report('Click the timeline ruler inside a clip, then choose Split.');
+  const split=splitTimelineClip(project,assets,project.ratio,clip.id,position);
+  if(!split)return report('The engine could not split the clip at this frame.');
   change(() => {
-    const left = position - clip.start;
-    const right = {...clip,id:crypto.randomUUID(),start:position,offset:clip.offset + left,length:clip.length - left};
-    clip.length = left;
-    project.clips.splice(project.clips.indexOf(clip)+1,0,right);
-    selected = right.id;
+    project.clips=split.clips;
+    selected=split.rightId;
   });
 }
 $('play').onclick = async () => {
@@ -876,23 +1342,51 @@ $('play').onclick = async () => {
   if (!animation && !exporting) start();
 };
 $('restart').onclick = () => { if (!exporting) seek(0); };
-$('ruler').onpointerdown = event => {
-  if (exporting) return;
-  const scrub = e => seek((e.clientX - $('ruler').getBoundingClientRect().left) / pixels);
-  $('ruler').setPointerCapture(event.pointerId);
-  $('ruler').onpointermove = scrub;
-  $('ruler').onlostpointercapture = () => { $('ruler').onpointermove = null; };
+const timelineScroll=$('ruler').parentElement;
+timelineScroll.addEventListener('pointerdown',event=>{
+  if(exporting||event.button!==0||!event.target.closest('.ruler,.track')||event.target.closest('.segment'))return;
+  const scrub=e=>seek(timelineTimeAtClientX(e.clientX),{scroll:false});
+  timelineScroll.setPointerCapture(event.pointerId);
+  timelineScroll.onpointermove=scrub;
+  timelineScroll.onpointerup=()=>{timelineScroll.onpointermove=null;};
+  timelineScroll.onpointercancel=()=>{timelineScroll.onpointermove=null;};
   scrub(event);
-};
+});
 $('cut').onclick = split;
+$('timeline-add').onclick=()=>{tab('media');$('files').click();};
+$('zoom-out').onclick=()=>{pixels=Math.max(20,pixels-10);refresh();};
+$('zoom-in').onclick=()=>{pixels=Math.min(120,pixels+10);refresh();};
+$('timeline-zoom').oninput=event=>{pixels=Number(event.target.value);refresh();};
+$('duplicate').onclick=()=>{
+  if(exporting)return;
+  const clip=project.clips.find(item=>item.id===selected);
+  const title=project.titles.find(item=>item.id===selected);
+  const sound=sounds().find(item=>item.id===selected);
+  const source=clip||title||sound;
+  if(!source)return;
+  const videoCopy=clip?duplicateTimelineClip(project,assets,project.ratio,clip.id):null;
+  if(clip&&!videoCopy)return report('The clip could not be duplicated there.');
+  const copy=structuredClone(source);copy.id=crypto.randomUUID();
+  change(()=>{
+    if(clip){
+      project.clips=videoCopy.clips;
+      selected=videoCopy.id;position=videoCopy.start;
+    } else if(title){copy.start=title.start+title.length;project.titles.push(copy);}
+    else {copy.start=sound.start+sound.length;project.sounds=[...sounds(),copy];}
+    if(!clip){selected=copy.id;position=copy.start;}
+  });
+  report('Duplicate added after the selected item.');
+};
 $('delete').onclick = () => {
   if (!selected) return;
+  const deletingVideo=project.clips.find(item=>item.id===selected);
+  const videoClips=deletingVideo?removeTimelineClip(project,assets,project.ratio,selected):null;
+  if(deletingVideo&&!videoClips)return report('The selected clip could not be removed.');
   change(() => {
-    project.clips = project.clips.filter(item => item.id !== selected);
+    if(deletingVideo)project.clips=videoClips;
     project.titles = project.titles.filter(item => item.id !== selected);
     project.sounds = sounds().filter(item=>item.id!==selected);
     selected = undefined;
-    ripple();
   });
 };
 $('undo').onclick = () => {
@@ -995,6 +1489,7 @@ $('srt').onchange = async () => {
   } catch { report('Could not read the caption file.'); }
 };
 $('upload').onclick = $('import').onclick = () => $('files').click();
+$('timeline-add').setAttribute('aria-label','Import media and add it to the end of the video track');
 $('files').onchange = async () => {
   for (const file of $('files').files) {
     if (exporting) break;
@@ -1008,54 +1503,75 @@ $('files').onchange = async () => {
 document.addEventListener('keydown', event => {
   if (event.target.closest('input,textarea,select') || exporting) return;
   if (event.code === 'Space' && !event.target.closest('button')) { event.preventDefault(); $('play').click(); }
-  if (event.key.toLowerCase() === 's' && !event.metaKey && !event.ctrlKey) split();
+  if (event.key.toLowerCase() === 's' && !event.metaKey && !event.ctrlKey && !event.altKey) { event.preventDefault(); split(); }
+  if (['Backspace','Delete'].includes(event.key) && !event.target.closest('button')) {event.preventDefault();$('delete').click();}
   if (event.key.toLowerCase() === 'z' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); $('undo').click(); }
 });
 $('export').onclick = async () => {
   if (exporting || !total()) return;
-  if (!canvas.captureStream || !window.MediaRecorder) return report('Draft export requires a browser with MediaRecorder.');
+  if (!canvas.captureStream) return report('This browser cannot capture a rendered video stream.');
+  const settings={format:'mp4',resolution:'timeline',fps:30,bitrate:12000000,audio:true,...project.deliver};
+  const extension=settings.format==='webm'?'webm':'mp4';
+  const safeName=project.name.replace(/[^\p{L}\p{N}]+/gu,'-')||'style-my-video';
+  let fileHandlePromise;
+  if(window.showSaveFilePicker){
+    try{
+      fileHandlePromise=window.showSaveFilePicker({suggestedName:safeName+'.'+extension,types:[{description:extension==='mp4'?'MP4 video':'WebM video',accept:{[extension==='mp4'?'video/mp4':'video/webm']:['.'+extension]}}]});
+    }catch(error){return report(error.message);}
+  }
   stop();
   exporting = true;
   const restore = position;
   const controls = Array.from(document.querySelectorAll('button,input,textarea,select'));
   const disabled = controls.map(control => control.disabled);
   controls.forEach(control => { control.disabled = true; });
-  let stream;
+  let stream,writer,prepared;
   try {
+    const deliverEngine=await import('/vendor/deliver-engine.js');
+    const fileHandle=fileHandlePromise?await fileHandlePromise:undefined;
+    writer=fileHandle?await fileHandle.createWritable():undefined;
+    const target=writer?new deliverEngine.StreamTarget(writer,{chunked:true}):new deliverEngine.BufferTarget();
+    const width=canvas.width,height=canvas.height;
+    let outWidth=width,outHeight=height;
+    if(settings.resolution!=='timeline'){
+      const longEdge=Number(settings.resolution);
+      if(width>=height){outWidth=longEdge;outHeight=Math.round(longEdge*height/width);}
+      else{outHeight=longEdge;outWidth=Math.round(longEdge*width/height);}
+    }
+    exportCanvas=document.createElement('canvas');exportCanvas.width=outWidth;exportCanvas.height=outHeight;
+    exportContext=exportCanvas.getContext('2d',{alpha:false});
     await audio();
     const halo=project.titles.some(cue=>cue.captionStyle==='halo') || project.clips.some(clip=>clip.captionStyle==='halo');
     if (halo || project.clips.some(tracked)) await preparePerson();
     if (halo || project.clips.some(clip=>clip.headMode && clip.headMode!=='off')) await prepareHead();
     seek(0);
-    stream = canvas.captureStream(project.titles.some(cue=>cue.motion) ? 24 : 30);
+    stream = exportCanvas.captureStream(Number(settings.fps));
     const hasVideo = project.clips.some(clip => assets.get(clip.asset)?.kind === 'video');
-    const audioTracks = hasVideo || sounds().length ? audioOutput.stream.getAudioTracks() : [];
-    const recording = new MediaStream([...stream.getVideoTracks(), ...audioTracks]);
-    const mimeType = ['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(type => MediaRecorder.isTypeSupported(type));
-    const recorder = new MediaRecorder(recording,mimeType ? {mimeType,videoBitsPerSecond:6500000} : {});
-    const chunks = [];
-    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
-    const completed = new Promise((resolve, reject) => {
-      recorder.onstop = resolve;
-      recorder.onerror = () => reject(new Error('The browser could not finish recording.'));
+    const audioTracks=settings.audio&&(hasVideo||sounds().length)?audioOutput.stream.getAudioTracks():[];
+    prepared=await deliverEngine.prepareDeliver({
+      videoTrack:stream.getVideoTracks()[0],audioTrack:audioTracks[0],target,
+      format:settings.format,fps:Number(settings.fps),bitrate:Number(settings.bitrate),
     });
-    report('Exporting in real time. Keep this tab visible.');
-    recorder.start(250);
-    start(() => { if (recorder.state === 'recording') recorder.stop(); });
-    await completed;
-    if (!chunks.length) throw new Error('The browser returned an empty recording.');
-    const type = recorder.mimeType;
-    const url = URL.createObjectURL(new Blob(chunks,{type}));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = (project.name.replace(/[^\p{L}\p{N}]+/gu,'-') || 'style-my-video') + (type.includes('mp4') ? '.mp4' : '.webm');
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url),30_000);
-    report('Draft exported.');
-  } catch (error) { report(error.message); }
+    report(`Rendering ${extension.toUpperCase()} · ${outWidth}×${outHeight} · ${settings.fps} fps… Keep this tab visible.`);
+    await new Promise((resolve,reject)=>{
+      start(()=>{void prepared.finish().then(resolve,reject);});
+      stream.getVideoTracks()[0].onended=()=>reject(new Error('Video capture stopped before the render finished.'));
+    });
+    if(!writer){
+      const blob=new Blob([target.buffer],{type:settings.format==='mp4'?'video/mp4':'video/webm'});
+      const url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=url;link.download=safeName+'.'+extension;link.click();setTimeout(()=>URL.revokeObjectURL(url),60_000);
+    }
+    report('Render complete · '+extension.toUpperCase()+' saved.');
+  } catch (error) {
+    try{await prepared?.cancel();}catch{}
+    try{await writer?.abort(error);}catch{}
+    report(error.name==='AbortError'?'Export canceled.':error.message);
+  }
   finally {
     stop();
     stream?.getVideoTracks().forEach(track => track.stop());
+    exportCanvas=undefined;exportContext=undefined;
     exporting = false;
     controls.forEach((control,index) => { control.disabled = disabled[index]; });
     seek(restore);
@@ -1120,10 +1636,11 @@ $('generation').onsubmit = async event => {
 };
 try {
   db = await database();
-  const [saved,records] = await Promise.all([stored('readonly',store => store.get('project')),stored('readonly',store => store.getAll(IDBKeyRange.bound('asset:','asset:\uffff')))]);
+  const [saved,records,luts] = await Promise.all([stored('readonly',store => store.get('project')),stored('readonly',store => store.getAll(IDBKeyRange.bound('asset:','asset:\uffff'))),stored('readonly',store => store.getAll(IDBKeyRange.bound('lut:','lut:\uffff')))]);
   if (saved) project = saved;
   previousCut=await stored('readonly',store=>store.get('previous-motion-cut'));
   for (const {blob,...record} of records) assets.set(record.id,{...record,url:URL.createObjectURL(blob)});
+  for (const cube of luts) registerColorCube(cube);
 } catch { report('Local project storage is unavailable.'); }
 renderAssets();
 refresh();

@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {extname} from 'node:path';
 import {pipeline} from 'node:stream/promises';
+import {build} from 'esbuild';
 import {localEngineReady,startLocalJob} from './local-engine.mjs';
 import {transcribe} from './captions.mjs';
 
@@ -17,6 +18,17 @@ const port = Number(process.env.PORT || 4173);
 const host = '127.0.0.1';
 const origin = 'http://' + host + ':' + port;
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.mjs':'text/javascript; charset=utf-8','.wasm':'application/wasm','.tflite':'application/octet-stream'};
+
+await build({
+  entryPoints:[new URL('./public/elah-engine-entry.js',import.meta.url).pathname],
+  outfile:new URL('./.runtime/elah-engine.js',import.meta.url).pathname,
+  bundle:true,format:'esm',platform:'browser',target:'es2022',
+});
+await build({
+  entryPoints:[new URL('./public/deliver-engine-entry.js',import.meta.url).pathname],
+  outfile:new URL('./.runtime/deliver-engine.js',import.meta.url).pathname,
+  bundle:true,format:'esm',platform:'browser',target:'es2022',
+});
 
 class RequestError extends Error {
   constructor(status, message) {
@@ -104,6 +116,16 @@ const server = createServer(async (req,res) => {
     if (pathname === '/api/config' && req.method === 'GET') {
       return json(res,200,{configured:Boolean(key),model:model.name,localReady:await localEngineReady()});
     }
+    if (pathname === '/vendor/elah-engine.js' && req.method === 'GET') {
+      const content=await readFile(new URL('./.runtime/elah-engine.js',import.meta.url));
+      res.writeHead(200,{'Content-Type':types['.js'],'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+      return res.end(content);
+    }
+    if (pathname === '/vendor/deliver-engine.js' && req.method === 'GET') {
+      const content=await readFile(new URL('./.runtime/deliver-engine.js',import.meta.url));
+      res.writeHead(200,{'Content-Type':types['.js'],'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+      return res.end(content);
+    }
     if (pathname === '/api/transcribe' && req.method === 'POST') {
       if (req.headers.origin !== origin || req.headers['content-type'] !== 'application/octet-stream') {
         throw new RequestError(403,'Request must originate from Style My Video.');
@@ -151,7 +173,7 @@ const server = createServer(async (req,res) => {
       return json(res,200,{ready:Boolean(job.output)});
     }
     const file = pathname === '/' ? '/index.html' : pathname;
-    if (req.method !== 'GET' || !/^\/(?:[a-z]+\.(?:html|css|js)|media\/[a-z]+\.jpg|vision\/(?:vision_bundle\.mjs|person\.tflite|vision_wasm_(?:nosimd_)?internal\.(?:js|wasm)))$/.test(file)) {
+    if (req.method !== 'GET' || !/^\/(?:[a-z]+(?:-[a-z]+)*\.(?:html|css|js)|media\/[a-z]+\.jpg|vision\/(?:vision_bundle\.mjs|person\.tflite|vision_wasm_(?:nosimd_)?internal\.(?:js|wasm)))$/.test(file)) {
       throw new RequestError(404,'Page not found.');
     }
     const content = await readFile(new URL('./public' + file,import.meta.url));

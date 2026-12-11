@@ -4,12 +4,26 @@ Style My Video is a local video studio for creating and editing short videos. Th
 
 ## Run locally
 
-From this project directory, run `node server.mjs` and open [Style My Video](http://127.0.0.1:4173). The editor uses Node 24 and needs no separate dependency install.
+From this project directory, run `pnpm install` once, then `pnpm dev` and open [Style My Video](http://127.0.0.1:4173). The editor uses Node 24. The local server bundles Elah's framework-free timeline core when it starts.
 
-- Media buttons append clips. The timeline ruler scrubs playback and the inspector trims or reorders the selected clip.
+- **Import media** adds new video or stills to the end of the video track and scrolls the timeline to the inserted clip. In the Media panel, **Add at playhead** inserts an existing asset where the playhead is and splits the clip underneath when needed. Click a clip to place the playhead at that exact time; drag the ruler or an empty lane to scrub. Drag a clip edge to trim, or drag its body across a neighbor to reorder the single video track. Use **Split** at the playhead to cut it into two clips. **Duplicate** and **Remove** work on the selected clip, title, or sound cue. Zoom controls change timeline scale. Clip duration and source-in remain available in the inspector.
 - Add a title at the playhead from the Titles tab. The inspector changes its text, color, start and duration.
-- Project changes and imported files are stored in the browser's IndexedDB. Export records the timeline in real time. Keep the tab visible until the download starts. The browser selects MP4 or WebM depending on its recording support.
-- Space toggles playback, S splits at the playhead, and Cmd/Ctrl+Z undoes a change in the current session.
+- Project changes and imported files are stored in the browser's IndexedDB. **Deliver** selects MP4 or WebM, timeline/720p/1080p/4K size, frame rate, bitrate and audio. MP4 uses H.264/AAC when the browser can encode it; WebM uses VP9/Opus. The file picker streams the finished file to disk where available; other browsers download a buffered file. Rendering runs in real time, so keep the tab visible.
+- Space toggles playback, S splits at the playhead, Delete/Backspace removes the selection, and Cmd/Ctrl+Z undoes a change in the current session. **Duplicate** copies the selected timeline item after itself.
+
+## Resolve-inspired workspaces and current limits
+
+The editor projects reviewed on 11 December 2026 did not offer a ready drop-in engine from the highest-star repositories. [OpenCut](https://github.com/OpenCut-app/OpenCut) has about 100k stars and an MIT license, but its current main branch describes the editor API and plugin system as part of a rewrite; its previous app is archived. [OpenReel](https://github.com/Augani/openreel-video) has about 6.8k stars and an MIT license with a broad editing feature set, but its `@openreel/core` workspace package is marked private. [Elah](https://github.com/elahlabs/elah) is smaller (76 stars) but publishes an Apache-2.0 timeline core. Style My Video reuses **only `@elah/core`** for frame-based clip insertion, splitting, trimming, ordering, duplication, and removal. Its own interface, project format, preview renderer, person tracking, captions, effects, and export remain in this project.
+
+The editor now exposes Media, Edit, Effects, Layers, Color, Audio, Fusion and Deliver workspaces. **Fusion** composites clip transforms (position, scale, rotation, opacity and blend mode) and linearly interpolates transform keyframes. **Audio** gives selected source clips and SFX gain, mute and stereo-pan controls through a preview/export mixer. **Color** supports primary grading, lift/gamma/gain, scopes and imported 3D `.cube` LUTs. **Deliver** uses Mediabunny and browser WebCodecs to encode MP4 or WebM with output-size, frame-rate, bitrate and audio controls.
+
+## Device load and hosted rendering
+
+The current editor does real-time preview compositing, head detection, person segmentation, and final encoding in the browser, so these tasks use the user's laptop. Head detection and person cutout use CPU models at reduced resolution; export reads the rendered canvas with browser media APIs. The footer's **Device load test** measures the chosen local clip at HD, Full HD, or 4K and can include tracking, segmentation, and grading. Its footage stays in the browser. `node --test tests/heavy-load.test.mjs` is a repeatable 300-frame compositing regression test, not a hardware-speed rating.
+
+For a hosted product that keeps final renders off laptops, the browser can remain the preview/editor while source media uploads to private object storage and a job queue sends the project to render workers. Those workers would decode, track/matte, composite, mix audio, and encode, then store the result for download. The current app has no hosted upload, worker queue, or render service yet. Browser preview and media upload still consume some laptop and network resources.
+
+This is still not full CapCut or DaVinci Resolve parity. The edit model has one magnetic video track and the app's separate title/person/SFX lanes; it does not yet provide independent stacked video and audio tracks, waveform editing, transition handles, keyframe curves, node-based Fusion graphs, multicam, proxy media, HDR mastering, collaboration, or a native GPU render pipeline. Browser codecs and high-resolution performance depend on the user's browser and hardware.
 
 ## Enable video generation
 
@@ -41,7 +55,9 @@ Select a motion cue on **Titles** to change copy, style, start, duration, or its
 
 Open **Auto edit**, choose an edit style, then click **Build edit**. Style My Video uses existing timed captions or transcribes the timeline, styles the words, places editable frame changes around speech cues, and adds a light mix of synthetic effects. Rerunning the planner replaces its own frame and sound cues. Manually added sounds and the source cuts remain editable.
 
-Set **Layers → Head tracking** to lock the footage, follow the head with subtitles, or combine the two. Click a face in the preview to select it, then click a destination for frame lock. Subtitle presets include Float, Scroll, Pop, Bounce, Typewriter, Slide, Rise, Fade, Karaoke and Static, with a separate animation setting per cue. The tracker briefly holds its position when a face is lost and resets on clip changes. Extreme movement can hit the crop limit, and sustained occlusion or profile shots may need a new pick.
+Set **Layers → Head tracking** to lock the footage, follow the head with subtitles, or combine the two. Click a face in the preview to select it, then click a destination for frame lock. Subtitle presets include Float, Scroll, Pop, Bounce, Typewriter, Slide, Rise, Fade, Karaoke and Static, with a separate animation setting per cue. The tracker holds its last position through occlusion instead of snapping back to center, and its status tells you when to pick the face again. Extreme movement can still hit the crop limit; use **Pick face in preview** after a long occlusion or profile turn.
+
+Select a clip and open **Color** for per-clip exposure, contrast and pivot, saturation and vibrance, hue, temperature and tint, plus lift, gamma and gain controls. Import and save 3D `.cube` LUTs in the local project, blend their strength, copy a grade to another shot, use the starting looks, or export the current grade as a reusable 17-point `.cube` file. The RGB histogram follows the graded preview; grades are also included in browser exports. This browser color workspace requires WebGL 2 and currently supports 3D `.cube` LUTs up to 64³, not 1D LUTs, HDR mastering, node graphs or animated color keyframes.
 
 Styles include neon inset, ivory portrait cards, head-lock kinetic, floating street captions and cinematic interview. Frame cues support cut, flash, and vertical reveal, and **Frame backdrop** can use any imported still. Use the same media slots for generated clips and stills when you add a provider. Select a sound cue to move it, set gain, or preview it without playing the source track.
 

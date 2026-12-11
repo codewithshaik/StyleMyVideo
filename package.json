@@ -4,6 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node server.mjs"
+    "dev": "node server.mjs",
+    "test": "node --test",
+    "stress": "node --test tests/heavy-load.test.mjs"
+  },
+  "dependencies": {
+    "@elah/core": "1.0.0",
+    "mediabunny": "^1.66.6"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

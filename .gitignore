@@ -1,2 +1,4 @@
 .runtime/
 .env
+node_modules/
+.pnpm-store/
