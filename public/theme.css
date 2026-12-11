@@ -85,7 +85,7 @@ footer a{color:var(--muted)}
 .trial-card .lock{width:46px;height:46px;border-radius:14px;display:inline-grid;place-items:center;background:var(--raise);color:var(--accent);margin-bottom:14px}
 .trial-card h2{font-size:24px;letter-spacing:-.02em;margin:0 0 8px;font-weight:700}
 .trial-card p{color:var(--muted);margin:0 0 20px}
-.trial-card .actions{display:grid;gap:8px}
+.trial-card .trial-actions{display:grid;gap:8px}
 .trial-card a.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;border-radius:11px;text-decoration:none;font-weight:650;color:var(--text);border:1px solid var(--line-2);background:var(--raise)}
 .trial-card a.button.primary{background:linear-gradient(180deg,#e2ff78,var(--accent));color:var(--accent-ink);border-color:transparent}
 .trial-card small{display:block;margin-top:14px;color:#6f717b;font-size:11px}

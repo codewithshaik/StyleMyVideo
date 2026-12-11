@@ -55,7 +55,7 @@ function showGate() {
     <span class="lock">${icon('lock', {size: 22})}</span>
     <h2 id="trial-title">Your free session is over</h2>
     <p>Free accounts get ${trialSeconds / 60} minutes in the editor each day. Your project is saved on this device, so you can pick it up again.</p>
-    <div class="actions">
+    <div class="trial-actions">
       <a class="button primary" href="/#pricing">${icon('generate')}Upgrade for unlimited editing</a>
       <a class="button" href="/#signup">Create a free account</a>
       <a class="button" href="/">${icon('home')}Back to home</a>
