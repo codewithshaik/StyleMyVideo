@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>%SITE_URL%/</loc><lastmod>%BUILD_DATE%</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>%SITE_URL%/auto-captions</loc><lastmod>%BUILD_DATE%</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>%SITE_URL%/caption-styles</loc><lastmod>%BUILD_DATE%</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>%SITE_URL%/remove-video-background</loc><lastmod>%BUILD_DATE%</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>%SITE_URL%/reels-editor</loc><lastmod>%BUILD_DATE%</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>%SITE_URL%/silence-remover</loc><lastmod>%BUILD_DATE%</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>%SITE_URL%/beat-sync</loc><lastmod>%BUILD_DATE%</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>%SITE_URL%/guides</loc><lastmod>%BUILD_DATE%</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>%SITE_URL%/guides/reels-safe-zones</loc><lastmod>%BUILD_DATE%</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>%SITE_URL%/guides/best-caption-fonts</loc><lastmod>%BUILD_DATE%</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>

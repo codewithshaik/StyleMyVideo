@@ -17,10 +17,14 @@ await writeFile(out + 'api/config', JSON.stringify({static: true, configured: fa
 const config = JSON.parse(await readFile(new URL('./site.config.json', import.meta.url), 'utf8'));
 const siteUrl = (process.env.SITE_URL || config.siteUrl).replace(/\/+$/, '');
 const buildDate = new Date().toISOString().slice(0, 10);
-for (const name of await readdir(out)) {
-  if (!/\.(html|xml|txt|webmanifest)$/.test(name)) continue;
-  const text = await readFile(out + name, 'utf8');
-  if (text.includes('%SITE_URL%') || text.includes('%BUILD_DATE%')) await writeFile(out + name, text.replaceAll('%SITE_URL%', siteUrl).replaceAll('%BUILD_DATE%', buildDate));
+async function replaceIn(dir) {
+  for (const entry of await readdir(dir, {withFileTypes: true})) {
+    if (entry.isDirectory()) { if (entry.name !== 'vendor' && entry.name !== 'fonts' && entry.name !== 'vision') await replaceIn(dir + entry.name + '/'); continue; }
+    if (!/\.(html|xml|txt|webmanifest)$/.test(entry.name)) continue;
+    const text = await readFile(dir + entry.name, 'utf8');
+    if (text.includes('%SITE_URL%') || text.includes('%BUILD_DATE%')) await writeFile(dir + entry.name, text.replaceAll('%SITE_URL%', siteUrl).replaceAll('%BUILD_DATE%', buildDate));
+  }
 }
+await replaceIn(out);
 console.log('Site URL: ' + siteUrl);
 console.log('Static editor built in dist/');
