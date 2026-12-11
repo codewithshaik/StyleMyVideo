@@ -173,7 +173,7 @@ const server = createServer(async (req,res) => {
       return json(res,200,{ready:Boolean(job.output)});
     }
     const file = pathname === '/' ? '/index.html' : pathname;
-    if (req.method !== 'GET' || !/^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\.(?:html|css|js|svg|png|jpg|txt|xml|webmanifest)|previews\/[a-z0-9]+(?:-[a-z0-9]+)*\.(?:mp4|webm|jpg)|media\/[a-z]+\.jpg|fonts\/[a-z]+(?:-[a-z]+)*-[0-9]{3}-(?:normal|italic)\.woff2|vision\/(?:vision_bundle\.mjs|person\.tflite|vision_wasm_(?:nosimd_)?internal\.(?:js|wasm)))$/.test(file)) {
+    if (req.method !== 'GET' || !/^\/(?:[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*\.(?:html|css|js|svg|png|jpg|txt|xml|webmanifest)|previews\/[a-z0-9]+(?:-[a-z0-9]+)*\.(?:mp4|webm|jpg)|media\/[a-z]+\.jpg|fonts\/[a-z]+(?:-[a-z]+)*-[0-9]{3}-(?:normal|italic)\.woff2|vision\/(?:vision_bundle\.mjs|person\.tflite|vision_wasm_(?:nosimd_)?internal\.(?:js|wasm)))$/.test(file)) {
       throw new RequestError(404,'Page not found.');
     }
     let content = await readFile(new URL('./public' + file,import.meta.url));
