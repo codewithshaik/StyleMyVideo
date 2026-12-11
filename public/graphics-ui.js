@@ -19,7 +19,7 @@ const el = (tag, props = {}, ...children) => {
 export function installGraphicsUI(api) {
   // Library tab.
   const nav = document.querySelector('.library nav');
-  const button = el('button', {textContent:'◆  Graphics', title:'Graphic layers, subtitle styles and layouts'});
+  const button = el('button', {textContent:'Graphics', title:'Graphic layers, subtitle styles and layouts'});
   button.dataset.tab = 'graphics';
   nav.append(button);
   const panel = el('div', {id:'graphics', hidden:true});

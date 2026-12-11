@@ -1,7 +1,7 @@
 // Approximate platform UI zones for vertical social video (fractions of the frame).
 // Generic shapes only: no platform logos or artwork.
 export const safeZones = {
-  none: {name: 'Off'},
+  none: {name: 'Safe zones off'},
   reels: {name: 'Reels (approx.)', top: .12, bottom: .2, right: .13, railTop: .45, left: .04},
   shorts: {name: 'Shorts (approx.)', top: .1, bottom: .22, right: .14, railTop: .42, left: .04},
   tiktok: {name: 'TikTok (approx.)', top: .12, bottom: .24, right: .15, railTop: .38, left: .04},

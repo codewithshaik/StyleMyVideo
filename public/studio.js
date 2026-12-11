@@ -2,6 +2,8 @@ import {paintHeadHalo} from './halo.js';
 import {editLooks,frameLooks,frameTransitions,planAutoCut,paintFrame,paintFrameTransition} from './autocut.js';
 import {loadHeadTracker,trackHead,headTrackingStatus,clipFrame,captionStyles,captionAnimation,clamp} from './tracking.js';
 import {defaultColorGrade,parseCube,colorCubes,colorCube,registerColorCube,paintColorGrade,colorGradeError,drawRgbScope,bakeCube} from './color.js';
+import {applyIcons,setPlayIcon} from './icons.js';
+import {startTrial} from './trial.js';
 import {exportProject,parseProject,applyBrand} from './project-io.js';
 import {builtInTemplates,applyTemplate} from './templates.js';
 import {safeZoneOptions,avoidPoint,paintSafeZones} from './safezones.js';
@@ -27,7 +29,7 @@ const inspectorNav=inspector.querySelector('nav');
 const loadTestLink=document.createElement('a');loadTestLink.href='/benchmark.html';loadTestLink.textContent='Device load test';
 loadTestLink.title='Measure local rendering, tracking, cutout and color performance';document.querySelector('footer').append(loadTestLink);
 const colorTab=document.createElement('button');
-colorTab.dataset.tab='color';colorTab.textContent='◉  Color';
+colorTab.dataset.tab='color';colorTab.textContent='Color';
 inspectorNav.append(colorTab);
 const colorPanel=document.createElement('div');
 colorPanel.id='color';colorPanel.hidden=true;
@@ -39,10 +41,10 @@ function addInspectorPanel(id,label,title,controlsClass='fields'){
   panel.innerHTML='<div class="panel-heading"><h2>'+title+'</h2></div><div id="'+id+'-controls" class="'+controlsClass+'"></div>';
   inspector.append(panel);return panel;
 }
-addInspectorPanel('audio','♫  Audio','Fairlight · Clip mixer');
-addInspectorPanel('fusion','◈  Fusion','Fusion · Transform and keyframes');
-addInspectorPanel('deliver','⇧  Deliver','Deliver · Render settings');
-for(const [id,label] of Object.entries({generate:'✦ Gen',edit:'☷ Edit',effects:'✧ FX',person:'◉ Layers',color:'◉ Color',audio:'♫ Audio',fusion:'◈ Fusion',deliver:'⇧ Render'})){
+addInspectorPanel('audio','Audio','Fairlight · Clip mixer');
+addInspectorPanel('fusion','Fusion','Fusion · Transform and keyframes');
+addInspectorPanel('deliver','Deliver','Deliver · Render settings');
+for(const [id,label] of Object.entries({generate:'Generate',edit:'Edit',effects:'FX',person:'Layers',color:'Color',audio:'Audio',fusion:'Fusion',deliver:'Render'})){
   const button=inspectorNav.querySelector(`[data-tab="${id}"]`);
   if(button){button.textContent=label;button.setAttribute('aria-label',({generate:'Generate',edit:'Edit',effects:'Effects',person:'Layers',color:'Color',audio:'Audio mixer',fusion:'Fusion compositor',deliver:'Deliver export'})[id]);button.title=button.getAttribute('aria-label');}
 }
@@ -612,7 +614,7 @@ function stop() {
   for (const video of layerVideos.values()) video.pause();
   syncSounds();
   activeVideo?.pause();
-  $('play').textContent = '▶';
+  setPlayIcon($('play'),false);
   $('play').setAttribute('aria-label','Play');
 }
 function keepPlayheadVisible() {
@@ -631,7 +633,7 @@ function seek(time,{scroll=true}={}) {
 function start(onEnd) {
   if (position >= total() - .02) position = 0;
   origin = performance.now() - position * 1000;
-  $('play').textContent = '❚❚';
+  setPlayIcon($('play'),true);
   $('play').setAttribute('aria-label','Pause');
   const frame = now => {
     const elapsed = (now - origin) / 1000;
@@ -672,7 +674,7 @@ function renderAssets() {
     label.title = asset.name;
     const add = document.createElement('button');
     add.className = 'asset-add';
-    add.textContent = '＋ Add at playhead';
+    add.textContent = 'Add at playhead';
     add.title = 'Insert ' + asset.name + ' at the playhead';
     add.onclick = () => addAtPlayhead(asset);
     card.append(preview,label,add);
@@ -1354,7 +1356,7 @@ function renderColorControls(){
     }catch(error){report(error.message);}
     finally{file.value='';}
   };
-  const importButton=document.createElement('button');importButton.textContent='＋ Import .cube LUT';importButton.onclick=()=>file.click();
+  const importButton=document.createElement('button');importButton.textContent='Import .cube LUT';importButton.onclick=()=>file.click();
   const exportButton=document.createElement('button');exportButton.textContent='Export grade as .cube';
   exportButton.onclick=()=>{
     try{
@@ -1518,7 +1520,7 @@ function renderFusionControls(){
   const info=document.createElement('p');info.className='grade-note';info.textContent=keys.length?`${keys.length} transform keyframe${keys.length===1?'':'s'} · eased interpolation`:'Set a keyframe to animate the transform across this clip.';panel.append(info);
   const nearKey=keys.find(key=>Math.abs(key.time-local)<.05);
   if(nearKey)addSelect(panel,'Easing into this keyframe',nearKey.ease||'linear',easingNames.map(name=>[name,name.replace(/([A-Z])/g,' $1').toLowerCase()]),value=>{nearKey.ease=value;});
-  const button=document.createElement('button');button.textContent='◉  Set keyframe at '+timecode(local);
+  const button=document.createElement('button');button.textContent='Set keyframe at '+timecode(local);
   button.onclick=()=>change(()=>{
     setTransformKeyframe(clip,local,interpolateTransform(clip,local));
   });panel.append(button);
@@ -1567,7 +1569,7 @@ function renderDeliverControls(){
   audioLabel.append(audioToggle,'Include timeline audio');panel.append(audioLabel);
   const note=document.createElement('p');note.className='grade-note';
   note.textContent='Renders the graded, composited timeline with its mixed audio. File picker saves as the render is written; browser fallback downloads a finished file. Export runs in real time.';panel.append(note);
-  const start=document.createElement('button');start.className='primary';start.textContent='⇧  Render video';start.onclick=()=>$('export').click();panel.append(start);
+  const start=document.createElement('button');start.className='primary';start.textContent='Render video';start.onclick=()=>$('export').click();panel.append(start);
 }
 for(const [value,name] of editLooks) $('auto-look').append(new Option(name,value));
 $('run-autocut').onclick=async()=>{
@@ -1812,6 +1814,8 @@ const graphicsUI=installGraphicsUI({
   select:id=>{selected=id;},change,draw,refresh,report,tab,assets,canvas,recordEdit:()=>recordEdit(),save:()=>save(),
   replaceProject,
 });
+applyIcons();setPlayIcon($('play'),false);
+startTrial({isBusy:()=>exporting,onLock:()=>{if(animation)stop();}});
 // Scripting surface for automation and AI agents: read the project, change it, re-render.
 window.styleMyVideo=Object.freeze({
   version:1,
@@ -2067,6 +2071,17 @@ void loadBundledFonts().then(failed=>{if(failed.length)report(failed.length+' bu
 renderAssets();
 refresh();
 void Promise.allSettled([...assets.values()].map(load)).then(draw);
+// Opened from the home page with a style: apply it, or ask for footage first.
+{
+  const wanted=new URLSearchParams(location.search).get('template');
+  const template=builtInTemplates.find(item=>item.id===wanted);
+  if(template){
+    window.history.replaceState(null,'',location.pathname);
+    tab('graphics');
+    if(project.clips.length){change(()=>applyTemplate(project,template));report(template.name+' applied. Change anything on the timeline or in the Graphics tab.');}
+    else report('Import your clips, then choose "'+template.name+'" in the Graphics tab to apply the style.');
+  }
+}
 void fetch('/api/config').then(responseJson).then(result => {
   config = result;
   if (!result.localReady && result.configured) $('engine').value = 'muapi';
