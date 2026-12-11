@@ -13,6 +13,8 @@ const inspector=document.querySelector('.inspector');
 const inspectorNav=inspector.querySelector('nav');
 const loadTestLink=document.createElement('a');loadTestLink.href='/benchmark.html';loadTestLink.textContent='Device load test';
 loadTestLink.title='Measure local rendering, tracking, cutout and color performance';document.querySelector('footer').append(loadTestLink);
+const privacyLink=document.querySelector('.site-links a[href="/privacy.html"]');
+if(privacyLink)privacyLink.textContent='Privacy Policy';
 const colorTab=document.createElement('button');
 colorTab.dataset.tab='color';colorTab.textContent='◉  Color';
 inspectorNav.append(colorTab);
