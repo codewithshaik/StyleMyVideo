@@ -82,6 +82,25 @@ export const builtInTemplates = [
         outro(end),
       ];
     }},
+  {id:'pop-poster', name:'Pop poster', description:'Cut-out speaker on a flat colour with halftone dots, a spinning burst behind, bold outline captions, doodles and a glow sweep.',
+    apply(project, end) {
+      project.layout = {...defaultLayout, type:'none'};
+      project.captionKit = {...presetStyle('outline'), preset:'outline', size:.1, y:.74};
+      project.master = 'punchy';
+      forClips(project, (clip, i) => {
+        clip.person = true; clip.personText = 'front'; clip.personBackdrop = 'color'; clip.personBackdropColor = '#ffd84a';
+        if (i) clip.transition = {type:i % 2 ? 'whip-left' : 'flash', duration:.25};
+      });
+      return [
+        createLayer('fx', 0, {fx:'halftone', color:'#ff4f8b', amount:.6, z:'behind', length:Math.max(.1, end), enter:{preset:'none'}, exit:{preset:'none'}, template:true}),
+        createLayer('shape', 0, {shape:'burst', fill:'#ffffff', w:.7, z:'behind', y:.42, length:Math.max(.1, end), template:true}),
+        createLayer('shape', Math.min(.8, end * .1), {shape:'scribble-circle', stroke:'#ff2d3d', w:.42, h:.2, y:.74, length:1.6, template:true}),
+        createLayer('shape', Math.min(2, end * .3), {shape:'doodle-arrow', stroke:'#111111', w:.22, h:.1, x:.24, y:.3, rotation:20, length:1.5, template:true}),
+        createLayer('shape', Math.min(1.4, end * .2), {shape:'sparkle', fill:'#ffffff', w:.08, x:.8, y:.22, length:2, template:true}),
+        createLayer('fx', Math.min(.4, end * .05), {fx:'glow-sweep', amount:.7, length:1.2, enter:{preset:'none'}, exit:{preset:'none'}, template:true}),
+        outro(end),
+      ];
+    }},
   {id:'clean-podcast', name:'Clean podcast', description:'Neutral grade, karaoke-pill captions, letterbox and a tracker that follows the speaker.',
     apply(project, end) {
       project.layout = {...defaultLayout, type:'none'};

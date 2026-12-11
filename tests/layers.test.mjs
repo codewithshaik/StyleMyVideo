@@ -108,3 +108,12 @@ test('every layout renders the edit and the raw clip',()=>{
     if(type!=='none')assert.ok(calls.some(c=>c[0]==='drawImage'),type);
   }
 });
+
+import {doodlePoints,shapeKinds as kinds2,fxKinds as fx2} from '../public/layers.js';
+test('doodle shapes produce drawable polylines',()=>{
+  const circle=doodlePoints('scribble-circle',100,50);assert.ok(circle.main.length>60&&!circle.head);
+  const arrow=doodlePoints('doodle-arrow',100,50);assert.equal(arrow.head.length,3);
+  assert.deepEqual(doodlePoints('squiggle',100,20,7),doodlePoints('squiggle',100,20,7));
+  for(const id of ['scribble-circle','squiggle','doodle-arrow','sparkle','heart','speed-lines'])assert.ok(kinds2.some(([k])=>k===id));
+  for(const id of ['glow-sweep','halftone','solid'])assert.ok(fx2.some(([k])=>k===id));
+});

@@ -10,9 +10,9 @@ const clamp = (n, min = 0, max = 1) => Math.min(max, Math.max(min, Number.isFini
 export const layerBands = [['back','Behind everything (over the clip)'],['behind','Behind the person'],['split','Behind the head, in front of the body'],['front','In front of the person'],['top','Top overlay']];
 export const enterPresets = [['none','None'],['fade','Fade'],['pop','Pop'],['slide-up','Slide up'],['slide-down','Slide down'],['slide-left','Slide from right'],['slide-right','Slide from left'],['blur','Blur in'],['zoom','Zoom in'],['wipe','Wipe'],['spin','Spin in'],['drop','Drop + bounce']];
 export const exitPresets = [['none','None'],['fade','Fade'],['pop','Pop out'],['slide-up','Slide up'],['slide-down','Slide down'],['blur','Blur out'],['zoom','Zoom out'],['wipe','Wipe']];
-export const shapeKinds = [['rect','Rectangle'],['round','Rounded rectangle'],['ellipse','Ellipse'],['star','Star'],['burst','Star burst'],['cross','Cross'],['line','Bar'],['arrow','Arrow'],['bang','Exclamation marks'],['ring','Ring']];
+export const shapeKinds = [['rect','Rectangle'],['round','Rounded rectangle'],['ellipse','Ellipse'],['star','Star'],['burst','Star burst'],['cross','Cross'],['line','Bar'],['arrow','Arrow'],['bang','Exclamation marks'],['ring','Ring'],['scribble-circle','Hand-drawn circle'],['squiggle','Squiggle underline'],['doodle-arrow','Hand-drawn arrow'],['sparkle','Sparkle'],['heart','Heart'],['speed-lines','Speed lines']];
 export const hudStyles = [['brackets','Corner brackets'],['box-handles','Box + corner handles'],['crosshair','Crosshair'],['circle','Focus circle']];
-export const fxKinds = [['dim','Dim'],['vignette','Vignette'],['grain','Film grain'],['flash','Flash'],['tint','Colour tint'],['letterbox','Letterbox bars'],['scanlines','Scanlines'],['light-leak','Light leak'],['rgb-split','RGB split (over footage)']];
+export const fxKinds = [['dim','Dim'],['vignette','Vignette'],['grain','Film grain'],['flash','Flash'],['tint','Colour tint'],['letterbox','Letterbox bars'],['scanlines','Scanlines'],['light-leak','Light leak'],['rgb-split','RGB split (over footage)'],['glow-sweep','Glow sweep'],['halftone','Halftone dots'],['solid','Solid colour']];
 export const deviceFrames = [['none','No frame'],['phone','Phone'],['card','Rounded card'],['browser','Browser window'],['polaroid','Polaroid']];
 
 export const layerTypes = [
@@ -93,6 +93,33 @@ function fillStroke(ctx, layer, unit) {
   if (layer.stroke && layer.strokeWidth > 0) { ctx.lineWidth = layer.strokeWidth * unit; ctx.strokeStyle = layer.stroke; ctx.stroke(); }
 }
 
+// Hand-drawn shapes as polylines, with a little deterministic wobble so they read as drawn.
+export function doodlePoints(kind, w, h, seed = 3) {
+  let state = seed * 2654435761 | 0;
+  const jitter = amount => { state = (Math.imul(state, 1664525) + 1013904223) | 0; return ((state >>> 8) / 16777216 - .5) * amount; };
+  const main = [];
+  if (kind === 'scribble-circle') {
+    for (let i = 0; i <= 64; i++) { const a = -Math.PI * .6 + i / 64 * Math.PI * 2.15, wob = 1 + jitter(.06); main.push([Math.cos(a) * w / 2 * wob, Math.sin(a) * h / 2 * wob]); }
+    return {main};
+  }
+  if (kind === 'squiggle') {
+    for (let i = 0; i <= 48; i++) { const x = -w / 2 + i / 48 * w; main.push([x, Math.sin(i / 48 * Math.PI * 6) * h * .3 + jitter(h * .05)]); }
+    return {main};
+  }
+  for (let i = 0; i <= 40; i++) { const p = i / 40; main.push([-w / 2 + p * w, Math.sin(p * Math.PI) * -h * .45 + jitter(h * .03)]); }
+  const [ex, ey] = main[main.length - 1], [px, py] = main[main.length - 4];
+  const a = Math.atan2(ey - py, ex - px), len = Math.min(w, h) * .35 + w * .05;
+  return {main, head: [[ex + Math.cos(a + 2.5) * len, ey + Math.sin(a + 2.5) * len], [ex, ey], [ex + Math.cos(a - 2.5) * len, ey + Math.sin(a - 2.5) * len]]};
+}
+function strokePartial(ctx, points, progress) {
+  if (progress <= 0 || points.length < 2) return;
+  const count = (points.length - 1) * clamp(progress), whole = Math.floor(count);
+  ctx.beginPath(); ctx.moveTo(points[0][0], points[0][1]);
+  for (let i = 1; i <= whole; i++) ctx.lineTo(points[i][0], points[i][1]);
+  if (whole < points.length - 1) { const f = count - whole, [ax, ay] = points[whole], [bx, by] = points[whole + 1]; ctx.lineTo(ax + (bx - ax) * f, ay + (by - ay) * f); }
+  ctx.stroke();
+}
+
 const painters = {
   text(ctx, layer, t, env) {
     const words = layer.words?.length ? layer.words : splitWords(layer.text, Math.min(layer.length * .6, 1.6), layer.style?.stagger);
@@ -115,6 +142,39 @@ const painters = {
       case 'arrow': {
         ctx.beginPath(); ctx.moveTo(-w / 2, -h * .18); ctx.lineTo(w * .15, -h * .18); ctx.lineTo(w * .15, -h / 2); ctx.lineTo(w / 2, 0);
         ctx.lineTo(w * .15, h / 2); ctx.lineTo(w * .15, h * .18); ctx.lineTo(-w / 2, h * .18); ctx.closePath(); fillStroke(ctx, layer, u); break;
+      }
+      case 'scribble-circle': case 'squiggle': case 'doodle-arrow': {
+        const draw = easings.easeOut(clamp(t / Math.max(.1, layer.drawTime ?? .45)));
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.lineWidth = Math.max(1, (layer.strokeWidth || .012) * u); ctx.strokeStyle = layer.stroke || layer.fill || '#ff2d3d';
+        const pts = doodlePoints(layer.shape, w, h, layer.seed ?? 3);
+        strokePartial(ctx, pts.main, draw);
+        if (pts.head && draw >= 1) strokePartial(ctx, pts.head, clamp((t - (layer.drawTime ?? .45)) / .12));
+        break;
+      }
+      case 'sparkle': {
+        const pulse = .75 + .25 * Math.sin(t * 8), r = w / 2 * pulse;
+        ctx.rotate(t * .8); ctx.beginPath();
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * .22 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+        ctx.closePath(); fillStroke(ctx, layer, u); break;
+      }
+      case 'heart': {
+        const beat = 1 + .08 * Math.max(0, Math.sin(t * 7)), s = w / 2 * beat;
+        ctx.beginPath(); ctx.moveTo(0, s * .35);
+        ctx.bezierCurveTo(-s * 1.1, -s * .35, -s * .45, -s * 1.05, 0, -s * .45);
+        ctx.bezierCurveTo(s * .45, -s * 1.05, s * 1.1, -s * .35, 0, s * .35);
+        ctx.closePath(); fillStroke(ctx, layer, u); break;
+      }
+      case 'speed-lines': {
+        ctx.strokeStyle = layer.stroke || layer.fill || '#ffffff'; ctx.lineCap = 'round';
+        let seed = (layer.seed ?? 5) * 7919;
+        for (let i = 0; i < 18; i++) {
+          seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
+          const y = ((seed >>> 8) % 1000 / 1000 - .5) * h, len = w * (.25 + ((seed >>> 4) % 100) / 200), x = ((t * 2.4 + i * .37) % 1.4 - .7) * w * 1.4;
+          ctx.globalAlpha *= 1; ctx.lineWidth = Math.max(1, u * .004 * (1 + i % 3));
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - len, y); ctx.stroke();
+        }
+        break;
       }
       case 'bang': {
         for (let i = 0; i < 2; i++) {
@@ -273,6 +333,23 @@ function paintFx(ctx, layer, t, env, alpha) {
       }
       ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = amount * .5;
       const pattern = ctx.createPattern?.(grainCanvas, 'repeat'); if (pattern) { ctx.fillStyle = pattern; ctx.fillRect(0, 0, w, h); }
+      break;
+    }
+    case 'solid': ctx.fillStyle = layer.color || '#ffd84a'; ctx.globalAlpha = amount; ctx.fillRect(0, 0, w, h); break;
+    case 'glow-sweep': {
+      const span = Math.max(.2, layer.length || 1), p = clamp(t / Math.min(span, layer.sweepTime ?? 1.1));
+      const x = -w * .4 + p * w * 1.8, band = w * .22;
+      const g = ctx.createLinearGradient?.(x - band, 0, x + band, h * .25);
+      if (g) { g.addColorStop(0, '#ffffff00'); g.addColorStop(.5, layer.color && layer.color !== '#000000' ? layer.color : '#ffffff'); g.addColorStop(1, '#ffffff00'); ctx.fillStyle = g; }
+      ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = amount * .85; ctx.fillRect(0, 0, w, h); break;
+    }
+    case 'halftone': {
+      const step = Math.max(4, env.unit * (layer.dotSize ?? .018));
+      ctx.fillStyle = layer.color || '#000000'; ctx.globalAlpha = amount * .55;
+      for (let y = 0, row = 0; y < h + step; y += step, row++) for (let x = row % 2 ? step / 2 : 0; x < w + step; x += step) {
+        const r = step * .48 * (.25 + .75 * (y / h));
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
       break;
     }
     case 'rgb-split': {
