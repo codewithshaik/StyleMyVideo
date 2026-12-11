@@ -85,3 +85,33 @@ export function silhouette(subject, color, target) {
 export function depthSplitY(face, h) {
   return face ? face.y + (face.height || h * .2) * .62 : h * .42;
 }
+
+// Bounding box of pixels with alpha above threshold, or null when empty.
+export function alphaBounds(data, w, h, threshold = 24) {
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (data[(y * w + x) * 4 + 3] > threshold) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  return x1 < 0 ? null : {x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1};
+}
+
+// Sticker from a cut-out: crop to the subject and add a solid outline (die-cut look).
+export function makeSticker(cutout, createCanvas, {outline = .025, color = '#ffffff', shadow = true} = {}) {
+  const w = cutout.width, h = cutout.height;
+  const pixels = cutout.getContext('2d', {willReadFrequently: true}).getImageData(0, 0, w, h);
+  const box = alphaBounds(pixels.data, w, h);
+  if (!box) return null;
+  const pad = Math.round(Math.max(2, Math.min(w, h) * outline)), extra = shadow ? pad : 0;
+  const out = createCanvas(box.w + pad * 2 + extra, box.h + pad * 2 + extra);
+  const ring = createCanvas(out.width, out.height), r = ring.getContext('2d');
+  for (let i = 0; i < 24; i++) {
+    const a = i / 24 * Math.PI * 2;
+    r.drawImage(cutout, box.x, box.y, box.w, box.h, pad + Math.cos(a) * pad, pad + Math.sin(a) * pad, box.w, box.h);
+  }
+  r.globalCompositeOperation = 'source-in'; r.fillStyle = color; r.fillRect(0, 0, ring.width, ring.height);
+  const g = out.getContext('2d');
+  if (shadow) { g.save(); g.globalAlpha = .35; g.filter = `blur(${Math.round(pad * .6)}px)`; g.drawImage(ring, extra * .6, extra * .8); g.restore(); g.filter = 'none'; }
+  g.drawImage(ring, 0, 0);
+  g.drawImage(cutout, box.x, box.y, box.w, box.h, pad, pad, box.w, box.h);
+  return out;
+}

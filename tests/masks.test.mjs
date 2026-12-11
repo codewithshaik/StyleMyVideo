@@ -53,3 +53,11 @@ test('a masked layer clips before painting',()=>{
   paintBand(ctx,[createLayer('shape',0,{enter:{preset:'none'},mask:{shape:'ellipse',w:.3,h:.3}})],'front',.5,{w:100,h:100,unit:100});
   assert.ok(ctx.calls.some(c=>c[0]==='clip'));
 });
+
+import {alphaBounds} from '../public/masks.js';
+test('alphaBounds finds the opaque region',()=>{
+  const w=10,h=8,data=new Uint8ClampedArray(w*h*4);
+  for(const [x,y] of [[2,3],[6,5],[4,1]])data[(y*w+x)*4+3]=255;
+  assert.deepEqual(alphaBounds(data,w,h),{x:2,y:1,w:5,h:5});
+  assert.equal(alphaBounds(new Uint8ClampedArray(16),2,2),null);
+});

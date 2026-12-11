@@ -13,11 +13,11 @@ import {editorialSequence,motionStyles,soundStyles,soundCue,soundBuffer,paintEdi
 import {interpolateTransform,setTransformKeyframe,normalizeTransform} from './compositing.js';
 import {easingNames} from './keyframes.js';
 import {loadBundledFonts,registerUserFont} from './fonts.js';
-import {activeLayers,paintBand,paintLayout} from './layers.js';
+import {activeLayers,paintBand,paintLayout,createLayer} from './layers.js';
 import {paintWords} from './kinetic.js';
 import {installGraphicsUI} from './graphics-ui.js';
 import {transitionKinds,transitionAt,paintTransition} from './transitions.js';
-import {maskShapes,defaultMask,paintMaskedFrame,silhouette} from './masks.js';
+import {maskShapes,defaultMask,paintMaskedFrame,silhouette,makeSticker} from './masks.js';
 import {clipLooks,lookDefaults,paintClipLooks} from './clipfx.js';
 import {waveformPeaks,detectOnsets,estimateTempo,clipOnsetsToTimeline,snapItems,mixToMono} from './audio-analysis.js';
 
@@ -48,6 +48,7 @@ for(const [id,label] of Object.entries({generate:'✦ Gen',edit:'☷ Edit',effec
 }
 const canvas = $('canvas');
 const guides=document.getElementById('guides');
+let lastCutout;
 const ctx = canvas.getContext('2d');
 let pixels = 50;
 const sample = [
@@ -360,6 +361,7 @@ function draw() {
         try { layers = personLayer(source,w,h,sourceTime,crop); }
         catch { trackingError=true; report('Person detection could not process this frame.'); }
       }
+      if(layers)lastCutout={canvas:layers.subject,clip:clip.id,time:position};
       if(layers && clip.personFill){
         layers={...layers,subject:silhouette(layers.subject,clip.personFillColor||'#000000',silhouetteCanvas)};
       }
@@ -1215,6 +1217,23 @@ function renderPersonControls() {
     const blur=document.createElement('input');blur.type='range';blur.min='.005';blur.max='.08';blur.step='.005';blur.value=clip.personBlur??.025;
     blur.onchange=()=>change(()=>{clip.personBlur=Number(blur.value);});blurLabel.append(blur);panel.append(blurLabel);
   }
+  const sticker=document.createElement('button');sticker.textContent='Make sticker from this frame';
+  sticker.title='Cuts the person out of the current frame with a white die-cut border and adds it as an image layer';
+  sticker.onclick=async()=>{
+    if(!tracked(clip))return report('Turn on the person cut-out for this clip, pause on a frame, then make the sticker.');
+    draw();
+    if(!lastCutout||lastCutout.clip!==clip.id)return report('No person found on this frame yet. Wait for person detection, then try again.');
+    const make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+    const result=makeSticker(lastCutout.canvas,make,{color:clip.stickerColor||'#ffffff'});
+    if(!result)return report('No person found on this frame.');
+    const blob=await new Promise(resolve=>result.toBlob(resolve,'image/png'));
+    const name='Sticker '+timecode(position).replace(':','m')+'.png';
+    const asset=await importAsset(new File([blob],name,{type:'image/png'}),name,{place:false});
+    const layer=createLayer('image',position,{asset:asset.id,name:'Sticker',w:.34,x:.72,y:.7,rotation:-6,length:2.5,enter:{preset:'pop',duration:.25}});
+    change(()=>{project.layers=[...graphics(),layer];selected=layer.id;});
+    tab('edit');report('Sticker added as an image layer. It is also in your media for reuse.');
+  };
+  panel.append(sticker);
   toggle('Silhouette (fill the person with a colour)',Boolean(clip.personFill),value=>{clip.personFill=value;});
   if(clip.personFill)colorField(panel,'Silhouette colour',clip.personFillColor||'#000000',value=>{clip.personFillColor=value;});
   if(clip.personBackdrop){
@@ -1667,7 +1686,7 @@ function refresh() {
   $('undo').disabled = history.length === 0;
   seek(position);
 }
-async function importAsset(blob, name) {
+async function importAsset(blob, name, {place=true}={}) {
   const kind = blob.type.startsWith('video/') ? 'video' : blob.type.startsWith('audio/') || /\.(?:mp3|wav|m4a|aac|ogg|flac)$/i.test(name) ? 'audio' : 'image';
   const id = crypto.randomUUID();
   const url = URL.createObjectURL(blob);
@@ -1679,6 +1698,7 @@ async function importAsset(blob, name) {
     if (db) await stored('readwrite', store => store.put({id, blob, kind, name, duration:asset.duration},'asset:' + id));
     assets.set(id, asset);
     renderAssets();
+    if (!place) return asset;
     if (kind === 'audio') addAudioCue(asset); else append(asset);
   } catch (error) {
     sources.delete(id);
