@@ -2,6 +2,7 @@ import {paintHeadHalo} from './halo.js';
 import {editLooks,frameLooks,frameTransitions,planAutoCut,paintFrame,paintFrameTransition} from './autocut.js';
 import {loadHeadTracker,trackHead,headTrackingStatus,clipFrame,captionStyles,captionAnimation,clamp} from './tracking.js';
 import {defaultColorGrade,parseCube,colorCubes,colorCube,registerColorCube,paintColorGrade,colorGradeError,drawRgbScope,bakeCube} from './color.js';
+import {safeZoneOptions,avoidPoint,paintSafeZones} from './safezones.js';
 import {findSilences,cutSilences,remapItems} from './silence.js';
 import {splitTimelineClip,insertTimelineClip,trimTimelineClip,moveTimelineClip,duplicateTimelineClip,removeTimelineClip} from './timeline-engine.js';
 import {effects,paintEffect} from './effects.js';
@@ -44,6 +45,7 @@ for(const [id,label] of Object.entries({generate:'✦ Gen',edit:'☷ Edit',effec
   if(button){button.textContent=label;button.setAttribute('aria-label',({generate:'Generate',edit:'Edit',effects:'Effects',person:'Layers',color:'Color',audio:'Audio mixer',fusion:'Fusion compositor',deliver:'Deliver export'})[id]);button.title=button.getAttribute('aria-label');}
 }
 const canvas = $('canvas');
+const guides=document.getElementById('guides');
 const ctx = canvas.getContext('2d');
 let pixels = 50;
 const sample = [
@@ -487,8 +489,9 @@ function draw() {
         const behindPerson=layers && clip.personText!=='front';
         const y=following ? headPoint.y+(clip?.captionSide==='above'?-1:1)*(headPoint.height*.61+kit.size*unit*.9)
           : h*(kit.y ?? (behindPerson ? Math.min(.38,Math.max(.18,layers.bounds[1]+.09)) : .78));
+        const fitted=following?{x:clamp(headPoint.x,w*.25,w*.75)/w,y:y/h}:safeFit(kit.x ?? .5,y/h,.3,kit.size*unit/h);
         ctx.save();
-        ctx.translate(following ? clamp(headPoint.x,w*.25,w*.75) : w*(kit.x ?? .5),clamp(y,unit*.08,h-unit*.08));
+        ctx.translate(w*fitted.x,clamp(h*fitted.y,unit*.08,h-unit*.08));
         paintWords(ctx,timed,kit,elapsed,{unit,width:w});
         ctx.restore();
         continue;
@@ -522,7 +525,8 @@ function draw() {
       const fit=Math.min(1,max/Math.max(1,width));
       const margin=Math.min(w*.44,width*fit*.5)+w*.025;
       const x=clamp((following ? headPoint.x : w/2)+(fx.x||0),margin,w-margin);
-      const y=clamp(anchorY+(fx.y||0),size*.75,h-size*.75);
+      const safeY=following?anchorY:h*safeFit(.5,anchorY/h,0,size*.75/h).y;
+      const y=clamp(safeY+(fx.y||0),size*.75,h-size*.75);
       ctx.translate(x,y);
       if(title.captionLook==='neon'){ctx.shadowColor='#69d9ff';ctx.shadowBlur=size*.22;}
       if(title.captionLook==='walk' && last>=0){
@@ -1586,7 +1590,11 @@ $('add-sound').onclick=()=>change(()=>{
 function refresh() {
   const [w,h] = {'16:9':[1280,720],'9:16':[720,1280],'1:1':[1080,1080]}[project.ratio];
   if (w !== canvas.width || h !== canvas.height) { canvas.width = w; canvas.height = h; }
+  if (guides.width !== w || guides.height !== h) { guides.width = w; guides.height = h; }
   $('ratio').value = project.ratio;
+  $('safe-zone').value = project.safeZone || 'none';
+  $('safe-avoid').checked = Boolean(project.safeAvoid);
+  paintSafeZones(guides.getContext('2d'),project.safeZone||'none',w,h);
   if (document.activeElement !== $('project')) $('project').value = project.name;
   $('duration').textContent = timecode(total());
   $('clip-count').textContent = project.clips.length + (project.clips.length === 1 ? ' clip' : ' clips');
@@ -1729,6 +1737,10 @@ $('new-cut').onclick = () => {
 };
 $('project').onchange = () => change(() => { project.name = $('project').value.trim().slice(0,80) || 'Untitled project'; });
 $('ratio').onchange = () => change(() => { project.ratio = $('ratio').value; });
+for(const [value,name] of safeZoneOptions)$('safe-zone').append(new Option(name,value));
+$('safe-zone').onchange = () => change(() => { project.safeZone = $('safe-zone').value; if(project.safeZone!=='none'&&project.safeAvoid===undefined)project.safeAvoid=true; });
+$('safe-avoid').onchange = () => change(() => { project.safeAvoid = $('safe-avoid').checked; });
+function safeFit(x,y,halfW,halfH){return project.safeAvoid&&project.safeZone&&project.safeZone!=='none'?avoidPoint(project.safeZone,x,y,halfW,halfH):{x,y};}
 $('add-title').onclick = () => {
   change(() => {
     selected = crypto.randomUUID();
