@@ -69,6 +69,17 @@ A follow-up list ("Turn Claude into a Video Editor") named 15 more repos. All 15
 
 **What was actually added:** `spring()` and three new named easings (`springSmooth`, `springBouncy`, `springSnappy`) in `public/keyframes.js` — a closed-form damped-spring curve adapted from the MIT-licensed engine in `Barty-Bart/motion-graphics` (`skills/motion-broll/engine/motion.js`), retuned for this editor's normalized 0–1 easing convention. Because every existing easing picker (Fusion keyframes, layer entry/exit animation) already lists every name in `easings`, the three new curves appear there with no further wiring — see `THIRD-PARTY-NOTICES.md` for the attribution.
 
+### 2026-12 review, round 3: `awesome-opus5-5-videos`
+
+A social post pointed at `yihui-dev/awesome-opus5-5-videos` as a repo to clone for this editor. Cloned it (verified it exists first with `git ls-remote`) and read its actual contents rather than assuming from the post: it is **703 individually attributed prompts** (`prompts/*.md` plus `data/videos.json`), each one creator's own text prompt and a link to their original post, that they used to ask Claude Opus 5.5 to *write a one-off HTML/Canvas/Three.js/GLSL program* that renders a video — a completely different architecture from this editor (a structured timeline + reusable style catalog). There is no shared engine or library code in it to import, and the individual prompts and linked media are other people's creative work, not something to copy wholesale into this project.
+
+What *was* useful, and genuinely new: the repo's own `data/videos.json` tags each of the 703 entries by category and rendering technique, so the aggregate numbers are a real signal for what currently-viral Opus-made motion graphics actually use — `canvas` (267), `svg` (183), `threejs` (131), `shader` (92), `gsap` (86), `css` (57), plus smaller counts for audio, particles, pixel and physics effects, split across `motion` (369), `3d` (117), `explainer` (116) and `interactive` (101) categories. This editor's canvas effects already cover the `canvas`/`pixel` end well (including the `shatter` tile effect from round 1); the shader-glow and 3D-parallax looks were the two gaps. Added two more full-resolution canvas effects to close them without adding a WebGL or Three.js dependency:
+
+- **Plasma Glow** (`plasma`) — layered radial gradients in additive (`lighter`) blend mode, animated by sine functions of time and position, giving the glowing-color-field look usually built with a GLSL shader.
+- **Parallax Drift** (`parallax`) — three depth-staggered copies of the shot (via the existing `card()` helper) drifting at different speeds with depth-based blur and darkening, giving the pseudo-3D dolly-parallax look usually built in Three.js.
+
+Both are original implementations in `public/effects.js`, not ports of anything in the cloned repo (which contains no reusable rendering code to port).
+
 ## Downloaded local library
 
 Style My Video points at the sibling `kids-shorts-studio/_creative_assets` catalog. Its index has 2,748 media entries: 456 sound effects, 69 music files, 95 motion graphics, 869 design assets, 57 LUTs, 9 fonts, and 1,193 reference/preview items. The indexed set contains 2,741 CC0 entries and 7 SIL Open Font License entries. Each card exposes creator/source, license, and local evidence; the media collection is excluded from this Git repository and is not uploaded by the editor.

@@ -24,6 +24,12 @@ export const effects = [
   ['lightning','Lightning Flash','A jagged bolt and white flash strike the frame.',''],
   ['frost','Frost Spread','Icy fractal lines spread out from the center.',''],
   ['shatter','Pixel Shatter','The shot breaks into tiles that fly outward.',''],
+  // Two more full-resolution canvas looks, in the two techniques real viral Claude-made motion graphics
+  // lean on most after plain canvas work (shader-style glow fields, and the depth-parallax look usually
+  // built with Three.js) — reimplemented natively here with gradients and layered shots, no WebGL or a
+  // 3D engine required.
+  ['plasma','Plasma Glow','An animated glowing color field behind the shot, in the spirit of a shader look.',''],
+  ['parallax','Parallax Drift','Layered depth copies of the shot drift past each other for a pseudo-3D dolly look.',''],
 ].map(([id,name,description,defaultText]) => ({id,name,description,defaultText}));
 
 const catalog = new Map(effects.map(effect => [effect.id,effect]));
@@ -373,6 +379,40 @@ export function paintEffect(ctx,source,{id,copy,secondary,elapsed,length,incomin
         ctx.restore();
       }
       text(ctx,title,center,h*.9,s*.06,accent,'center',w*.82);
+      break;
+    }
+    case 'plasma': {
+      wash(ctx,w,h,['#05030d','#0b0620']);
+      ctx.save();
+      ctx.globalCompositeOperation='lighter';
+      const hues=[300,190,55];
+      hues.forEach((hue,i)=>{
+        const t=elapsed*(.5+i*.18)+i*2.1;
+        const px=center+Math.sin(t*1.3+i)*w*.28, py=h*.5+Math.cos(t*1.7+i*1.4)*h*.24;
+        const r=s*(.38+.08*Math.sin(t*2));
+        const glow=ctx.createRadialGradient(px,py,0,px,py,r);
+        glow.addColorStop(0,`hsla(${hue},95%,62%,.55)`);
+        glow.addColorStop(1,'hsla(0,0%,0%,0)');
+        ctx.fillStyle=glow;
+        ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fill();
+      });
+      ctx.restore();
+      shot(ctx,source,w*.22,h*.22,w*.56,h*.56,1,s*.03);
+      text(ctx,title,center,h*.88,s*.065,'#fff','center',w*.85);
+      break;
+    }
+    case 'parallax': {
+      wash(ctx,w,h,['#111018','#1c1a2b']);
+      [.55,.85,1.15].forEach((depth,i)=>{
+        const drift=(elapsed-length/2)*w*.09*depth*(i%2?1:-1);
+        const scale=.62+depth*.3;
+        ctx.save();
+        ctx.globalAlpha=i===1?1:.72;
+        if(i!==1) ctx.filter=`blur(${(s*.006*(1.2-depth)).toFixed(2)}px) brightness(${(.55+depth*.3).toFixed(2)})`;
+        card(ctx,source,center+drift,h*.5,w*scale,h*scale*.82,0,i===1,s);
+        ctx.restore();
+      });
+      text(ctx,title,center,h*.9,s*.07,accent,'center',w*.85);
       break;
     }
     default:
