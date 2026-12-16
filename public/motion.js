@@ -10,6 +10,8 @@ export const motionStyles = [
 ];
 export const soundStyles = [
   ['boom','Sub boom'],['hit','Imprint hit'],['whoosh','Rising whoosh'],['tick','Click'],
+  ['pop','Pop'],['swoosh','Fast swoosh'],['type','Typewriter key'],['blip','UI blip'],['riser','Riser'],
+  ['shutter','Camera shutter'],['sting','Outro sting'],['glitch','Glitch burst'],['bell','Soft bell'],
 ];
 
 const referenceCopy=[
@@ -53,7 +55,7 @@ export function editorialSequence(useReferenceCopy=false) {
   };
 }
 
-const lengths={boom:.58,hit:.23,whoosh:.47,tick:.075};
+const lengths={boom:.58,hit:.23,whoosh:.47,tick:.075,pop:.12,swoosh:.3,type:.06,blip:.11,riser:1.6,shutter:.18,sting:1.3,glitch:.35,bell:1.2};
 export function soundCue(sound,start) {
   return {id:crypto.randomUUID(),sound,start,length:lengths[sound],gain:.23};
 }
@@ -76,6 +78,15 @@ export function soundBuffer(context,kind) {
       hit:()=> (.64*tone(80+30*Math.exp(-t*21))+.26*noise)*Math.exp(-t*20),
       whoosh:()=> (.85*low+.18*noise)*Math.sin(Math.PI*f**2.3)**2,
       tick:()=> (.5*noise+.35*tone(1800))*Math.exp(-t*120),
+      pop:()=> .8*Math.sin(2*Math.PI*(380*t+2600*t*t))*Math.exp(-t*38),
+      swoosh:()=> (.9*low+.25*noise)*Math.sin(Math.PI*f)**3,
+      type:()=> (.6*noise*Math.exp(-t*260)+.3*tone(2400)*Math.exp(-t*400)),
+      blip:()=> .45*(tone(f<.5?1320:1760))*Math.exp(-t*24),
+      riser:()=> (.35*low+.25*Math.sin(2*Math.PI*(120*t+220*t*t)))*f**2.2,
+      shutter:()=> (.7*noise*(Math.exp(-t*90)+.7*Math.exp(-Math.max(0,t-.07)*110)*(t>.07))),
+      sting:()=> (.55*tone(55)+.3*tone(110)+.2*low+.25*noise*Math.exp(-t*30))*Math.exp(-t*2.4),
+      glitch:()=> (Math.sign(Math.sin(2*Math.PI*(90+600*((i>>9)%5))*t))*.35*(((i>>10)%3)?1:.2)+.15*noise)*Math.exp(-t*4),
+      bell:()=> (.45*tone(880)+.25*tone(1320)+.12*tone(2640))*Math.exp(-t*3.2),
     }[kind]();
     values[i]=value*Math.min(1,t/.004)*Math.min(1,(1-f)*18);
   }

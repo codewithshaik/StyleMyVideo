@@ -1,0 +1,91 @@
+import {createHash} from 'node:crypto';
+import {createMcpHandler,McpServer} from '@modelcontextprotocol/server';
+import {registerAppResource,registerAppTool,RESOURCE_MIME_TYPE} from '@modelcontextprotocol/ext-apps/server';
+import {z} from 'zod';
+import {motionStyles,soundStyles} from '../public/motion.js';
+import {editLooks,frameLooks,frameTransitions} from '../public/autocut.js';
+import {captionStyles,captionDesigns} from '../public/tracking.js';
+import {layerTypes,layerBands,enterPresets,exitPresets,shapeKinds,fxKinds,deviceFrames} from '../public/layers.js';
+import {transitionKinds} from '../public/transitions.js';
+import {maskShapes} from '../public/masks.js';
+import {textPresets} from '../public/kinetic.js';
+
+const siteUrl=(process.env.MCP_PUBLIC_SITE_URL||'https://autoaiclipper.com').replace(/\/$/,'');
+const resourceUri='ui://style-my-video/edit-builder.html';
+const appDomain=createHash('sha256').update(`${siteUrl}/api/mcp`).digest('hex').slice(0,32)+'.claudemcpcontent.com';
+const pairs=values=>values.map(item=>Array.isArray(item)?({id:item[0],name:item[1]}):({id:item.id,name:item.name}));
+const styles={
+  automaticEdits:pairs(editLooks),
+  motionGraphics:pairs(motionStyles),
+  soundEffects:pairs(soundStyles),
+  frameDesigns:pairs(frameLooks),
+  frameTransitions:pairs(frameTransitions),
+  captions:{animations:pairs(captionStyles),designs:pairs(captionDesigns),textPresets:pairs(textPresets)},
+  transitions:pairs(transitionKinds),masks:pairs(maskShapes),
+  layers:{types:pairs(layerTypes),bands:pairs(layerBands),entryAnimations:pairs(enterPresets),exitAnimations:pairs(exitPresets),shapes:pairs(shapeKinds),overlays:pairs(fxKinds),deviceFrames:pairs(deviceFrames)},
+};
+const styleIds=[...new Set([...editLooks,...motionStyles,...frameLooks].map(([id])=>id))];
+const captionDesignIds=captionDesigns.map(([id])=>id);
+const captionAnimationIds=captionStyles.map(([id])=>id);
+const widgetHtml=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Style My Video · Edit builder</title><style>
+:root{color-scheme:dark;font:14px/1.45 ui-sans-serif,system-ui,sans-serif;color:var(--color-text-primary,#f4f4f5);background:var(--color-background-secondary,#141518)}*{box-sizing:border-box}body{margin:0;padding:16px;background:transparent}.card{max-width:900px;margin:auto;border:1px solid var(--color-border-primary,#33363d);border-radius:18px;overflow:hidden;background:var(--color-background-primary,#181a1e)}header{padding:20px 22px;border-bottom:1px solid var(--color-border-primary,#33363d);display:flex;align-items:center;gap:12px}.logo{width:35px;height:35px;border-radius:11px;background:#dfff61;color:#141610;display:grid;place-items:center;font-weight:900;font-size:21px}h1{font-size:18px;margin:0;letter-spacing:-.04em}header p{margin:2px 0 0;color:var(--color-text-secondary,#a6a7b0);font-size:12px}.body{padding:20px 22px;display:grid;grid-template-columns:1fr 1fr;gap:20px}.field{display:grid;gap:6px;margin-bottom:12px}.field label{font-size:11px;color:var(--color-text-secondary,#b6b8c2);font-weight:700}select,input{width:100%;padding:10px;border:1px solid var(--color-border-primary,#383b43);border-radius:9px;color:inherit;background:var(--color-background-secondary,#141518)}.toggles{display:grid;gap:9px;margin:5px 0 14px}.toggle{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--color-text-secondary,#c4c5cd)}.toggle input{width:auto;accent-color:#dfff61}.preview{border:1px solid var(--color-border-primary,#33363d);border-radius:14px;padding:16px;background:linear-gradient(140deg,#20242b,#15171b);min-height:190px}.preview .tag{font:10px ui-monospace,monospace;letter-spacing:.08em;color:#dfff61}.preview h2{font-size:22px;line-height:1.05;letter-spacing:-.05em;margin:12px 0 8px}.preview p{color:var(--color-text-secondary,#b2b4bd);font-size:12px}.result{max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.5 ui-monospace,monospace;color:#dfe3d4}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}button,a.button{border:0;border-radius:9px;padding:10px 13px;font-weight:800;cursor:pointer;text-decoration:none;font-size:12px}.primary{background:#dfff61;color:#10130b}.secondary{background:#30323a;color:inherit}.status{min-height:18px;color:var(--color-text-secondary,#a6a7b0);font-size:11px;margin-top:8px}@media(max-width:650px){body{padding:8px}.body{grid-template-columns:1fr;padding:14px}header{padding:14px}}
+</style></head><body><main class="card"><header><span class="logo">◈</span><div><h1>Style My Video edit builder</h1><p>Choose an editing direction; Claude returns an importable plan.</p></div></header><section class="body"><div><div class="field"><label for="format">Format</label><select id="format"><option value="9:16">9:16 · Reels / Shorts / TikTok</option><option value="16:9">16:9 · YouTube / landscape</option><option value="1:1">1:1 · Square</option></select></div><div class="field"><label for="style">Editing style</label><select id="style"></select></div><div class="field"><label for="design">Subtitle design</label><select id="design"></select></div><div class="field"><label for="animation">Subtitle animation</label><select id="animation"></select></div><div class="toggles"><label class="toggle"><input id="tracking" type="checkbox" checked> Follow the selected person's head</label><label class="toggle"><input id="isolation" type="checkbox"> Separate person onto a foreground layer</label><label class="toggle"><input id="sfx" type="checkbox" checked> Add beat and word-hit sound cues</label></div><button id="build" class="primary" type="button">Build edit recipe</button><p class="status" id="status" role="status">Connect to Claude to load the current style list.</p></div><div class="preview"><span class="tag">STYLE MY VIDEO · MCP APP</span><h2 id="preview-title">A clear edit plan for your footage</h2><p>Head tracking, editable subtitle motion, layered graphics and sound cues are planned against the styles supported by this editor.</p><pre class="result" id="result">The project file stays in your browser. This connector only returns editing instructions and a recipe.</pre><div class="actions"><a class="button secondary" id="open" href="https://autoaiclipper.com/studio.html" target="_blank" rel="noopener noreferrer">Open video editor</a></div></div></section></main><script type="module" src="https://autoaiclipper.com/mcp-widget.js"></script></body></html>`;
+
+function registerTools(server){
+  registerAppResource(server,'Style My Video edit builder',resourceUri,{description:'Interactive style and edit recipe builder.'},async()=>({contents:[{
+    uri:resourceUri,mimeType:RESOURCE_MIME_TYPE,text:widgetHtml,
+    _meta:{ui:{domain:appDomain,prefersBorder:true,csp:{resourceDomains:[siteUrl],connectDomains:[siteUrl],frameDomains:[],baseUriDomains:[]}}},
+  }]}));
+
+  server.registerTool('list_style_catalog',{
+    title:'List video editing styles',description:'Lists the editing, subtitle, motion graphic, sound, transition, mask and layer options that Style My Video currently supports.',
+    inputSchema:z.object({category:z.enum(['all','automaticEdits','motionGraphics','soundEffects','frameDesigns','frameTransitions','captions','transitions','masks','layers']).default('all')}),
+    annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},
+  },async({category})=>{
+    const result=category==='all'?styles:{[category]:styles[category]};
+    return{content:[{type:'text',text:JSON.stringify(result,null,2)}],structuredContent:result};
+  });
+
+  server.registerTool('get_editor_guide',{
+    title:'Get editor capabilities and workflow',description:'Explains the editor workflow, tracking and compositing capabilities, local processing, and current export limits.',
+    inputSchema:z.object({}),annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},
+  },async()=>{
+    const guide={editorUrl:`${siteUrl}/studio.html`,projectFormat:'style-my-video-project v1',workflow:['Import clips and audio.','Set the project ratio and apply an automatic edit look.','Add word-timed captions, then choose animation, design, font and position.','Use Layers to isolate a person, follow the head, place text behind the person, and style the background.','Fine-tune clip trims, transitions, effects, keyframes, color grade, LUTs and audio.','Export from the Deliver panel; rendering uses the browser device.'],
+      available:{timeline:['split','trim','reorder','duplicate','delete','zoom','ruler seek'],tracking:['face detection','manual face selection','head lock','subtitle follow'],compositing:['person matte','background replace or blur','foreground and background layers','shape and text masks'],color:['exposure','contrast','saturation','temperature','tint','3D LUT import and export'],audio:['SFX cues','gain','pan','fades','ducking','onset detection'],export:['MP4 where browser and codec support it; WebM fallback',"render happens on the user's device"]},
+      boundaries:['The connector cannot see or edit a local project file until the user opens and imports it.','The MCP tools are read-only: recipe generation returns JSON and never changes a project or uploads media.','Local creative assets stay on the editor host machine unless that host publishes a licensed catalog.']};
+    return{content:[{type:'text',text:JSON.stringify(guide,null,2)}],structuredContent:guide};
+  });
+
+  registerAppTool(server,'build_edit_recipe',{
+    title:'Build an editing recipe',description:'Creates a Style My Video edit recipe. It does not access media or modify projects; the user can open the editor and apply the plan to selected footage.',
+    inputSchema:z.object({
+      platform:z.enum(['reels','shorts','tiktok','youtube','square']).default('reels'),
+      style:z.enum(styleIds).default('stack'),
+      subtitleDesign:z.enum(captionDesignIds).default('creator'),
+      subtitleAnimation:z.enum(captionAnimationIds).default('karaoke'),
+      followHead:z.boolean().default(true),separatePerson:z.boolean().default(false),addSoundCues:z.boolean().default(true),
+      visualDirection:z.string().trim().max(300).default(''),
+    }),
+    annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false},
+    _meta:{ui:{resourceUri,visibility:['model','app']}},
+  },async(args)=>{
+    const ratios={reels:'9:16',shorts:'9:16',tiktok:'9:16',youtube:'16:9',square:'1:1'};
+    const lookup=(items,id)=>items.find(([key])=>key===id)?.[1]||id;
+    const recipe={format:'style-my-video-edit-recipe',version:1,projectFormat:'style-my-video-project v1',editorUrl:`${siteUrl}/studio.html`,
+      platform:args.platform,aspectRatio:ratios[args.platform],
+      style:{id:args.style,name:lookup([...editLooks,...motionStyles,...frameLooks],args.style)},
+      subtitles:{design:args.subtitleDesign,designName:lookup(captionDesigns,args.subtitleDesign),animation:args.subtitleAnimation,animationName:lookup(captionStyles,args.subtitleAnimation),placement:args.followHead?'follow selected face; offset above or below':'fixed position inside platform safe zones'},
+      subject:{followHead:args.followHead,separateForegroundLayer:args.separatePerson,manualReselectAvailable:true},
+      sound:{addCues:args.addSoundCues,rule:'Place short hits on emphasized words and start whooshes just before major cuts; keep voice clear.'},
+      visualDirection:args.visualDirection||null,
+      workflow:['Import the source clips in Style My Video.','Open Auto edit and apply the selected style.','Open Layers, select the subject to track, then enable head lock and subtitle following.','Enable person separation only when the footage supports a clean matte.','Review caption placement and key moments before exporting.'],
+      constraints:['This is a recipe, not a rendered video.','Head tracking and person separation depend on footage quality and need review.','The MCP tool does not read local media or write to the editor project.']};
+    return{content:[{type:'text',text:JSON.stringify(recipe,null,2)}],structuredContent:recipe};
+  });
+}
+
+const handler=createMcpHandler(()=>{
+  const server=new McpServer({name:'Style My Video',version:'1.0.0'});
+  registerTools(server);return server;
+});
+export default handler;

@@ -7,6 +7,8 @@ import {pipeline} from 'node:stream/promises';
 import {build} from 'esbuild';
 import {localEngineReady,startLocalJob} from './local-engine.mjs';
 import {transcribe} from './captions.mjs';
+import {loadAssetLibrary,resolveAssetFile,resolveLicenseEvidence,assetContentType} from './asset-library.mjs';
+import mcpHandler from './api/mcp.js';
 
 const model = {id:'wan2.5-text-to-video-fast',name:'Wan 2.5 Fast'};
 const key = process.env.MUAPI_API_KEY?.trim();
@@ -15,9 +17,17 @@ const success = new Set(['completed','succeeded','success']);
 const failure = new Set(['failed','error','cancelled','canceled']);
 const mediaHosts = new Set(['cdn.muapi.ai','api.muapi.ai','d3adwkbyhxyrtq.cloudfront.net',...(process.env.MUAPI_MEDIA_HOSTS || '').split(',').map(host => host.trim()).filter(Boolean)]);
 const port = Number(process.env.PORT || 4173);
-const host = '127.0.0.1';
+const bindHost='127.0.0.1';
+const host=process.env.STYLE_MY_VIDEO_HOST==='localhost'?'localhost':bindHost;
 const origin = 'http://' + host + ':' + port;
-const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.mjs':'text/javascript; charset=utf-8','.wasm':'application/wasm','.tflite':'application/octet-stream'};
+let assetLibrary;
+try {
+  assetLibrary=await loadAssetLibrary(process.env.STYLE_MY_VIDEO_ASSET_LIBRARY);
+  console.log(`Local creative library ready · ${assetLibrary.assets.length} license-filtered entries`);
+} catch (error) {
+  console.log('Local creative library unavailable · ' + error.message);
+}
+const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.mjs':'text/javascript; charset=utf-8','.wasm':'application/wasm','.tflite':'application/octet-stream','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.webmanifest':'application/manifest+json','.mp4':'video/mp4','.webm':'video/webm'};
 
 await build({
   entryPoints:[new URL('./public/elah-engine-entry.js',import.meta.url).pathname],
@@ -112,9 +122,63 @@ async function submit(req, res) {
 const server = createServer(async (req,res) => {
   try {
     if (req.headers.host !== host + ':' + port) throw new RequestError(403,'Use ' + origin + ' to open Style My Video.');
-    const {pathname} = new URL(req.url,origin);
+    const {pathname,searchParams} = new URL(req.url,origin);
+    if(pathname==='/api/mcp'&&['GET','POST','DELETE','OPTIONS'].includes(req.method)){
+      const requestBody=['GET','HEAD'].includes(req.method)?undefined:req;
+      const request=new Request(new URL(req.url,origin),{method:req.method,headers:req.headers,body:requestBody,...(requestBody?{duplex:'half'}:{})});
+      const response=await mcpHandler.fetch(request);
+      res.writeHead(response.status,Object.fromEntries(response.headers));
+      if(response.body)return await pipeline(response.body,res);
+      return res.end();
+    }
     if (pathname === '/api/config' && req.method === 'GET') {
-      return json(res,200,{configured:Boolean(key),model:model.name,localReady:await localEngineReady()});
+      return json(res,200,{configured:Boolean(key),model:model.name,localReady:await localEngineReady(),assetLibraryReady:Boolean(assetLibrary),assetCount:assetLibrary?.assets.length||0});
+    }
+    if(pathname==='/api/asset-library'&&req.method==='GET'){
+      if(!assetLibrary)throw new RequestError(503,'The local creative library is unavailable. Check STYLE_MY_VIDEO_ASSET_LIBRARY.');
+      const kind=searchParams.get('kind')||'',category=searchParams.get('category')||'',query=(searchParams.get('q')||'').trim().toLowerCase();
+      const page=Math.max(1,Math.min(10000,Number.parseInt(searchParams.get('page')||'1',10)||1));
+      const pageSize=Math.max(1,Math.min(60,Number.parseInt(searchParams.get('pageSize')||'30',10)||30));
+      if(kind&&!['sound_effect','music','motion_graphic','design_asset','lut','font','reference'].includes(kind))throw new RequestError(400,'Unknown asset type.');
+      if(query.length>120||category.length>120)throw new RequestError(400,'Asset search filter is too long.');
+      const matching=assetLibrary.assets.filter(asset=>(!kind||asset.kind===kind)&&(!category||asset.category===category)&&(!query||`${asset.title} ${asset.category} ${asset.creator} ${asset.source}`.toLowerCase().includes(query)));
+      const categories=[...new Set(assetLibrary.assets.filter(asset=>!kind||asset.kind===kind).map(asset=>asset.category))].sort();
+      const items=matching.slice((page-1)*pageSize,page*pageSize).map(({relativePath,...asset})=>asset);
+      const counts=Object.fromEntries(['sound_effect','music','motion_graphic','design_asset','lut','font','reference'].map(type=>[type,assetLibrary.assets.filter(asset=>asset.kind===type).length]));
+      return json(res,200,{items,total:matching.length,page,pageSize,categories,counts});
+    }
+    const infoAsset=pathname.match(/^\/api\/asset-library\/([a-f0-9]{20})\/info$/);
+    if(infoAsset&&req.method==='GET'){
+      const asset=assetLibrary?.byId.get(infoAsset[1]);
+      if(!asset)throw new RequestError(assetLibrary?404:503,assetLibrary?'Creative asset not found.':'The local creative library is unavailable.');
+      const {relativePath,...info}=asset;
+      return json(res,200,info);
+    }
+    const licenseAsset=pathname.match(/^\/api\/asset-library\/([a-f0-9]{20})\/license$/);
+    if(licenseAsset&&req.method==='GET'){
+      const asset=assetLibrary?.byId.get(licenseAsset[1]);
+      if(!asset)throw new RequestError(assetLibrary?404:503,assetLibrary?'Creative asset not found.':'The local creative library is unavailable.');
+      const {filePath,size}=await resolveLicenseEvidence(assetLibrary,asset);
+      res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Content-Length':size,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+      return await pipeline(createReadStream(filePath),res);
+    }
+    const libraryAsset=pathname.match(/^\/api\/asset-library\/([a-f0-9]{20})$/);
+    if(libraryAsset&&req.method==='GET'){
+      if(!assetLibrary)throw new RequestError(503,'The local creative library is unavailable.');
+      const asset=assetLibrary.byId.get(libraryAsset[1]);
+      if(!asset)throw new RequestError(404,'Creative asset not found.');
+      const {filePath,size}=await resolveAssetFile(assetLibrary,asset);
+      const headers={'Content-Type':assetContentType(asset),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Accept-Ranges':'bytes','Content-Length':size};
+      const range=req.headers.range?.match(/^bytes=(\d*)-(\d*)$/);
+      if(range){
+        let start=range[1]?Number(range[1]):undefined,end=range[2]?Number(range[2]):undefined;
+        if(start===undefined){const suffix=end;start=Math.max(0,size-suffix);end=size-1;}
+        else if(end===undefined)end=size-1;
+        if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||start>=size){res.writeHead(416,{'Content-Range':`bytes */${size}`,'Cache-Control':'no-store'});return res.end();}
+        end=Math.min(end,size-1);headers['Content-Range']=`bytes ${start}-${end}/${size}`;headers['Content-Length']=end-start+1;
+        res.writeHead(206,headers);return await pipeline(createReadStream(filePath,{start,end}),res);
+      }
+      res.writeHead(200,headers);return await pipeline(createReadStream(filePath),res);
     }
     if (pathname === '/vendor/elah-engine.js' && req.method === 'GET') {
       const content=await readFile(new URL('./.runtime/elah-engine.js',import.meta.url));
@@ -130,7 +194,7 @@ const server = createServer(async (req,res) => {
       if (req.headers.origin !== origin || req.headers['content-type'] !== 'application/octet-stream') {
         throw new RequestError(403,'Request must originate from Style My Video.');
       }
-      return json(res,200,{words:await transcribe(req)});
+      return json(res,200,{words:await transcribe(req,searchParams.get('model')||'tiny')});
     }
     if (pathname === '/api/generate' && req.method === 'POST') return await submit(req,res);
     const match = pathname.match(/^\/api\/generate\/([a-f0-9-]+)(\/video)?$/);
@@ -172,11 +236,14 @@ const server = createServer(async (req,res) => {
       }
       return json(res,200,{ready:Boolean(job.output)});
     }
-    const file = pathname === '/' ? '/index.html' : pathname;
-    if (req.method !== 'GET' || !/^\/(?:[a-z]+(?:-[a-z]+)*\.(?:html|css|js)|media\/[a-z]+\.jpg|vision\/(?:vision_bundle\.mjs|person\.tflite|vision_wasm_(?:nosimd_)?internal\.(?:js|wasm)))$/.test(file)) {
+    let file = pathname === '/' ? '/index.html' : pathname;
+    if (pathname === '/guides' || pathname === '/guides/') file = '/guides/index.html';
+    else if (/^\/(?:guides\/)?[a-z0-9]+(?:-[a-z0-9]+)*$/.test(pathname)) file = pathname + '.html';
+    if (req.method !== 'GET' || !/^\/(?:guides\/[a-z0-9]+(?:-[a-z0-9]+)*\.html|[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*\.(?:html|css|js|svg|png|jpg|txt|xml|webmanifest)|previews\/[a-z0-9]+(?:-[a-z0-9]+)*\.(?:mp4|webm|jpg)|media\/[a-z]+\.jpg|fonts\/[a-z]+(?:-[a-z]+)*-[0-9]{3}-(?:normal|italic)\.woff2|vision\/(?:vision_bundle\.mjs|person\.tflite|vision_wasm_(?:nosimd_)?internal\.(?:js|wasm)))$/.test(file)) {
       throw new RequestError(404,'Page not found.');
     }
-    const content = await readFile(new URL('./public' + file,import.meta.url));
+    let content = await readFile(new URL('./public' + file,import.meta.url));
+    if (/\.(?:html|xml|txt)$/.test(file)) content = content.toString('utf8').replaceAll('%SITE_URL%',origin).replaceAll('%BUILD_DATE%',new Date().toISOString().slice(0,10));
     res.writeHead(200,{'Content-Type':types[extname(file)],'X-Content-Type-Options':'nosniff'});
     res.end(content);
   } catch (error) {
@@ -186,4 +253,4 @@ const server = createServer(async (req,res) => {
     json(res,error.status ?? 502,{error:error.status ? error.message : 'The local server could not finish the request.'});
   }
 });
-server.listen(port,host,() => console.log('Style My Video is ready at ' + origin));
+server.listen(port,bindHost,() => console.log('Style My Video is ready at ' + origin));

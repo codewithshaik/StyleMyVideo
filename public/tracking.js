@@ -163,7 +163,12 @@ export function headTrackingStatus(){return track?.status || 'searching';}
 export const captionStyles=[
   ['halo','Head Halo · mixed type'],['karaoke','Karaoke highlight'],['float','Float'],['rise','Rise'],['pop','Pop'],
   ['bounce','Bounce'],['slide','Slide'],['type','Typewriter'],['fade','Fade'],
-  ['scroll','Scroll'],['static','Static'],
+  ['scroll','Scroll'],['static','Static'],['stomp','Impact pop'],['drift','Soft drift'],
+];
+
+export const captionDesigns=[
+  ['creator','Creator bold · outlined'],['marker','Marker highlight'],['box','Word pop box'],
+  ['neon','Neon glow'],['editorial','Editorial serif'],['zine','Zine cutout'],['minimal','Clean minimal'],
 ];
 
 export function captionAnimation(style,time,progress,size,duration,wordProgress){
@@ -177,6 +182,8 @@ export function captionAnimation(style,time,progress,size,duration,wordProgress)
     case 'fade': return {alpha:Math.min(1,time/.23,(duration-time)/.20)};
     case 'scroll': return {y:size*.60*(1-2*progress)};
     case 'karaoke': return {y:(1-wordProgress)*size*.25,highlight:true};
+    case 'stomp': return {y:-n*size*.58,scale:.78+n*.22+Math.sin(progress*Math.PI)*.12};
+    case 'drift': return {y:Math.sin(time*2.6)*size*.16,x:Math.sin(time*1.7)*size*.08};
     default: return {};
   }
 }

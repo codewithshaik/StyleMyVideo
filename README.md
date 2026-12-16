@@ -4,7 +4,7 @@ Style My Video is a local video studio for creating and editing short videos. Th
 
 ## Run locally
 
-From this project directory, run `pnpm install` once, then `pnpm dev` and open [Style My Video](http://127.0.0.1:4173). The editor uses Node 24. The local server bundles Elah's framework-free timeline core when it starts.
+From this project directory, run `pnpm install` once, then `pnpm dev` and open [Style My Video](http://127.0.0.1:4173). The home page is at `/` and the editor at `/studio.html`. Free users get a 2-minute daily editor trial (client-side placeholder); add `?plan=pro` to the editor URL to unlock it while testing. Put real home-page preview videos in `public/previews/` and set their `src` in `public/home.js`. The editor uses Node 24. The local server bundles Elah's framework-free timeline core when it starts.
 
 Product pages are available at `/about.html`, `/guide.html`, `/help.html`, `/terms.html`, and `/privacy.html`. The Terms and Privacy pages describe the current local-first app and its optional provider data flows; a hosted or modified deployment needs notices that match its actual operator and configuration.
 
@@ -13,11 +13,23 @@ Product pages are available at `/about.html`, `/guide.html`, `/help.html`, `/ter
 - Project changes and imported files are stored in the browser's IndexedDB. **Deliver** selects MP4 or WebM, timeline/720p/1080p/4K size, frame rate, bitrate and audio. MP4 uses H.264/AAC when the browser can encode it; WebM uses VP9/Opus. The file picker streams the finished file to disk where available; other browsers download a buffered file. Rendering runs in real time, so keep the tab visible.
 - Space toggles playback, S splits at the playhead, Delete/Backspace removes the selection, and Cmd/Ctrl+Z undoes a change in the current session. **Duplicate** copies the selected timeline item after itself.
 
+## Local creative asset library
+
+Open **Assets** in the left library to search and filter the staged creative files. The editor reads the sibling `kids-shorts-studio/_creative_assets/ASSET_INDEX.csv` catalog by default, and only exposes entries marked **CC0-1.0** or **SIL-OFL-1.1**. The current index contains 2,748 media files: 2,741 CC0 media files and 7 OFL fonts. The index marks every item `staged_not_app_approved`; the UI keeps that status visible and lets you preview and choose assets one at a time. Cards link to the source and available license evidence.
+
+Add sound effects to **A1 SFX**, music to **A2 Music**, and visual assets to **V2 Graphics**. Compressed audition copies and reference boards are categorized as references so they do not appear as duplicate timeline SFX or music. Timing, trims, gain, pan, mute, placement, opacity, scale, and blend mode are editable in the timeline or inspector. Applying a catalog `.cube` loads it into **Color** and applies it to the selected clip. Fonts can be loaded from Assets and selected on a title or video captions. Reference media opens separately for inspection.
+
+## Short-form style kit
+
+Auto edit now includes nine looks, including head-following kinetic captions, neon and cinematic treatments, zine collage, editorial documentary, and split-screen product proof. Caption design is separate from animation: choose outlined creator text, marker highlight, pop box, neon, editorial serif, zine, or clean minimal, then tune size, opacity, accent color, font, and placement. Frame treatments and manual transition overlays include poster, zine, split-screen, whip, color wipe, motion-match slash, and impact ring. The trend references, style inventory, source notes, and current limitations are in [docs/EDITING-STYLES-2026.md](docs/EDITING-STYLES-2026.md).
+
+The library stays outside this Git repository and is served from this computer by the loopback-only app. To use a different location, set `STYLE_MY_VIDEO_ASSET_LIBRARY` to the library project directory or `_creative_assets` folder before starting the server. This does not copy or upload the 680 MB media collection, and a deployed website will not have these local files until a separate storage and delivery setup is chosen. The catalog is a curated staged set, not every free asset available online. Source code, bundled zip files, and unindexed documentation are preserved in the external library and are not placed on the editor timeline.
+
 ## Resolve-inspired workspaces and current limits
 
 The editor projects reviewed on 11 December 2026 did not offer a ready drop-in engine from the highest-star repositories. [OpenCut](https://github.com/OpenCut-app/OpenCut) has about 100k stars and an MIT license, but its current main branch describes the editor API and plugin system as part of a rewrite; its previous app is archived. [OpenReel](https://github.com/Augani/openreel-video) has about 6.8k stars and an MIT license with a broad editing feature set, but its `@openreel/core` workspace package is marked private. [Elah](https://github.com/elahlabs/elah) is smaller (76 stars) but publishes an Apache-2.0 timeline core. Style My Video reuses **only `@elah/core`** for frame-based clip insertion, splitting, trimming, ordering, duplication, and removal. Its own interface, project format, preview renderer, person tracking, captions, effects, and export remain in this project.
 
-The editor now exposes Media, Edit, Effects, Layers, Color, Audio, Fusion and Deliver workspaces. **Fusion** composites clip transforms (position, scale, rotation, opacity and blend mode) and linearly interpolates transform keyframes. **Audio** gives selected source clips and SFX gain, mute and stereo-pan controls through a preview/export mixer. **Color** supports primary grading, lift/gamma/gain, scopes and imported 3D `.cube` LUTs. **Deliver** uses Mediabunny and browser WebCodecs to encode MP4 or WebM with output-size, frame-rate, bitrate and audio controls.
+The editor exposes Media, Titles, Motion, Auto edit, Creative Assets, Edit, Effects, Layers, Color, Audio, Fusion and Deliver workspaces. **Fusion** composites clip transforms (position, scale, rotation, opacity and blend mode) and linearly interpolates transform keyframes. **Audio** mixes source clips, catalog SFX and music through a preview/export mixer. **Color** supports primary grading, lift/gamma/gain, scopes and `.cube` LUTs. **Creative Assets** lists local licensed sounds, music, motion graphics, design assets, LUTs, fonts and visual references. **Deliver** uses Mediabunny and browser WebCodecs to encode MP4 or WebM with output-size, frame-rate, bitrate and audio controls.
 
 ## Device load and hosted rendering
 
@@ -25,7 +37,7 @@ The current editor does real-time preview compositing, head detection, person se
 
 For a hosted product that keeps final renders off laptops, the browser can remain the preview/editor while source media uploads to private object storage and a job queue sends the project to render workers. Those workers would decode, track/matte, composite, mix audio, and encode, then store the result for download. The current app has no hosted upload, worker queue, or render service yet. Browser preview and media upload still consume some laptop and network resources.
 
-This is still not full CapCut or DaVinci Resolve parity. The edit model has one magnetic video track and the app's separate title/person/SFX lanes; it does not yet provide independent stacked video and audio tracks, waveform editing, transition handles, keyframe curves, node-based Fusion graphs, multicam, proxy media, HDR mastering, collaboration, or a native GPU render pipeline. Browser codecs and high-resolution performance depend on the user's browser and hardware.
+This is still not full CapCut or DaVinci Resolve parity. The edit model has one magnetic source-video track plus separate person, title, graphics, music and SFX lanes; it does not yet provide freely stacked source-video tracks, waveform editing, transition handles, keyframe curves, node-based Fusion graphs, multicam, proxy media, HDR mastering, collaboration, or a native GPU render pipeline. Browser codecs and high-resolution performance depend on the user's browser and hardware.
 
 ## Enable video generation
 
@@ -39,7 +51,7 @@ Set `MUAPI_API_KEY` in the server's environment and restart it. For a key stored
 
 ## Local AI and editing presets
 
-Select a clip and open **Effects** to apply one of the 17 reference-inspired presets. Adjust available text or backgrounds in the same panel. Import timed `.srt` captions under **Titles**. Preview and export share the effects renderer.
+Select a clip and open **Effects** to apply one of the 19 reference-inspired presets. Adjust available text or backgrounds in the same panel. Import timed `.srt` captions under **Titles**. Preview and export share the effects renderer.
 
 Select **Style My Video local AI** in the Generate panel. The on-device Apple Silicon engine uses two-second LTX-2.3 drafts and runs one job at a time. The first render needs internet access to download model and text encoder weights. Local jobs can be cancelled from the Generate panel. The engine is installed under `.runtime/ltx-2-mlx` on this laptop, with FFmpeg under `.runtime/`. Jobs and logs are stored under `.runtime/jobs/`.
 
@@ -51,7 +63,7 @@ Open **Layers** to place a detected person on the foreground track. Choose an or
 
 Open **Motion → Open 34-second demo** for the editable vertical sequence. **Restore previous cut** switches back to the cut open before the demo. To use your own footage, import and arrange the clean interview angles first, then choose **Apply timing to this cut**. Enable **Use reference wording** to load the phrases from the breakdown. The supplied finished reel already contains graphics and sound effects.
 
-Select a motion cue on **Titles** to change copy, style, start, duration, or its available accent color. Select a cue on **SFX** to change timing or gain. The included sounds are synthesized on-device and land on the preset beats. The person matte places the rear layer of the orbit and background type behind the speaker while the orbit's front letters remain in front. The 34-second export targets 24 fps. Camera-angle selection, wall-plane tracking, and source-footage relinking are manual.
+Select a motion cue on **Titles** to change copy, style, start, duration, or its available accent color. Select a cue on **SFX** to change timing or gain. The included demo sounds are synthesized on-device and land on the preset beats; **Assets** also lets you place staged real SFX, music and motion overlays. The person matte places the rear layer of the orbit and background type behind the speaker while the orbit's front letters remain in front. The 34-second export targets 24 fps. Camera-angle selection, wall-plane tracking, and source-footage relinking are manual.
 
 ## Automatic edit and head lock
 

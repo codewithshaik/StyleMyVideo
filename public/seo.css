@@ -1,0 +1,26 @@
+/* Landing pages and guides. Builds on home.css tokens. */
+body.seo-page{background:#060608;color:#f2f2f4}
+.seo-main{max-width:820px;margin:0 auto;padding:110px 24px 40px}
+.crumbs{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:#8b8e99;margin-bottom:22px}
+.crumbs a{color:#b4b6bf;text-decoration:none}.crumbs a:hover{color:#fff}
+.seo-main h1{font-family:var(--serif,'Instrument Serif',Georgia,serif);font-weight:400;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.05;letter-spacing:-.01em;margin:0 0 18px}
+.seo-lede{font-size:18px;line-height:1.6;color:#c3c5cd;margin:0 0 24px}
+.seo-cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 44px}
+.seo-cta span{color:#8b8e99;font-size:13px}
+.seo-block{margin:0 0 38px}
+.seo-block h2{font-size:22px;letter-spacing:-.02em;margin:0 0 14px}
+.seo-block p,.seo-block li{color:#c3c5cd;line-height:1.7;font-size:16px}
+.seo-block ul,.seo-block ol{padding-left:22px;display:grid;gap:8px;margin:0}
+.seo-block li::marker{color:#d9ff5c}
+.seo-block a{color:#d9ff5c}
+.seo-main .faq-list{display:grid;gap:10px}
+.seo-main .faq-list details{background:#111216;border:1px solid #23252b;border-radius:14px;padding:16px 18px}
+.seo-main .faq-list summary{cursor:pointer;font-weight:650;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.seo-main .faq-list summary::-webkit-details-marker{display:none}
+.seo-main .faq-list summary::after{content:'+';color:#d9ff5c}
+.seo-main .faq-list details[open] summary::after{content:'–'}
+.seo-main .faq-list p{margin:10px 0 0}
+.seo-related div{display:flex;flex-wrap:wrap;gap:10px}
+.seo-related a{padding:9px 14px;border:1px solid #2c2e35;border-radius:99px;color:#e6e7ea;text-decoration:none;font-size:14px}
+.seo-related a:hover{border-color:#d9ff5c}
+.footer-links{flex-wrap:wrap}

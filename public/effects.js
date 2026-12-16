@@ -16,6 +16,8 @@ export const effects = [
   ['vertigo','Vertigo','Opposing foreground and background zooms simulate a dolly zoom.',''],
   ['cover','Cover Story','Turn the shot into an animated magazine cover.','THE EDIT'],
   ['glass','Glass Type','Glass lettering reveals the video beneath it.','FRAME'],
+  ['zine','Zine Collage','Layer paper, tape, and a punchy editorial title.','CUT | PASTE | MOVE'],
+  ['split','Close / Wide Split','Compare a detail crop with the full framing.','DETAIL | WIDE'],
 ].map(([id,name,description,defaultText]) => ({id,name,description,defaultText}));
 
 const catalog = new Map(effects.map(effect => [effect.id,effect]));
@@ -284,6 +286,28 @@ export function paintEffect(ctx,source,{id,copy,secondary,elapsed,length,incomin
       ctx.font='850 '+Math.round(s*.225)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.strokeStyle='#ffffffa9';ctx.lineWidth=s*.003;
       ctx.strokeText(title,center,h*.49,w*.86);
+      break;
+    }
+    case 'zine': {
+      full(1.05);ctx.fillStyle='#21152242';ctx.fillRect(0,0,w,h);
+      ctx.save();ctx.translate(center,h*.50);ctx.rotate(-.035);
+      box(ctx,-w*.43,-h*.35,w*.86,h*.70,s*.012,'#f1dfbe','#f2cf61',s*.007);
+      ctx.restore();
+      ctx.save();ctx.translate(w*.5,h*.47);ctx.rotate(-.035);
+      text(ctx,lines[0]||title,w*.02,0,s*.115,'#fff4de','center',w*.8);
+      ctx.strokeStyle='#1b1721';ctx.lineWidth=s*.012;ctx.strokeText(lines[0]||title,w*.02,0,w*.8);
+      ctx.restore();
+      ctx.save();ctx.translate(w*.25,h*.79);ctx.rotate(-.08);ctx.fillStyle='#deff61';ctx.fillRect(-w*.13,-s*.028,w*.26,s*.056);ctx.restore();
+      break;
+    }
+    case 'split': {
+      ctx.fillStyle='#10131b';ctx.fillRect(0,0,w,h);
+      const y=h*.08,height=h*.84,pane=w*.435,gap=w*.02,x=w*.055;
+      shot(ctx,source,x,y,pane,height,1.34,s*.025);
+      shot(ctx,secondary||source,x+pane+gap,y,pane,height,1,s*.025);
+      ctx.fillStyle=accent;ctx.fillRect(w*.495,y,w*.01,height);
+      text(ctx,lines[0]||'DETAIL',x+pane/2,y+height+s*.06,s*.034,'#fff');
+      text(ctx,lines[1]||'WIDE',x+pane+gap+pane/2,y+height+s*.06,s*.034,'#fff');
       break;
     }
     default:

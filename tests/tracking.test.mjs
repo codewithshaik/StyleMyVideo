@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {captionAnimation,clipFrame,createVisualTemplate,matchVisualTemplate,smoothTrackingPoint} from '../public/tracking.js';
+import {captionAnimation,captionDesigns,captionStyles,clipFrame,createVisualTemplate,matchVisualTemplate,smoothTrackingPoint} from '../public/tracking.js';
 import {retainPersonMask} from '../public/person.js';
 
 test('fits landscape footage to a landscape preview without cropping',()=>{
@@ -24,13 +24,19 @@ test('a face lock places the subject anchor when the crop allows it',()=>{
 });
 
 test('caption animation styles return finite positions and fade values',()=>{
-  for(const style of ['float','rise','pop','bounce','slide','fade','scroll','karaoke']){
+  for(const [style] of captionStyles){
     const result=captionAnimation(style,.2,.4,48,1,.5);
     for(const value of Object.values(result)){
       if(typeof value==='number')assert.ok(Number.isFinite(value),`${style} must return finite values`);
     }
   }
   assert.equal(captionAnimation('karaoke',.2,.4,48,1,.5).highlight,true);
+});
+
+test('caption design presets have unique ids and readable labels',()=>{
+  assert.ok(captionDesigns.length>=7);
+  assert.equal(new Set(captionDesigns.map(([id])=>id)).size,captionDesigns.length);
+  assert.ok(captionDesigns.every(([id,name])=>id&&name));
 });
 
 function faceFrame(cx,cy){

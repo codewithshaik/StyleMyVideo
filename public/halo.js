@@ -9,8 +9,9 @@ export function paintHeadHalo(ctx,{head,words,elapsed,accent,front,settings={}})
   const opacity=settings.opacity ?? .72;
   const radius=clamp(head.height*.53+size*.095,size*.20,w*.43)*scale;
   const vertical=clamp(head.height*.60+size*.06,size*.15,h*.28)*scale;
-  const centerX=clamp(head.x,w*.18,w*.82);
+  const centerX=clamp(head.x+(settings.xOffset??0)*size,w*.18,w*.82);
   const centerY=clamp(head.y+(settings.offset ?? 0)*size,vertical*.67,h-vertical*.72);
+  const family=(settings.fontFamily||'Avenir Next').replaceAll('"','');
   for(const [index,entry] of words.entries()){
     const last=index===words.length-1;
     const large=last || focus.test(entry.text);
@@ -29,9 +30,9 @@ export function paintHeadHalo(ctx,{head,words,elapsed,accent,front,settings={}})
     ctx.rotate(clamp(Math.cos(angle)*.30,-.27,.27));
     ctx.scale(.92+.08*rise,.92+.08*rise);
     ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.font=large ? '850 '+Math.round(pointSize)+'px "Avenir Next", system-ui'
+    ctx.font=large ? '850 '+Math.round(pointSize)+'px "'+family+'", system-ui'
       : index%3===0 ? 'italic 600 '+Math.round(pointSize)+'px Georgia, serif'
-      : '550 '+Math.round(pointSize)+'px "Avenir Next", system-ui';
+      : '550 '+Math.round(pointSize)+'px "'+family+'", system-ui';
     const maxWidth=size*(large?.48:.31);
     if(outlined){
       ctx.globalAlpha=clamp(opacity*(rear?.68:1)*(.35+rise*.65),0,1);
