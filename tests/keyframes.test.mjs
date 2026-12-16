@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cubicBezier,easings,easingFunction,sampleTrack,animateProperties,setKey,removeKey,snapToFrame,popScale,mixValues,parseColor} from '../public/keyframes.js';
+import {cubicBezier,easings,easingFunction,spring,sampleTrack,animateProperties,setKey,removeKey,snapToFrame,popScale,mixValues,parseColor} from '../public/keyframes.js';
 import {interpolateTransform} from '../public/compositing.js';
 
 const near=(a,b,eps=1e-3)=>assert.ok(Math.abs(a-b)<eps,`${a} != ${b}`);
@@ -24,6 +24,20 @@ test('back easing overshoots before settling',()=>{
   const values=Array.from({length:21},(_,i)=>easings.backOut(i/20));
   assert.ok(Math.max(...values)>1.05);
   near(values.at(-1),1);
+});
+
+test('spring easings are damped step responses that bounce more as the damping ratio drops',()=>{
+  const sample=fn=>Array.from({length:201},(_,i)=>fn(i/200));
+  const smooth=sample(easings.springSmooth), bouncy=sample(easings.springBouncy), snappy=sample(easings.springSnappy);
+  near(smooth[0],0);near(smooth.at(-1),1);
+  near(bouncy[0],0);near(bouncy.at(-1),1);
+  near(snappy[0],0);near(snappy.at(-1),1);
+  assert.ok(Math.max(...bouncy)>Math.max(...smooth),'lower damping ratio overshoots more');
+  assert.ok(Math.max(...smooth)>Math.max(...snappy),'higher damping ratio overshoots less');
+  // critically/over-damped (dampingRatio >= 1) never overshoots
+  const values=sample(spring(10,1.4));
+  assert.ok(Math.max(...values)<=1,'overdamped spring never overshoots 1');
+  assert.equal(easingFunction({spring:[10,.6]})(.5),spring(10,.6)(.5));
 });
 
 test('tracks interpolate numbers, colours and arrays with per-key easing and hold at the ends',()=>{

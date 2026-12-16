@@ -33,3 +33,7 @@ The 2026-12 procedural-SFX categories (`soundCategories` in `public/motion.js`) 
 - [pixelfx](https://github.com/patch-gg/pixelfx) by Patch (MIT) — categorized canvas effect taxonomy.
 
 No source files from either project are vendored in this repository.
+
+## Adapted code: spring easing
+
+`spring()` and the `springSmooth`/`springBouncy`/`springSnappy` presets in `public/keyframes.js` are a closed-form damped-spring step response adapted from `skills/motion-broll/engine/motion.js` in [Barty-Bart/motion-graphics](https://github.com/Barty-Bart/motion-graphics) (MIT), retuned for a normalized 0–1 duration instead of real seconds. The rest of that project (headless-Chromium/ffmpeg B-roll rendering, SAM 2.1 object separation) is an offline agent pipeline with no counterpart in this browser editor and was not used.

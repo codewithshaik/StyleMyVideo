@@ -32,6 +32,20 @@ export function cubicBezier(x1, y1, x2, y2) {
 }
 
 const back = (s = 1.70158) => t => { t = clamp01(t) - 1; return t * t * ((s + 1) * t + s) + 1; };
+
+// Closed-form damped-spring step response (0 -> 1, zero initial velocity), adapted from the MIT-licensed
+// engine in Barty-Bart/motion-graphics (skills/motion-broll/engine/motion.js) for a normalized 0..1
+// duration instead of real seconds. angularFrequency and dampingRatio keep their source meaning: a
+// dampingRatio under 1 overshoots and settles (springy); 1 or above never overshoots (critically/over damped).
+export const spring = (angularFrequency, dampingRatio) => t => {
+  t = clamp01(t);
+  if (t <= 0) return 0;
+  if (t >= 1) return 1; // same convention as elastic/bounce above: exact at the endpoints
+  const w = angularFrequency, z = dampingRatio;
+  if (z < 1) { const wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + z * w / wd * Math.sin(wd * t)); }
+  if (z > 1 + 1e-6) { const q = w * Math.sqrt(z * z - 1), r1 = -z * w + q, r2 = -z * w - q; return 1 - (r2 * Math.exp(r1 * t) - r1 * Math.exp(r2 * t)) / (r2 - r1); }
+  return 1 - Math.exp(-w * t) * (1 + w * t);
+};
 export const easings = Object.freeze({
   linear: t => clamp01(t),
   hold: t => (clamp01(t) < 1 ? 0 : 1),
@@ -55,6 +69,9 @@ export const easings = Object.freeze({
     if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + .9375;
     return n * (t -= 2.625 / d) * t + .984375;
   },
+  springSmooth: spring(9, .62),
+  springBouncy: spring(11, .42),
+  springSnappy: spring(15, .85),
 });
 export const easingNames = Object.keys(easings);
 
@@ -68,6 +85,7 @@ export function easingFunction(spec) {
     return bezierCache.get(key);
   }
   if (Number.isFinite(spec?.back)) return back(spec.back);
+  if (Array.isArray(spec?.spring) && spec.spring.length === 2 && spec.spring.every(Number.isFinite)) return spring(...spec.spring);
   return easings.linear;
 }
 

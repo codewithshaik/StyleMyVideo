@@ -55,6 +55,20 @@ Reviewed eight GitHub repos pitched as "turn Claude into a motion designer" (lem
 
 The other six don't fit this editor as runtime engines: `mcp-for-blender` and `three.js` are 3D tools with no role in a 2D timeline editor; `lemo-opuscar` generates whole films via its own Playwright/ffmpeg pipeline at a different granularity than a single clip effect, and its style docs are CC BY-NC (non-commercial); `video-shotcraft`'s "shot card" taxonomy and `ClaudeAnimationBase`'s single-mascot kit didn't map onto anything this editor currently needs; `huashu-design` ships its own bundled SFX files, which would need their own license check before use rather than a code integration.
 
+### 2026-12 review, round 2: 15 more repos from a social post
+
+A follow-up list ("Turn Claude into a Video Editor") named 15 more repos. All 15 exist (verified by `git ls-remote` before cloning any of them), but almost none of them are runtime code this browser editor can call — most are **Claude Code/Codex agent skills**: instructions plus offline tooling the agent runs on your machine (Node/Python/Playwright/ffmpeg, sometimes a GPU model), not a library this project imports. Specifically:
+
+- `yt-dlp`, `openai/whisper` — already covered: downloading isn't in scope for this local-first editor (kids-shorts-studio handles that), and on-device Whisper transcription is already built in.
+- `kajisho5/ffmpeg-skill`, `remotion-dev/skills`, `CloudAI-X/threejs-skills`, `Impertio-Studio/Three.js-Claude-Skill-Package` — agent skills that teach a coding agent FFmpeg/Remotion/Three.js APIs, or hand it an FFmpeg MCP server. Useful to *me* (Claude) when scripting video work outside the browser, not something to embed in this project, which has no FFmpeg, Remotion or Three.js dependency.
+- `WyattBlue/auto-editor`, `kurbaitaev/ghost-editor`, `AgriciDaniel/claude-shorts`, `mattypark/Motion-graphics-skill` (Motion Video Director) — overlap with features this editor already has natively (silence removal, auto-edit looks, head-tracking reels) but are themselves agent-driven offline CLIs, not in-browser code.
+- `heygen-com/hyperframes` — HeyGen's own large monorepo; not evaluated for integration here.
+- `iart-ai/motion-skills`, `Barty-Bart/motion-graphics` — the closest in spirit (code-drawn canvas animation, word-timed B-roll, on-device object separation via SAM 2.1), but their actual pipelines run headless Chromium/ffmpeg/an ML segmentation model outside the browser. One piece *was* genuinely portable — see below.
+- `LPengYang/MotionClone` — an academic diffusion-model paper implementation (training-free motion transfer for video generation); a different domain (GPU research code) with no connection to a browser timeline editor.
+- `zhuyansen/awesome-claude-video-skills` — a curated link list (691 repos indexed by a third-party site), not code.
+
+**What was actually added:** `spring()` and three new named easings (`springSmooth`, `springBouncy`, `springSnappy`) in `public/keyframes.js` — a closed-form damped-spring curve adapted from the MIT-licensed engine in `Barty-Bart/motion-graphics` (`skills/motion-broll/engine/motion.js`), retuned for this editor's normalized 0–1 easing convention. Because every existing easing picker (Fusion keyframes, layer entry/exit animation) already lists every name in `easings`, the three new curves appear there with no further wiring — see `THIRD-PARTY-NOTICES.md` for the attribution.
+
 ## Downloaded local library
 
 Style My Video points at the sibling `kids-shorts-studio/_creative_assets` catalog. Its index has 2,748 media entries: 456 sound effects, 69 music files, 95 motion graphics, 869 design assets, 57 LUTs, 9 fonts, and 1,193 reference/preview items. The indexed set contains 2,741 CC0 entries and 7 SIL Open Font License entries. Each card exposes creator/source, license, and local evidence; the media collection is excluded from this Git repository and is not uploaded by the editor.
