@@ -1,4 +1,4 @@
 {
-  "siteUrl": "https://autoaiclipper.com",
+  "siteUrl": "https://stylemyvideo.vercel.app",
   "note": "Production base URL used in canonical links, Open Graph tags, the sitemap and robots.txt. Override with the SITE_URL environment variable; otherwise this file's siteUrl is used."
 }

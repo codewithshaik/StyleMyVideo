@@ -66,7 +66,8 @@ test('interactive MCP resource is registered with sandbox CSP and a bundled UI e
   assert.equal(resource.mimeType,'text/html;profile=mcp-app');
   assert.match(resource.text,/Style My Video edit builder/);
   assert.match(resource.text,/mcp-widget\.js/);
-  assert.ok(resource._meta.ui.csp.resourceDomains.includes('https://autoaiclipper.com'));
+  assert.ok(resource._meta.ui.csp.resourceDomains.includes('https://stylemyvideo.vercel.app'));
+  assert.match(resource.text,/https:\/\/stylemyvideo\.vercel\.app\/mcp-widget\.js/);
   assert.match(resource._meta.ui.domain,/\.claudemcpcontent\.com$/);
 });
 
