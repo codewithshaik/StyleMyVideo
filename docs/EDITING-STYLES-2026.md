@@ -40,7 +40,20 @@ Transitions: Cut, Flash, Vertical reveal, Color wipe, Whip streak, Motion-match 
 
 ### Clip effects and graphic assets
 
-The effect gallery includes the existing orbit cards, layered wall, interface, frame break, zoom, phone, checklist, headline wall, zoom-through, chart, pull-back, green screen, paper cut, doodle, vertigo, cover story, and glass type treatments, plus Zine Collage and Close/Wide Split. The local Creative Assets tab can place license-filtered motion graphics and design files on the graphics track.
+The effect gallery includes the existing orbit cards, layered wall, interface, frame break, zoom, phone, checklist, headline wall, zoom-through, chart, pull-back, green screen, paper cut, doodle, vertigo, cover story, and glass type treatments, plus Zine Collage and Close/Wide Split, and now Fire Wipe, Lightning Flash, Frost Spread, and Pixel Shatter — canvas-rendered motion-graphics looks in the spirit of the categorized effect libraries reviewed below (fire, lightning, ice, impact). The local Creative Assets tab can place license-filtered motion graphics and design files on the graphics track.
+
+### Procedural sound effects
+
+Beyond the original 13 synthesized cues (boom, hit, whoosh, tick, pop, swoosh, type, blip, riser, shutter, sting, glitch, bell), the SFX engine now also synthesizes `coin`, `laser`, `powerup`, `explosion` (game), `notify`, `success`, `error`, `toggle` (UI), `wind`, `rain` (nature), and `arcade`, `chip` (retro) — all generated at request time in the browser with the same noise/tone-plus-envelope technique as the originals, so there is nothing to license or ship. `soundStyles` groups every id into one of these job-categories via the new `soundCategories` export, and both are exposed through the MCP `list_style_catalog` tool (`soundEffects`, `soundCategories`, and the previously unexposed clip-effect gallery as `clipEffects`).
+
+### 2026-12 review: open-source video-tooling repos
+
+Reviewed eight GitHub repos pitched as "turn Claude into a motion designer" (lemo-opuscar, three.js, mcp-for-blender, video-shotcraft, pixelfx, earshot, ClaudeAnimationBase, huashu-design). Two informed this pass directly:
+
+- **earshot** ([Leonxlnx/earshot](https://github.com/Leonxlnx/earshot), MIT) — a procedural-SFX MCP server whose catalog is organized by job (`ui`, `game`, `action`, `nature`, `retro`, …) rather than by waveform. No code was copied — its code is Python/numpy and this editor's audio has to run as Web Audio in the browser — but its category taxonomy shaped the new `soundCategories` grouping above.
+- **pixelfx** ([patch-gg/pixelfx](https://github.com/patch-gg/pixelfx), MIT) — a categorized canvas effect library (fire, ice, lightning, explosions, weather). No source was vendored (its pipeline targets a standalone pixel-art canvas and ffmpeg export, not this editor's `paintEffect` compositor), but its category list is what the four new clip effects above are modeled on.
+
+The other six don't fit this editor as runtime engines: `mcp-for-blender` and `three.js` are 3D tools with no role in a 2D timeline editor; `lemo-opuscar` generates whole films via its own Playwright/ffmpeg pipeline at a different granularity than a single clip effect, and its style docs are CC BY-NC (non-commercial); `video-shotcraft`'s "shot card" taxonomy and `ClaudeAnimationBase`'s single-mascot kit didn't map onto anything this editor currently needs; `huashu-design` ships its own bundled SFX files, which would need their own license check before use rather than a code integration.
 
 ## Downloaded local library
 

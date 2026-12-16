@@ -44,6 +44,19 @@ test('style catalog exposes the editor’s motion, captions, audio, transitions 
   assert.ok(catalog.layers.types.length>=8);
 });
 
+test('style catalog groups sound effects by category and lists the clip-effects gallery',async()=>{
+  const {message}=await rpc('tools/call',{name:'list_style_catalog',arguments:{category:'all'}});
+  const catalog=toolData(message.result);
+  const soundIds=catalog.soundEffects.map(item=>item.id);
+  const categorized=Object.values(catalog.soundCategories).flat();
+  assert.deepEqual([...categorized].sort(),[...soundIds].sort(),'every sound effect is grouped exactly once');
+  assert.ok(Object.keys(catalog.soundCategories).includes('game'));
+  assert.ok(catalog.clipEffects.length>=20);
+  assert.ok(catalog.clipEffects.some(item=>item.id==='fire'));
+  const scoped=await rpc('tools/call',{name:'list_style_catalog',arguments:{category:'clipEffects'}});
+  assert.deepEqual(Object.keys(toolData(scoped.message.result)),['clipEffects']);
+});
+
 test('edit recipe honors the requested platform, subtitle, tracking and audio choices',async()=>{
   const {message}=await rpc('tools/call',{name:'build_edit_recipe',arguments:{
     platform:'tiktok',style:'stack',subtitleDesign:'creator',subtitleAnimation:'karaoke',

@@ -2,13 +2,14 @@ import {createHash} from 'node:crypto';
 import {createMcpHandler,McpServer} from '@modelcontextprotocol/server';
 import {registerAppResource,registerAppTool,RESOURCE_MIME_TYPE} from '@modelcontextprotocol/ext-apps/server';
 import {z} from 'zod';
-import {motionStyles,soundStyles} from '../public/motion.js';
+import {motionStyles,soundStyles,soundCategories} from '../public/motion.js';
 import {editLooks,frameLooks,frameTransitions} from '../public/autocut.js';
 import {captionStyles,captionDesigns} from '../public/tracking.js';
 import {layerTypes,layerBands,enterPresets,exitPresets,shapeKinds,fxKinds,deviceFrames} from '../public/layers.js';
 import {transitionKinds} from '../public/transitions.js';
 import {maskShapes} from '../public/masks.js';
 import {textPresets} from '../public/kinetic.js';
+import {effects as clipEffects} from '../public/effects.js';
 
 const siteUrl=(process.env.MCP_PUBLIC_SITE_URL||'https://stylemyvideo.vercel.app').replace(/\/$/,'');
 const resourceUri='ui://style-my-video/edit-builder.html';
@@ -18,6 +19,8 @@ const styles={
   automaticEdits:pairs(editLooks),
   motionGraphics:pairs(motionStyles),
   soundEffects:pairs(soundStyles),
+  soundCategories,
+  clipEffects:pairs(clipEffects),
   frameDesigns:pairs(frameLooks),
   frameTransitions:pairs(frameTransitions),
   captions:{animations:pairs(captionStyles),designs:pairs(captionDesigns),textPresets:pairs(textPresets)},
@@ -39,7 +42,7 @@ function registerTools(server){
 
   server.registerTool('list_style_catalog',{
     title:'List video editing styles',description:'Lists the editing, subtitle, motion graphic, sound, transition, mask and layer options that Style My Video currently supports.',
-    inputSchema:z.object({category:z.enum(['all','automaticEdits','motionGraphics','soundEffects','frameDesigns','frameTransitions','captions','transitions','masks','layers']).default('all')}),
+    inputSchema:z.object({category:z.enum(['all','automaticEdits','motionGraphics','soundEffects','soundCategories','clipEffects','frameDesigns','frameTransitions','captions','transitions','masks','layers']).default('all')}),
     annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},
   },async({category})=>{
     const result=category==='all'?styles:{[category]:styles[category]};

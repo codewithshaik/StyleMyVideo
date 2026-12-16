@@ -24,3 +24,12 @@ Mediabunny is licensed under the Mozilla Public License 2.0 (MPL-2.0). Its licen
 | JetBrains Mono | SIL Open Font License 1.1 |
 | Caveat Brush | SIL Open Font License 1.1 |
 | Permanent Marker | Apache License 2.0 |
+
+## Design inspiration (no code reused)
+
+The 2026-12 procedural-SFX categories (`soundCategories` in `public/motion.js`) and the Fire Wipe / Lightning Flash / Frost Spread / Pixel Shatter clip effects (`public/effects.js`) were modeled on the category taxonomies of two MIT-licensed projects, reimplemented from scratch for this editor's own Web Audio and Canvas2D pipelines:
+
+- [earshot](https://github.com/Leonxlnx/earshot) by Leon Lin (MIT) — procedural sound-effect categories.
+- [pixelfx](https://github.com/patch-gg/pixelfx) by Patch (MIT) — categorized canvas effect taxonomy.
+
+No source files from either project are vendored in this repository.

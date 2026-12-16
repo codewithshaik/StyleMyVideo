@@ -12,7 +12,22 @@ export const soundStyles = [
   ['boom','Sub boom'],['hit','Imprint hit'],['whoosh','Rising whoosh'],['tick','Click'],
   ['pop','Pop'],['swoosh','Fast swoosh'],['type','Typewriter key'],['blip','UI blip'],['riser','Riser'],
   ['shutter','Camera shutter'],['sting','Outro sting'],['glitch','Glitch burst'],['bell','Soft bell'],
+  ['coin','Bright pickup'],['laser','Laser zap'],['powerup','Power-up sweep'],['explosion','Big explosion'],
+  ['notify','Notification chime'],['success','Success ding'],['error','Error buzz'],['toggle','Toggle click'],
+  ['wind','Wind swell'],['rain','Rain texture'],['arcade','Arcade blip'],['chip','Chiptune arpeggio'],
 ];
+
+// Grouped the way earshot (github.com/Leonxlnx/earshot) and similar procedural-SFX catalogs organize a
+// sound bank: by the job the cue plays, not by how it's synthesized. Every id in soundStyles appears in
+// exactly one group here (see tests/motion-sfx.test.mjs).
+export const soundCategories = {
+  ui:['tick','blip','type','notify','success','error','toggle'],
+  impact:['boom','hit','whoosh','swoosh','pop','sting','explosion'],
+  game:['coin','laser','powerup'],
+  broadcast:['shutter','riser','glitch','bell'],
+  nature:['wind','rain'],
+  retro:['arcade','chip'],
+};
 
 const referenceCopy=[
   'STEAL','GO AHEAD','IT|WON’T|WORK','Half this app|copied our transitions','BUT',
@@ -55,7 +70,8 @@ export function editorialSequence(useReferenceCopy=false) {
   };
 }
 
-const lengths={boom:.58,hit:.23,whoosh:.47,tick:.075,pop:.12,swoosh:.3,type:.06,blip:.11,riser:1.6,shutter:.18,sting:1.3,glitch:.35,bell:1.2};
+const lengths={boom:.58,hit:.23,whoosh:.47,tick:.075,pop:.12,swoosh:.3,type:.06,blip:.11,riser:1.6,shutter:.18,sting:1.3,glitch:.35,bell:1.2,
+  coin:.18,laser:.3,powerup:.55,explosion:.9,notify:.35,success:.5,error:.3,toggle:.1,wind:1.4,rain:1,arcade:.14,chip:.5};
 export function soundCue(sound,start) {
   return {id:crypto.randomUUID(),sound,start,length:lengths[sound],gain:.23};
 }
@@ -87,6 +103,20 @@ export function soundBuffer(context,kind) {
       sting:()=> (.55*tone(55)+.3*tone(110)+.2*low+.25*noise*Math.exp(-t*30))*Math.exp(-t*2.4),
       glitch:()=> (Math.sign(Math.sin(2*Math.PI*(90+600*((i>>9)%5))*t))*.35*(((i>>10)%3)?1:.2)+.15*noise)*Math.exp(-t*4),
       bell:()=> (.45*tone(880)+.25*tone(1320)+.12*tone(2640))*Math.exp(-t*3.2),
+      // Added designs, same technique as above (noise/tone + exponential envelopes), covering the
+      // game/ui/nature/retro job-categories earshot (github.com/Leonxlnx/earshot) groups a sound bank by.
+      coin:()=> (.6*tone(1200+600*Math.min(1,t*14))+.25*tone(1800))*Math.exp(-t*9),
+      laser:()=> (.7*tone(2200*Math.exp(-t*9)+120)+.2*noise)*Math.exp(-t*7),
+      powerup:()=> .65*tone(220+900*f)*Math.exp(-(1-f)*1.2),
+      explosion:()=> (.5*tone(30+40*Math.exp(-t*5))+.32*noise+.15*low)*Math.exp(-t*3.2),
+      notify:()=> .5*(tone(880)*Math.exp(-t*14)+tone(1320)*Math.exp(-Math.max(0,t-.12)*14)),
+      success:()=> .3*(tone(660)*Math.exp(-t*10)+tone(880)*Math.exp(-Math.max(0,t-.14)*10)+tone(1100)*Math.exp(-Math.max(0,t-.28)*10)),
+      error:()=> .55*Math.sign(tone(260-180*f))*Math.exp(-t*7),
+      toggle:()=> .5*(noise*Math.exp(-t*220)+(t>.045?noise*Math.exp(-(t-.045)*220):0)),
+      wind:()=> .8*low*Math.sin(Math.PI*f),
+      rain:()=> (noise-low)*.6,
+      arcade:()=> .5*Math.sign(tone(880))*Math.exp(-t*9),
+      chip:()=> .45*Math.sign(tone(t<.16?523:t<.32?659:784))*Math.exp(-t*4),
     }[kind]();
     values[i]=value*Math.min(1,t/.004)*Math.min(1,(1-f)*18);
   }

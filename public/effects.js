@@ -18,12 +18,18 @@ export const effects = [
   ['glass','Glass Type','Glass lettering reveals the video beneath it.','FRAME'],
   ['zine','Zine Collage','Layer paper, tape, and a punchy editorial title.','CUT | PASTE | MOVE'],
   ['split','Close / Wide Split','Compare a detail crop with the full framing.','DETAIL | WIDE'],
+  // Motion-graphics looks in the spirit of pixelfx's (github.com/patch-gg/pixelfx) categorized effect
+  // library — reimplemented here as full-resolution canvas overlays to match this editor's own look.
+  ['fire','Fire Wipe','Flames rise from the bottom edge to reveal the shot.',''],
+  ['lightning','Lightning Flash','A jagged bolt and white flash strike the frame.',''],
+  ['frost','Frost Spread','Icy fractal lines spread out from the center.',''],
+  ['shatter','Pixel Shatter','The shot breaks into tiles that fly outward.',''],
 ].map(([id,name,description,defaultText]) => ({id,name,description,defaultText}));
 
 const catalog = new Map(effects.map(effect => [effect.id,effect]));
 const clamp = (value,min=0,max=1) => Math.min(max,Math.max(min,value));
 const ease = value => {const t = clamp(value); return t*t*(3-2*t);};
-let keyCanvas, textCanvas;
+let keyCanvas, textCanvas, shatterCanvas;
 
 function rounded(ctx,x,y,w,h,r) {
   ctx.beginPath();
@@ -308,6 +314,65 @@ export function paintEffect(ctx,source,{id,copy,secondary,elapsed,length,incomin
       ctx.fillStyle=accent;ctx.fillRect(w*.495,y,w*.01,height);
       text(ctx,lines[0]||'DETAIL',x+pane/2,y+height+s*.06,s*.034,'#fff');
       text(ctx,lines[1]||'WIDE',x+pane+gap+pane/2,y+height+s*.06,s*.034,'#fff');
+      break;
+    }
+    case 'fire': {
+      full(1.08);
+      const rise=ease(elapsed/.55);
+      const grad=ctx.createLinearGradient(0,h,0,h*(1-rise*1.05));
+      grad.addColorStop(0,'#ff6a00');grad.addColorStop(.5,'#ff2d1f80');grad.addColorStop(1,'#ff2d1f00');
+      ctx.fillStyle=grad;ctx.fillRect(0,h*(1-rise),w,h*rise);
+      for(let i=0;i<7;i++){
+        const x=w*(.08+i*.13)+Math.sin(elapsed*6+i)*w*.02;
+        const flameH=h*(.12+.06*Math.sin(elapsed*9+i*1.7))*rise;
+        ctx.fillStyle='#ffb347cc';
+        ctx.beginPath();ctx.moveTo(x,h);ctx.lineTo(x-w*.03,h-flameH*.5);ctx.lineTo(x,h-flameH);ctx.lineTo(x+w*.03,h-flameH*.5);ctx.closePath();ctx.fill();
+      }
+      text(ctx,title,center,h*.14,s*.07,'#fff','center',w*.82);
+      break;
+    }
+    case 'lightning': {
+      full(1.05);
+      if(elapsed%.8<.07){
+        ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(0,0,w,h);
+        ctx.strokeStyle='#eaffff';ctx.lineWidth=s*.006;
+        ctx.beginPath();
+        let x=w*(.3+.4*((elapsed*53)%1)),y=0;
+        ctx.moveTo(x,y);
+        for(let i=0;i<6;i++){y+=h/6;x+=(Math.sin(i*7.3+elapsed*20)-.5)*w*.08;ctx.lineTo(x,y);}
+        ctx.stroke();
+      }
+      text(ctx,title,center,h*.88,s*.065,'#eaffff','center',w*.82);
+      break;
+    }
+    case 'frost': {
+      full();
+      const grow=ease(elapsed/.6);
+      ctx.save();ctx.globalCompositeOperation='screen';
+      for(let i=0;i<10;i++){
+        const angle=i*Math.PI*2/10, len=s*.5*grow;
+        ctx.strokeStyle='#bdeaffb0';ctx.lineWidth=s*.004;
+        ctx.beginPath();ctx.moveTo(center,h/2);ctx.lineTo(center+Math.cos(angle)*len,h/2+Math.sin(angle)*len);ctx.stroke();
+      }
+      ctx.restore();
+      ctx.fillStyle='rgba(180,230,255,'+.22*grow+')';ctx.fillRect(0,0,w,h);
+      text(ctx,title,center,h*.9,s*.06,'#eaffff','center',w*.82);
+      break;
+    }
+    case 'shatter': {
+      shatterCanvas=surface(shatterCanvas,w,h);
+      const sc=shatterCanvas.getContext('2d');
+      sc.clearRect(0,0,w,h);
+      shot(sc,source,0,0,w,h);
+      const cols=8,rows=5,cw=w/cols,ch=h/rows,burst=ease(elapsed/.6);
+      for(let cx=0;cx<cols;cx++) for(let cy=0;cy<rows;cy++){
+        const seed=Math.sin(cx*12.9898+cy*78.233)*43758.5453, frac=seed-Math.floor(seed);
+        const angle=frac*Math.PI*2, dist=s*.5*burst*(.3+frac);
+        ctx.save();ctx.globalAlpha=1-burst*.9;
+        ctx.drawImage(shatterCanvas,cx*cw,cy*ch,cw,ch,cx*cw+Math.cos(angle)*dist,cy*ch+Math.sin(angle)*dist,cw,ch);
+        ctx.restore();
+      }
+      text(ctx,title,center,h*.9,s*.06,accent,'center',w*.82);
       break;
     }
     default:
