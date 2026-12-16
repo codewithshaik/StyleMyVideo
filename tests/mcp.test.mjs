@@ -27,7 +27,7 @@ test('remote MCP initializes and lists the read-only tool set',async()=>{
   const tools=await rpc('tools/list');
   assert.equal(tools.response.status,200);
   const list=tools.message.result.tools;
-  assert.deepEqual(list.map(tool=>tool.name).sort(),['build_edit_recipe','get_editor_guide','list_style_catalog']);
+  assert.deepEqual(list.map(tool=>tool.name).sort(),['build_edit_recipe','build_reel_from_script','get_editor_guide','list_style_catalog']);
   assert.ok(list.every(tool=>tool.annotations?.readOnlyHint===true));
   const appTool=list.find(tool=>tool.name==='build_edit_recipe');
   assert.equal(appTool._meta.ui.resourceUri,'ui://style-my-video/edit-builder.html');
@@ -70,6 +70,31 @@ test('edit recipe honors the requested platform, subtitle, tracking and audio ch
   assert.equal(recipe.sound.addCues,false);
   assert.equal(recipe.visualDirection,'red and cream interview reel');
   assert.ok(recipe.constraints.some(value=>value.includes('does not read local media')));
+});
+
+test('build_reel_from_script paces a script into word-synced, styled beats',async()=>{
+  const script='Most batteries fade slowly. This one does not. '
+    +'Inside is a new chemistry that charges in under five minutes and still holds its charge after a thousand cycles. '
+    +'That changes what a battery can be.';
+  const {message}=await rpc('tools/call',{name:'build_reel_from_script',arguments:{script,platform:'tiktok',wordsPerSecond:3}});
+  const plan=toolData(message.result);
+  assert.equal(plan.format,'style-my-video-reel-plan');
+  assert.equal(plan.platform,'tiktok');
+  assert.ok(plan.beatCount>=3);
+  assert.equal(plan.titles.length,plan.beatCount);
+  assert.equal(plan.titles.at(-1).motion,'outro');
+  assert.ok(plan.titles.every((title,i)=>i===0||title.start>=plan.titles[i-1].start+plan.titles[i-1].length-1e-6));
+  assert.ok(plan.sounds.length>0&&plan.sounds.every(cue=>cue.start>=0&&cue.start<plan.totalDuration));
+  assert.equal(plan.narration.script,script);
+  assert.ok(plan.narration.wordCount>=20);
+  assert.ok(plan.voiceover.steps.some(step=>step.includes('does not call a text-to-speech provider')));
+});
+
+test('build_reel_from_script rejects an empty script and never generates sound cues when turned off',async()=>{
+  const empty=await rpc('tools/call',{name:'build_reel_from_script',arguments:{script:'   '}});
+  assert.equal(empty.message.result.isError,true);
+  const {message}=await rpc('tools/call',{name:'build_reel_from_script',arguments:{script:'One short beat here.',addSoundCues:false}});
+  assert.deepEqual(toolData(message.result).sounds,[]);
 });
 
 test('interactive MCP resource is registered with sandbox CSP and a bundled UI entry point',async()=>{

@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {createMcpHandler,McpServer} from '@modelcontextprotocol/server';
 import {registerAppResource,registerAppTool,RESOURCE_MIME_TYPE} from '@modelcontextprotocol/ext-apps/server';
 import {z} from 'zod';
-import {motionStyles,soundStyles,soundCategories} from '../public/motion.js';
+import {motionStyles,soundStyles,soundCategories,planReel} from '../public/motion.js';
 import {editLooks,frameLooks,frameTransitions} from '../public/autocut.js';
 import {captionStyles,captionDesigns} from '../public/tracking.js';
 import {layerTypes,layerBands,enterPresets,exitPresets,shapeKinds,fxKinds,deviceFrames} from '../public/layers.js';
@@ -55,7 +55,7 @@ function registerTools(server){
   },async()=>{
     const guide={editorUrl:`${siteUrl}/studio.html`,projectFormat:'style-my-video-project v1',workflow:['Import clips and audio.','Set the project ratio and apply an automatic edit look.','Add word-timed captions, then choose animation, design, font and position.','Use Layers to isolate a person, follow the head, place text behind the person, and style the background.','Fine-tune clip trims, transitions, effects, keyframes, color grade, LUTs and audio.','Export from the Deliver panel; rendering uses the browser device.'],
       available:{timeline:['split','trim','reorder','duplicate','delete','zoom','ruler seek'],tracking:['face detection','manual face selection','head lock','subtitle follow'],compositing:['person matte','background replace or blur','foreground and background layers','shape and text masks'],color:['exposure','contrast','saturation','temperature','tint','3D LUT import and export'],audio:['SFX cues','gain','pan','fades','ducking','onset detection'],export:['MP4 where browser and codec support it; WebM fallback',"render happens on the user's device"]},
-      boundaries:['The connector cannot see or edit a local project file until the user opens and imports it.','The MCP tools are read-only: recipe generation returns JSON and never changes a project or uploads media.','Local creative assets stay on the editor host machine unless that host publishes a licensed catalog.']};
+      boundaries:['The connector cannot see or edit a local project file until the user opens and imports it.','The MCP tools are read-only: recipe generation returns JSON and never changes a project or uploads media.','Local creative assets stay on the editor host machine unless that host publishes a licensed catalog.','build_reel_from_script paces and styles a script you already wrote; it does not research a topic, write the script, synthesize speech, or generate images or a consistent character — those stay the calling agent’s job.']};
     return{content:[{type:'text',text:JSON.stringify(guide,null,2)}],structuredContent:guide};
   });
 
@@ -84,6 +84,23 @@ function registerTools(server){
       workflow:['Import the source clips in Style My Video.','Open Auto edit and apply the selected style.','Open Layers, select the subject to track, then enable head lock and subtitle following.','Enable person separation only when the footage supports a clean matte.','Review caption placement and key moments before exporting.'],
       constraints:['This is a recipe, not a rendered video.','Head tracking and person separation depend on footage quality and need review.','The MCP tool does not read local media or write to the editor project.']};
     return{content:[{type:'text',text:JSON.stringify(recipe,null,2)}],structuredContent:recipe};
+  });
+
+  server.registerTool('build_reel_from_script',{
+    title:'Build a word-synced reel plan from a script',
+    description:'Turns narration text you already researched and wrote into a timed, styled motion-graphics plan using this editor’s own catalog: one beat per sentence or phrase, each given a motion style and paced from its word count, plus matching sound cues and a subtitle design/animation. This tool does not do research, does not write the script, and does not call a text-to-speech provider or generate images — bring your own narration text; the returned "voiceover" field explains how to add real audio and get exact word timing afterward.',
+    inputSchema:z.object({
+      script:z.string().trim().min(1).max(4000),
+      platform:z.enum(['reels','shorts','tiktok','youtube','square']).default('reels'),
+      wordsPerSecond:z.number().min(1).max(4).default(2.5),
+      addSoundCues:z.boolean().default(true),
+      subtitleDesign:z.enum(captionDesignIds).default('creator'),
+      subtitleAnimation:z.enum(captionAnimationIds).default('karaoke'),
+    }),
+    annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false},
+  },async(args)=>{
+    const plan=planReel(args.script,args);
+    return{content:[{type:'text',text:JSON.stringify(plan,null,2)}],structuredContent:plan};
   });
 }
 

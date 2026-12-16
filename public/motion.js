@@ -35,6 +35,66 @@ const referenceCopy=[
   'EVERY HOOK','ONE THING','First it tells you what you believe','THEN IT TELLS YOU|WHY THAT’S',
   'WRITE 10|USE THE ONE','YOU CAN|COPY','YOU CAN’T|COPY THE PEOPLE|THAT DO IT',
 ];
+// Word-wrap into this file's own '|' line-break convention (see referenceCopy above), capped at a
+// few short lines so it reads as a kinetic-caption card rather than a paragraph.
+function wrapBeatText(text, maxChars = 22, maxLines = 3) {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines = []; let line = '';
+  for (const word of words) {
+    if (line && (line + ' ' + word).trim().length > maxChars) { lines.push(line.trim()); line = word; }
+    else line = (line ? line + ' ' : '') + word;
+  }
+  if (line) lines.push(line.trim());
+  return lines.slice(0, maxLines).join('|') || text;
+}
+const splitIntoSentences = script => (script || '').replace(/\s+/g, ' ').trim()
+  .split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
+function chunkWords(words, size) {
+  const out = []; for (let i = 0; i < words.length; i += size) out.push(words.slice(i, i + size).join(' '));
+  return out;
+}
+
+// Turns narration text someone (or the calling agent) already wrote into a timed, styled motion-graphics
+// plan using this file's own catalog — one beat per sentence/phrase, paced from its word count, cycling
+// through motionStyles and closing on 'outro'. This is the general form of editorialSequence() above: it
+// does no research, writing, text-to-speech or image generation — see build_reel_from_script in
+// api/mcp.js for what it hands back to the caller for those steps.
+export function planReel(script, options = {}) {
+  const {platform = 'reels', wordsPerSecond = 2.5, addSoundCues = true, subtitleDesign = 'creator', subtitleAnimation = 'karaoke'} = options;
+  const sentences = splitIntoSentences(script);
+  const chunks = sentences.flatMap(sentence => {
+    const words = sentence.split(/\s+/).filter(Boolean);
+    return words.length > 10 ? chunkWords(words, 8) : [sentence];
+  }).filter(Boolean);
+  if (!chunks.length) chunks.push((script || '').trim() || 'Add a script to generate a reel.');
+  const hitSounds = ['whoosh', 'hit', 'tick', 'boom', 'swoosh'];
+  const cycleStyles = motionStyles.map(([id]) => id).filter(id => id !== 'outro');
+  let cursor = 0;
+  const titles = [], sounds = [];
+  chunks.forEach((chunk, i) => {
+    const words = chunk.split(/\s+/).filter(Boolean).length;
+    const length = Math.min(6, Math.max(.9, words / wordsPerSecond));
+    const motion = i === chunks.length - 1 ? 'outro' : cycleStyles[i % cycleStyles.length];
+    const color = words <= 3 ? red : cream;
+    titles.push({...beat(cursor, cursor + length, motion, wrapBeatText(chunk), color), id: crypto.randomUUID()});
+    if (addSoundCues) sounds.push(soundCue(hitSounds[i % hitSounds.length], cursor));
+    cursor += length;
+  });
+  const wordCount = (script || '').trim().split(/\s+/).filter(Boolean).length;
+  return {
+    format: 'style-my-video-reel-plan', version: 1, platform,
+    totalDuration: Math.round(cursor * 100) / 100, beatCount: titles.length,
+    titles, sounds,
+    subtitles: {design: subtitleDesign, animation: subtitleAnimation},
+    narration: {script, wordCount, estimatedSeconds: Math.round(cursor * 100) / 100},
+    voiceover: {provider: 'bring-your-own', steps: [
+      'This tool does not call a text-to-speech provider. Generate narration audio for the script yourself (ElevenLabs or any other TTS) outside this tool — no API keys are handled here.',
+      'Import that audio into Style My Video on the audio track.',
+      'Use Titles → Transcribe timeline to get real word timings from the recording, then nudge these beat start times to match — this plan\'s timing is only a word-count estimate.',
+    ]},
+  };
+}
+
 export function editorialSequence(useReferenceCopy=false) {
   const titles = [
     beat(0,1.20,'tunnel','MAKE|IT|MATTER'),
