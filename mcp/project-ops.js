@@ -390,6 +390,8 @@ export function editLayers(project, args) {
     if (action === 'add_quick_look') {
       const look = quickLooks[args.quickLook] || fail(`Unknown quick look "${args.quickLook}".`);
       [type, overrides] = [look[0], {...look[1], ...overrides}];
+      // Full-length looks (grain, vignette, letterbox) cover the edit instead of stretching it to 30 s.
+      if (look[1].length === 30 && duration(project) > 0 && args.length === undefined) overrides.length = duration(project);
     }
     if (!type) fail('add needs type.');
     if (type === 'text' && args.textPreset) overrides = {style:presetStyle(args.textPreset), ...overrides};
