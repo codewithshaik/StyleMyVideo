@@ -8,3 +8,6 @@ dist/
 
 # Private, independently versioned creative skill snapshots and generated index.
 .external-libraries/
+
+# Private source footage materialized for local demo processing
+library-read-*/

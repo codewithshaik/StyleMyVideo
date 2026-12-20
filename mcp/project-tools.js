@@ -4,6 +4,8 @@
 // opens in the editor (Graphics → Open project file) or loads with styleMyVideo.loadProject().
 import {registerAppTool} from '@modelcontextprotocol/ext-apps/server';
 import {z} from 'zod';
+import {createDemoProject} from '../public/demo-project.js';
+import {editorActions} from '../public/editor-actions.js';
 import {motionStyles, soundStyles} from '../public/motion.js';
 import {editLooks, frameLooks, frameTransitions} from '../public/autocut.js';
 import {captionStyles} from '../public/tracking.js';
@@ -13,6 +15,7 @@ import {maskShapes} from '../public/masks.js';
 import {textPresets, wordAnimations, revealModes, decorations, textPaths} from '../public/kinetic.js';
 import {effects as clipEffects} from '../public/effects.js';
 import {clipLooks} from '../public/clipfx.js';
+import {filmGrades} from '../public/color.js';
 import {safeZoneOptions} from '../public/safezones.js';
 import {fontOptions} from '../public/fonts.js';
 import {easingNames} from '../public/keyframes.js';
@@ -29,7 +32,7 @@ const clipTarget = z.string().optional().describe('Clip id from inspect_project,
 
 export const projectUri = 'ui://style-my-video/project-studio.html';
 export const editorCatalog = {
-  templates:builtInTemplates.map(({id, name, description}) => ({id, name, description})),
+  deviceActions:editorActions,templates:builtInTemplates.map(({id, name, description}) => ({id, name, description})),
   quickLooks:Object.keys(quickLooks), gradePresets:Object.keys(gradePresets),
   clipLooks:clipLooks.map(([id, name]) => ({id, name})),
   layouts:layoutKinds.map(([id, name]) => ({id, name})), hudStyles:hudStyles.map(([id, name]) => ({id, name})),
@@ -65,6 +68,7 @@ const tools = [
     'Starts an empty Style My Video project (name, aspect ratio, safe zones). Add media to it with edit_timeline add_media. Use this when the user has no project yet; otherwise pass their project to the edit tools.',
     {name:z.string().max(80).default('Untitled project'), ratio:z.enum(['9:16', '16:9', '1:1']).default('9:16'), safeZone:oneOf(safeZoneOptions).optional()},
     (project, args) => { editSettings(project, args); return `Created "${project.name}" (${project.ratio}).`; }, true],
+  ['create_sample_project','Open sample talking-head project','Create a fresh, muted sample project with sample captions, background removal and head tracking.',{},project=>{Object.assign(project,createDemoProject());return 'Sample project ready.'},true],
   ['inspect_project', 'Inspect a video project',
     'Lists the project timeline with every id: clips, titles and captions, graphic layers, sound cues and media, plus project settings. Call it to find the ids the other tools need.',
     {}, () => 'Project summary below.'],
@@ -81,6 +85,8 @@ const tools = [
     'Clip effects, stackable looks, transition into the clip, shape mask, composite transform and keyframes, colour grade (presets or every primary / lift-gamma-gain control), and frame design. Applies to one clip or all.',
     {clipId:clipTarget, effect:z.enum(['', ...ids(clipEffects)]).optional(), effectText:z.string().max(140).optional(), effectBackground:z.string().optional(),effectStart:seconds.optional(),effectDuration:seconds.optional(),effectWord:z.string().max(64).optional(),
       looks:z.array(z.object({id:oneOf(clipLooks), amount:z.number().min(0).max(1).optional(), color:color.optional(), color2:color.optional()})).optional().describe('Replaces the clip\'s stackable looks; [] removes them.'),
+      stackLook:z.object({id:oneOf(clipLooks),enabled:z.boolean().optional(),amount:z.number().min(0).max(1).optional(),color:color.optional(),color2:color.optional()}).optional().describe('Toggle or update one look without replacing the rest.'),
+      lutId:z.string().optional().describe('Existing local LUT ID; empty removes LUT.'),lutName:z.string().optional(),
       transition:transitionInput.optional(), mask:maskInput.optional(), transform:transformInput.optional(),
       transformKeyframe:transformInput.extend({time:seconds, ease:z.enum(easingNames).optional()}).optional(), clearTransformKeyframes:z.boolean().optional(),
       gradePreset:z.enum(Object.keys(gradePresets)).optional(), grade:gradeInput.optional(), resetGrade:z.boolean().optional(),
@@ -114,11 +120,12 @@ const tools = [
     (project, args) => editLayers(project, args)],
   ['edit_audio', 'Sound effects, mix and beat sync',
     'Audio panel: add_sfx, update_sound (gain, pan, fades, ducking under speech, mute), remove_sound, clip_audio (volume, pan, mute for clips), set_master loudness, outro_sting, silence_settings, and beat sync: set_onsets, snap_to_onsets, sfx_on_onsets, flash_on_onsets, clear_onsets.',
-    {action:z.enum(['add_sfx', 'update_sound', 'remove_sound', 'clip_audio', 'set_master', 'outro_sting', 'set_onsets', 'snap_to_onsets', 'sfx_on_onsets', 'flash_on_onsets', 'clear_onsets', 'silence_settings']),
+    {action:z.enum(['add_sfx', 'update_sound', 'remove_sound', 'clip_audio', 'set_master', 'outro_sting', 'set_onsets', 'snap_to_onsets', 'sfx_on_onsets', 'flash_on_onsets', 'clear_onsets', 'silence_settings','cut_silences']),
       soundId:z.string().optional(), clipId:clipTarget, sound:oneOf(soundStyles).optional(), start:seconds.optional(), length:z.number().min(.05).optional(),
       gain:z.number().min(0).max(1).optional(), volume:z.number().min(0).max(2).optional(), pan:z.number().min(-1).max(1).optional(), fadeIn:z.number().min(0).max(5).optional(), fadeOut:z.number().min(0).max(5).optional(),
       duck:z.boolean().optional(), duckLevel:z.number().min(0).max(1).optional(), muted:z.boolean().optional(), master:z.enum(['natural', 'punchy', 'hot', 'off']).optional(),
       onsets:z.array(seconds).max(5000).optional(), tempo:z.number().optional(), window:z.number().min(.02).max(1).optional(),
+      silences:z.array(z.object({assetId:z.string(),start:seconds,end:seconds})).max(5000).optional(),
       threshold:z.number().min(-60).max(-20).optional(), minSilence:z.number().min(.2).max(2).optional(), padding:z.number().min(0).max(.3).optional()},
     (project, args) => editAudio(project, args)],
   ['apply_project_style', 'One-click styles: auto edit, templates, brand, layout',
@@ -136,12 +143,40 @@ const tools = [
     {name:z.string().max(80).optional(), ratio:z.enum(['9:16', '16:9', '1:1']).optional(), safeZone:oneOf(safeZoneOptions).optional(), safeAvoid:z.boolean().optional(),
       whisperModel:z.string().max(40).optional(),
       deliver:z.object({format:z.enum(['mp4', 'webm']).optional(), resolution:z.enum(['timeline', '720', '1080', '2160']).optional(), fps:z.union([z.literal(24), z.literal(25), z.literal(30), z.literal(50), z.literal(60)]).optional(),
-        bitrate:z.union([z.literal(3000000), z.literal(6000000), z.literal(12000000), z.literal(24000000), z.literal(50000000)]).optional(), audio:z.boolean().optional()}).optional()},
+        bitrate:z.union([z.literal(3000000), z.literal(6000000), z.literal(12000000), z.literal(24000000), z.literal(50000000)]).optional(), audio:z.boolean().optional(),saveMode:z.enum(['auto','download']).optional()}).optional()},
     (project, args) => editSettings(project, args)],
 ];
 
+const slug = value => String(value).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+const actionFamilies={edit_timeline:'timeline',edit_text_and_captions:'text',edit_layers:'layer',edit_audio:'audio',apply_project_style:'style'};
+const aliases=[];
+function alias(name,title,base,fixed,fields){
+ const original=tools.find(item=>item[0]===base), shape=Object.fromEntries(Object.entries(original[3]).filter(([key])=>!Object.hasOwn(fixed,key)&&(!fields||fields.includes(key))));
+ aliases.push([name,title,title+'. '+original[2],shape,(project,args)=>original[4](project,{...args,...fixed})]);
+}
+for(const [base,prefix] of Object.entries(actionFamilies)){
+ const original=tools.find(item=>item[0]===base);
+ for(const action of original[3].action.options)alias(prefix+'_'+action,action.replaceAll('_',' '),base,{action});
+}
+for(const item of clipEffects)alias('effect_'+slug(item.id),item.name+' effect','edit_clip_look',{effect:item.id},['clipId','effectText','effectBackground','effectStart','effectDuration','effectWord']);
+for(const [id] of filmGrades)alias('grade_'+slug(id),id+' grade','edit_clip_look',{gradePreset:id},['clipId']);
+for(const [id,label] of clipLooks){
+ aliases.push(['look_'+slug(id),label+' look','Enable, update or disable the '+label+' stackable look.',{clipId:clipTarget,enabled:z.boolean().default(true),amount:z.number().min(0).max(1).optional(),color:color.optional(),color2:color.optional()},(project,args)=>{const {clipId,enabled,amount,color,color2}=args;return editClipLook(project,{clipId,stackLook:{id,enabled,amount,color,color2}})}]);
+}
+for(const [id,label] of soundStyles)alias('sfx_'+slug(id),label+' sound cue','edit_audio',{action:'add_sfx',sound:id},['start','gain']);
+for(const [id,label] of motionStyles)alias('motion_'+slug(id),label+' motion graphic','edit_text_and_captions',{action:'add_motion_text',motion:id},['text','start','length','color']);
+for(const item of textPresets)alias('caption_'+slug(item.id),item.name+' subtitle style','edit_text_and_captions',{action:'set_subtitle_style',preset:item.id},['style']);
+for(const item of builtInTemplates)alias('template_'+slug(item.id),item.name+' template','apply_project_style',{action:'template',templateId:item.id},[]);
+for(const [id,label] of transitionKinds)aliases.push(['transition_'+slug(id),label+' transition','Apply this transition into a clip.',{clipId:clipTarget,duration:z.number().min(.04).max(3).optional()},(project,args)=>editClipLook(project,{clipId:args.clipId,transition:{type:id,duration:args.duration}})]);
+for(const id of Object.keys(quickLooks))alias('graphic_'+slug(id),id.replaceAll('-',' ')+' graphic','edit_layers',{action:'add_quick_look',quickLook:id},['start','length','props']);
+for(const [id,label] of layerTypes)alias('add_'+slug(id)+'_layer',label+' layer','edit_layers',{action:'add',type:id},['start','length','textPreset','props']);
+for(const [key,label] of [['isolatePerson','Isolate person'],['background','Replace background'],['headTracking','Head tracking'],['lockZoom','Head lock zoom'],['subtitleAnimation','Subtitle animation'],['textBehindPerson','Text behind person'],['circleBehindPerson','Circle behind person'],['silhouette','Subject silhouette']]){
+ const base=tools.find(item=>item[0]==='edit_person_tracking');aliases.push(['person_'+slug(key.replace(/([a-z])([A-Z])/g,'$1_$2')),label,label+' on selected clips.',Object.fromEntries(Object.entries(base[3]).filter(([key2])=>key2==='clipId'||key2===key||(['backgroundColor','backgroundBlur'].includes(key2)&&key==='background'))),(project,args)=>editPerson(project,args)]);
+}
+export const granularProjectToolNames=aliases.map(item=>item[0]);
+
 export function registerProjectTools(server) {
-  for (const [name, title, description, shape, run, creates] of tools) {
+  for (const [name, title, description, shape, run, creates] of [...tools,...aliases]) {
     registerAppTool(server, name, {
       title, description:description + ' Returns the updated project: pass it as "project" to the next Style My Video tool, and have the user open it in the editor (Graphics → Open project file).',
       inputSchema:z.object(creates ? shape : {project:projectInput, ...shape}),

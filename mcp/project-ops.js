@@ -14,6 +14,7 @@ import {builtInTemplates, applyTemplate} from '../public/templates.js';
 import {planAutoCut, frameLooks} from '../public/autocut.js';
 import {soundCue, editorialSequence, planReel} from '../public/motion.js';
 import {snapItems} from '../public/audio-analysis.js';
+import {cutSilences,remapItems} from '../public/silence.js';
 import {setTransformKeyframe, interpolateTransform, normalizeTransform} from '../public/compositing.js';
 
 const fps = 30;
@@ -228,6 +229,13 @@ export function editClipLook(project, args) {
       clip.looks = args.looks.map(look => ({amount:.5, ...lookDefaults[look.id], ...clean(look)}));
       if (!clip.looks.length) delete clip.looks;
     }
+    if(args.stackLook){
+      const {id,enabled=true,...props}=args.stackLook;
+      const existing=(clip.looks||[]).find(look=>look.id===id);
+      if(enabled){if(existing)Object.assign(existing,clean(props));else (clip.looks||=[]).push({id,amount:.5,...lookDefaults[id],...clean(props)});}
+      else clip.looks=(clip.looks||[]).filter(look=>look.id!==id);
+      if(!clip.looks?.length)delete clip.looks;
+    }
     if (args.transition && project.clips.indexOf(clip) > 0) clip.transition = {duration:.4, ...clip.transition, ...clean(args.transition)};
     if (args.mask) clip.mask = {...defaultMask, ...clip.mask, ...clean(args.mask)};
     if (args.transform) clip.transform = {...clip.transform, ...normalizeTransform({...clip.transform, ...args.transform}), ...(args.transform.blend ? {blend:args.transform.blend} : {})};
@@ -237,12 +245,13 @@ export function editClipLook(project, args) {
     }
     if (args.clearTransformKeyframes) delete clip.transformKeyframes;
     if (args.gradePreset) clip.grade = gradePresets[args.gradePreset]();
+    if(args.lutId!==undefined){clip.grade={...defaultColorGrade(),...clip.grade,lutId:args.lutId||undefined,lutName:args.lutName};}
     if (args.grade) clip.grade = {...defaultColorGrade(), ...clip.grade, ...clean(args.grade)};
     if (args.resetGrade) delete clip.grade;
     if (args.frameStyle !== undefined) clip.frameStyle = args.frameStyle;
     if (args.frameBackground !== undefined) clip.frameBackground = args.frameBackground;
   }
-  for (const key of ['effect','effectText','effectBackground','effectStart','effectDuration','effectWord', 'looks', 'transition', 'mask', 'transform', 'transformKeyframe', 'clearTransformKeyframes','gradePreset', 'grade', 'resetGrade', 'frameStyle','frameBackground']) if (args[key] !== undefined) done.push(key);
+  for (const key of ['effect','effectText','effectBackground','effectStart','effectDuration','effectWord', 'looks','stackLook', 'transition', 'mask', 'transform', 'transformKeyframe', 'clearTransformKeyframes','gradePreset', 'grade','lutId','lutName', 'resetGrade', 'frameStyle','frameBackground']) if (args[key] !== undefined) done.push(key);
   if (!done.length) fail('Nothing to change: pass at least one of effect, looks, transition, mask, transform, transformKeyframe, gradePreset, grade, frameStyle.');
   return `Updated ${done.join(', ')} on ${clips.length} clip${clips.length === 1 ? '' : 's'}.`;
 }
@@ -491,6 +500,22 @@ export function editAudio(project, args) {
       return `Added a white flash on ${project.onsets.length} onsets.`;
     }
     case 'clear_onsets': delete project.onsets; delete project.tempo; return 'Onsets cleared.';
+    case 'cut_silences': {
+      const inputs=args.silences||[];
+      if(!inputs.length)fail('Supply source-time silence ranges or analyze audio first.');
+      const ranges=new Map();
+      for(const {assetId,start,end} of inputs){
+        if(end<=start)fail('Silence end must be greater than start.');
+        if(!project.clips.some(clip=>clip.asset===assetId))fail('Unknown asset '+assetId);
+        const list=ranges.get(assetId)||[];list.push({start,end});ranges.set(assetId,list);
+      }
+      const result=cutSilences(project.clips,ranges,{makeId:uid});
+      if(result.removed<.05)return 'No silences long enough to cut.';
+      project.clips=result.clips;project.titles=remapItems(project.titles,result.map);project.layers=remapItems(project.layers,result.map);
+      project.sounds=[...project.sounds.filter(cue=>cue.asset),...remapItems(project.sounds.filter(cue=>!cue.asset),result.map)];
+      delete project.onsets;delete project.tempo;
+      return 'Removed '+result.removed.toFixed(2)+' seconds of silence.';
+    }
     case 'silence_settings': project.silence = {threshold:-38, minSilence:.45, padding:.08, ...project.silence, ...clean({threshold:args.threshold, minSilence:args.minSilence, padding:args.padding})}; return 'Silence-removal settings saved. Run "Find and remove silences" in the editor to cut.';
     default: fail(`Unknown audio action "${action}".`);
   }

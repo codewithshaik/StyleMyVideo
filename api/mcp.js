@@ -1,6 +1,11 @@
 import {createMcpHandler,McpServer} from '@modelcontextprotocol/server';
 import {registerAppResource,registerAppTool,RESOURCE_MIME_TYPE} from '@modelcontextprotocol/ext-apps/server';
 import {z} from 'zod';
+import {editorActions,editorActionUrl} from '../public/editor-actions.js';
+import {detectOnsets,estimateTempo} from '../public/audio-analysis.js';
+import {findSilences} from '../public/silence.js';
+import {bakeCube,parseCube,defaultColorGrade} from '../public/color.js';
+import {loadProject} from '../mcp/project-ops.js';
 import {motionStyles,soundStyles,soundCategories,planReel} from '../public/motion.js';
 import {editLooks,frameLooks,frameTransitions} from '../public/autocut.js';
 import {captionStyles,captionDesigns} from '../public/tracking.js';
@@ -38,16 +43,33 @@ ${presetGalleryCss}</style></head><body><main class="card"><header><span class="
 function registerTools(server){
   for(const uri of [resourceUri,'ui://style-my-video/edit-builder.html'])registerAppResource(server,uri===resourceUri?'Style My Video edit builder':'Style My Video edit builder (legacy)',uri,{description:'Interactive style and edit recipe builder.'},async()=>({contents:[{
     uri,mimeType:RESOURCE_MIME_TYPE,text:widgetHtml,
-    _meta:{ui:{domain:appDomain,prefersBorder:true,csp:{resourceDomains:[appDomain],connectDomains:[],frameDomains:[],baseUriDomains:[]}},
+    _meta:{ui:{domain:appDomain,prefersBorder:true,csp:{resourceDomains:[appDomain],connectDomains:[appDomain],frameDomains:[],baseUriDomains:[]}},
       "openai/ui":{availableDisplayModes:["inline","fullscreen"],preferredDisplayMode:"fullscreen"},
-      "openai/widgetDomain":appDomain,"openai/widgetCSP":{resource_domains:[appDomain],connect_domains:[],redirect_domains:[appDomain]}},
+      "openai/widgetDomain":appDomain,"openai/widgetCSP":{resource_domains:[appDomain],connect_domains:[appDomain],redirect_domains:[appDomain]}},
   }]}));
 
   registerAppResource(server,'Style My Video project studio',projectUri,{description:'Shows the edited project timeline and lets the user keep editing it.'},async()=>({contents:[{
     uri:projectUri,mimeType:RESOURCE_MIME_TYPE,text:projectWidgetHtml(siteUrl),
-    _meta:{ui:{domain:appDomain,prefersBorder:true,csp:{resourceDomains:[appDomain],connectDomains:[],frameDomains:[],baseUriDomains:[]}}, "openai/ui":{availableDisplayModes:["inline","fullscreen"],preferredDisplayMode:"fullscreen"},"openai/widgetDomain":appDomain,"openai/widgetCSP":{resource_domains:[appDomain],connect_domains:[],redirect_domains:[appDomain]}},
+    _meta:{ui:{domain:appDomain,prefersBorder:true,csp:{resourceDomains:[appDomain],connectDomains:[appDomain],frameDomains:[],baseUriDomains:[]}}, "openai/ui":{availableDisplayModes:["inline","fullscreen"],preferredDisplayMode:"fullscreen"},"openai/widgetDomain":appDomain,"openai/widgetCSP":{resource_domains:[appDomain],connect_domains:[appDomain],redirect_domains:[appDomain]}},
   }]}));
   registerProjectTools(server);
+
+  const resultOf=data=>({content:[{type:'text',text:JSON.stringify(data)}],structuredContent:data});
+  const readOnly={readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false};
+  server.registerTool('open_editor_action',{_meta:{ui:{visibility:['model','app']},'openai/widgetAccessible':true},title:'Open a device editing action',description:'Prepare a link to a local-media operation. Media, AI generation, transcription, tracking, real scopes and rendering remain on the editor device. No operation starts automatically.',inputSchema:z.object({action:z.enum(Object.keys(editorActions))}),annotations:readOnly},async({action})=>resultOf({format:'style-my-video-device-action',action,...editorActions[action],url:editorActionUrl(siteUrl,action)}));
+  for(const [action,entry] of Object.entries(editorActions)){
+    server.registerTool('device_'+action,{title:entry.label,description:entry.detail+' Opens the matching local editor control without starting the operation.',inputSchema:z.object({}),annotations:readOnly,_meta:{ui:{visibility:['model','app']},'openai/widgetAccessible':true}},async()=>resultOf({format:'style-my-video-device-action',action,...entry,url:editorActionUrl(siteUrl,action)}));
+  }
+  server.registerTool('analyze_audio_samples',{_meta:{ui:{visibility:['model','app']},'openai/widgetAccessible':true},title:'Analyze supplied audio samples',description:'Compute beat onsets, estimated tempo and silent source-time ranges from supplied mono PCM samples. No media is fetched. Apply results using edit_audio.',inputSchema:z.object({assetId:z.string(),samples:z.array(z.number().min(-1).max(1)).min(1).max(1000000),sampleRate:z.number().int().min(8000).max(192000),threshold:z.number().min(-60).max(-20).default(-38),minSilence:z.number().min(.2).max(2).default(.45),padding:z.number().min(0).max(.3).default(.08)}),annotations:readOnly},async(args)=>{
+    const pcm=Float32Array.from(args.samples),onsets=detectOnsets(pcm,args.sampleRate);
+    return resultOf({format:'style-my-video-audio-analysis',assetId:args.assetId,onsets,tempo:estimateTempo(onsets),silences:findSilences(pcm,args.sampleRate,args).map(range=>({assetId:args.assetId,...range}))});
+  });
+  server.registerTool('export_grade_lut',{_meta:{ui:{visibility:['model','app']},'openai/widgetAccessible':true},title:'Bake a color grade to 3D LUT',description:'Export a selected project clip’s grade as a .cube LUT. If the grade uses a custom LUT, supply its cube text; no device files are accessed.',inputSchema:z.object({project:z.union([z.string(),z.record(z.string(),z.unknown())]),clipId:z.string(),cubeText:z.string().max(8000000).optional(),size:z.union([z.literal(17),z.literal(33)]).default(17)}),annotations:readOnly},async(args)=>{
+    try{const project=loadProject(args.project),clip=project.clips.find(item=>item.id===args.clipId);if(!clip)throw Error('Select a valid clip.');
+      if(clip.grade?.lutId&&!args.cubeText)throw Error('The clip uses a local LUT; supply the original cube text.');
+      return resultOf({format:'style-my-video-lut',filename:'style-my-video-look.cube',cube:bakeCube({...defaultColorGrade(),...clip.grade},args.cubeText?parseCube(args.cubeText):undefined,args.size)});
+    }catch(e){return {isError:true,content:[{type:'text',text:e.message}]};}
+  });
 
   // The studio app builds a form for every tool from this list, so each tool and option has UI.
   registerAppTool(server,'describe_tools',{
@@ -75,7 +97,7 @@ function registerTools(server){
     return{content:[{type:'text',text:JSON.stringify(result,null,2)}],structuredContent:result};
   });
 
-  server.registerTool('get_editor_guide',{
+  server.registerTool('get_editor_guide',{_meta:{ui:{visibility:['model','app']},'openai/widgetAccessible':true},
     title:'Get editor capabilities and workflow',description:'Explains the editor workflow, tracking and compositing capabilities, local processing, and current export limits.',
     inputSchema:z.object({}),annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},
   },async()=>{

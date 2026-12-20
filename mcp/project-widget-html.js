@@ -1,8 +1,9 @@
 // HTML shell for the project studio MCP app: a pro editor layout (media pool, source,
 // activity feed, program monitor, scopes, colour, captions, multi-track timeline).
 // The script is bundled from mcp/project-widget.js.
+import {signalWidgetCss} from './signal-widget-css.js';
 import {presetGalleryCss} from './preset-gallery-css.js';
-export const projectWidgetHtml = siteUrl => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Style My Video · Studio</title><style>
+export const projectWidgetHtml = siteUrl => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Style My Video · Studio</title><link rel="stylesheet" href="${siteUrl}/ui/tokens.css"><style>
 :root{color-scheme:dark;--bg:#0a0a0c;--panel:#131317;--panel2:#17171c;--panel3:#1d1d24;--line:#26262c;--line2:#34343d;--text:#f2f2f4;--dim:#8a8a94;--faint:#5a5a64;--accent:#f0e04a;--ok:#5ce08a;
 --caps:#f0e04a;--media:#4da3ff;--gfx:#a78bfa;--sfx:#ff9f43;--color:#ff6fb5;--layer:#5ce08a;--audio:#35d0c0;--razor:#c4b5fd;
 --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;font:12px/1.35 Inter,"SF Pro Display",system-ui,sans-serif;color:var(--text)}
@@ -64,7 +65,7 @@ fieldset{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding
 .run-row{grid-column:1/-1;display:flex;gap:6px;align-items:center}.result{background:#0d0d10;border:1px solid var(--line);border-radius:8px;padding:8px;font:10.5px/1.5 var(--mono);color:#cfd3c4;white-space:pre-wrap;overflow:auto;max-height:300px;margin:0}.result-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 @media(max-width:900px){.dock-body{grid-template-columns:1fr}}
 @media(max-width:900px){.main{grid-template-columns:1fr 1fr}.main .col:nth-child(3){grid-row:1/3;grid-column:2}}
-${presetGalleryCss}</style></head><body><div class="app">
+${presetGalleryCss}${signalWidgetCss}</style></head><body><div class="app">
 <header class="top"><div class="brand"><b>style<i>my</i>video studio</b><nav class="menu" id="menu"><button data-focus="pool">File</button><button data-focus="source">Edit</button><button data-focus="source">Clip</button><button data-focus="color">Color</button><button data-focus="captions">Captions</button><button data-focus="loud">Audio</button><button data-focus="feed">Agents</button></nav></div>
 <div class="title"><b id="name">No project yet</b><small id="sub">waiting for Claude</small></div>
 <div class="actions"><span class="live"><i></i><span id="tools-live">14 tools live</span></span><button class="btn" id="copy" disabled>Copy</button><button class="btn" id="full">⤢ Fullscreen</button><button class="btn" id="open">Open editor</button><button class="btn primary" id="export" disabled>Export .smv.json</button></div></header>
@@ -91,4 +92,4 @@ ${presetGalleryCss}</style></head><body><div class="app">
 <section class="panel" id="animated-presets"><div class="ph"><b>Animated presets</b><small id="preset-target">Select a clip or apply to all clips</small></div><div style="padding:8px"><details class="preset-section"><summary>Clip effects</summary><div id="project-effect-gallery"></div></details><details class="preset-section"><summary>Film grades</summary><div id="project-grade-gallery"></div></details></div></section><section class="dock" id="dock"><div class="ph"><b>Tool dock · every MCP tool</b><small id="dock-count">loading tools…</small></div><div class="tabs" id="tabs"></div>
  <div class="dock-body"><form class="form" id="form" autocomplete="off"></form><div><pre class="result" id="result">Pick a tool above. Each one has a form for all of its options.</pre><div class="result-actions" id="result-actions"></div></div></div></section>
 <footer class="status"><span id="status">ready</span><span>style my video · mcp studio</span></footer>
-</div><script type="module" src="${siteUrl}/mcp-project-widget.js?v=3"></script></body></html>`;
+</div><script type="module" src="${siteUrl}/mcp-project-widget.js?v=4"></script></body></html>`;

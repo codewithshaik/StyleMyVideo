@@ -1,3 +1,4 @@
+import {demoAssets,createDemoProject} from './demo-project.js';
 import {paintHeadHalo} from './halo.js';
 import {editLooks,frameLooks,frameTransitions,planAutoCut,paintFrame,paintFrameTransition} from './autocut.js';
 import {loadHeadTracker,trackHead,headTrackingStatus,clipFrame,captionStyles,captionAnimation,clamp} from './tracking.js';
@@ -11,6 +12,7 @@ import {findSilences,cutSilences,remapItems} from './silence.js';
 import {splitTimelineClip,insertTimelineClip,trimTimelineClip,moveTimelineClip,duplicateTimelineClip,removeTimelineClip} from './timeline-engine.js';
 import {filmGrades} from './color.js';
 import {mountPresetGallery,unmountPresetGallery} from './preset-previews.js';
+import {readEditorAction} from './editor-actions.js';
 import {readPresetHandoff,applyPresetSelection} from './preset-handoff.js';
 import {matteEffects,faceEffects,effectWindow,frameHistory,effects,paintEffect} from './effects.js';
 import {loadPersonModel,personLayer,drawPersonCircle,drawPersonOutline} from './person.js';
@@ -61,20 +63,12 @@ document.getElementById('whisper-model').onchange=event=>{project.whisperModel=e
 let lastCutout;
 const ctx = canvas.getContext('2d');
 let pixels = 50;
-const sample = [
-  {id:'cliffs', name:'Emerald cliffs', url:'/media/cliffs.jpg', duration:5, kind:'image'},
-  {id:'island', name:'Headland', url:'/media/island.jpg', duration:5, kind:'image'},
-  {id:'ocean', name:'Atlantic swell', url:'/media/ocean.jpg', duration:5, kind:'image'},
-];
-let project = {
-  name:'Edge of the Atlantic', ratio:'16:9',
-  clips:sample.map((asset, index) => ({id:asset.id, asset:asset.id, start:index * 5, length:5, offset:0})),
-  titles:[{id:'opening', text:'EDGE OF THE ATLANTIC', start:.25, length:4, color:'#ffffff'}],
-};
+const sample = demoAssets;
+let project = createDemoProject();
 const assets = new Map(sample.map(asset => [asset.id, asset]));
 const sources = new Map();
 const history = [];
-let db, previousCut, position = 0, selected = 'cliffs', origin, animation, exporting = false,exportCanvas,exportContext;
+let db, previousCut, position = 0, selected = sample[0].id, origin, animation, exporting = false,exportCanvas,exportContext;
 let gradeClipboard;
 let audioContext, audioOutput, audioMaster, audioMakeup, audioLimiter, activeVideo;
 const scheduledSounds = new Set();
@@ -695,7 +689,7 @@ function renderAssets() {
     const card = document.createElement('div');
     card.className = 'asset';
     const preview = document.createElement(asset.kind === 'video' ? 'video' : asset.kind === 'audio' ? 'div' : 'img');
-    if (asset.kind === 'audio') {preview.textContent='♫';preview.className='audio-thumb';} else preview.src = asset.url;
+    if (asset.kind === 'audio') {preview.textContent='♫';preview.className='audio-thumb';} else {preview.src = asset.url;if(asset.kind==='video'){preview.muted=true;preview.playsInline=true;preview.preload='metadata';}}
     preview.setAttribute('aria-hidden','true');
     const label = document.createElement('span');
     label.textContent = asset.name;
@@ -2199,7 +2193,13 @@ $('generation').onsubmit = async event => {
 try {
   db = await database();
   const [saved,records,luts] = await Promise.all([stored('readonly',store => store.get('project')),stored('readonly',store => store.getAll(IDBKeyRange.bound('asset:','asset:\uffff'))),stored('readonly',store => store.getAll(IDBKeyRange.bound('lut:','lut:\uffff')))]);
-  if (saved) project = saved;
+  if (saved) {
+    const untouchedLegacy=saved.name==='Edge of the Atlantic'&&saved.clips?.length===3&&saved.clips.every((c,i)=>c.asset===['cliffs','island','ocean'][i]&&c.start===i*5&&c.length===5&&Object.keys(c).length===5)&&saved.titles?.length===1&&saved.titles[0].text==='EDGE OF THE ATLANTIC';
+    if(!untouchedLegacy){
+      project=saved;
+      for(const [id,name] of [['cliffs','Legacy cliffs'],['island','Legacy headland'],['ocean','Legacy ocean']])if(saved.clips?.some(c=>c.asset===id)||saved.layers?.some(c=>c.asset===id))assets.set(id,{id,name,url:'/media/'+id+'.jpg',kind:'image',duration:5});
+    }
+  }
   previousCut=await stored('readonly',store=>store.get('previous-motion-cut'));
   for (const {blob,...record} of records) assets.set(record.id,{...record,url:URL.createObjectURL(blob)});
   for (const cube of luts) registerColorCube(cube);
@@ -2221,6 +2221,16 @@ renderAssets();
 refresh();
 void Promise.allSettled([...assets.values()].map(load)).then(draw);
 void restoreCreativeAssets();
+// Device-bound MCP actions open the correct tool, without running it.
+const deviceAction=readEditorAction(location.hash);
+if(deviceAction){
+  const banner=document.createElement('section');banner.className='mcp-preset-handoff';
+  const desc=document.createElement('span');desc.textContent=deviceAction.label+' · '+deviceAction.detail;
+  const locate=document.createElement('button');locate.className='primary';locate.textContent='Show control';
+  locate.onclick=()=>{tab(deviceAction.tab);const control=deviceAction.control?$(deviceAction.control):[...$(deviceAction.tab).querySelectorAll('button')].find(b=>b.textContent.trim().startsWith(deviceAction.button));if(control){const section=control.closest('details');if(section)section.open=true;control.scrollIntoView({block:'center'});control.focus();}else report('Select the relevant clip or open the matching section first.');};
+  const dismiss=document.createElement('button');dismiss.textContent='Dismiss';dismiss.onclick=()=>{banner.remove();window.history.replaceState(null,'',location.pathname+location.search);};
+  banner.append(desc,locate,dismiss);Object.assign(banner.style,{position:'fixed',bottom:'12px',left:'12px',right:'12px',zIndex:'9999'});document.body.append(banner);locate.click();
+}
 // MCP preset handoff. Keep the clip choice and confirmation on the local device.
 try{
   const incoming=readPresetHandoff(location.hash);

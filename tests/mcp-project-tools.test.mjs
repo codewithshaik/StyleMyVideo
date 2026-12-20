@@ -96,3 +96,33 @@ test('clip look tool applies all film presets, clip effects and word-trigger tim
   assert.equal(parseProject(next.project).clips[0].effectWord,undefined);
   assert.equal(parseProject(project).clips[0].effect,undefined);
 });
+
+test('granular asset presets and device actions call actual edit operations',async()=>{
+  const {effects}=await import('../public/effects.js'),{filmGrades}=await import('../public/color.js'),{clipLooks}=await import('../public/clipfx.js'),{soundStyles,motionStyles}=await import('../public/motion.js'),{textPresets}=await import('../public/kinetic.js'),{builtInTemplates}=await import('../public/templates.js'),{transitionKinds}=await import('../public/transitions.js'),{editorActions}=await import('../public/editor-actions.js'),{quickLooks}=await import('../mcp/project-ops.js'),{layerTypes}=await import('../public/layers.js');
+  const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+  const base=await ok('create_sample_project',{}),project=base.project;
+  assert.equal(parseProject(project).clips.length,2);
+  assert.ok(parseProject(project).clips.every(c=>c.muteSource&&c.person&&c.headMode==='both'));
+  for(const {id} of effects){const r=await ok('effect_'+slug(id),{project});assert.ok(parseProject(r.project).clips.every(c=>c.effect===id));}
+  for(const [id] of filmGrades){const r=await ok('grade_'+slug(id),{project});assert.equal(parseProject(r.project).clips[0].grade.film,id);}
+  for(const [id] of clipLooks){const r=await ok('look_'+slug(id),{project,amount:.7});assert.equal(parseProject(r.project).clips[0].looks[0].id,id);}
+  for(const [id] of soundStyles){const r=await ok('sfx_'+slug(id),{project,start:1});assert.equal(parseProject(r.project).sounds[0].sound,id);}
+  for(const [id] of motionStyles){const r=await ok('motion_'+slug(id),{project,text:'Hello',start:1});assert.ok(parseProject(r.project).titles.some(t=>t.motion===id));}
+  for(const {id} of textPresets){const r=await ok('caption_'+slug(id),{project});assert.equal(parseProject(r.project).captionKit.preset,id);}
+  for(const {id} of builtInTemplates)await ok('template_'+slug(id),{project});
+  for(const [id] of transitionKinds){const r=await ok('transition_'+slug(id),{project});assert.equal(parseProject(r.project).clips[1].transition.type,id);}
+  for(const id of Object.keys(quickLooks))await ok('graphic_'+slug(id),{project});
+  for(const [id] of layerTypes)await ok('add_'+slug(id)+'_layer',{project});
+  for(const id of Object.keys(editorActions)){const r=await call('device_'+id,{});assert.ok(!r.isError);assert.match(r.structuredContent.url,new RegExp('#action='+id+'$'));}
+  const first=await ok('look_rgb_split',{project,amount:.2});
+  const second=await ok('look_glitch',{project:first.project,amount:.8});
+  assert.deepEqual(parseProject(second.project).clips[0].looks.map(l=>l.id),['rgb-split','glitch']);
+  const third=await ok('look_rgb_split',{project:second.project,enabled:false});
+  assert.deepEqual(parseProject(third.project).clips[0].looks.map(l=>l.id),['glitch']);
+  const lut=await call('export_grade_lut',{project,clipId:base.summary.clips[0].id});
+  assert.ok(!lut.isError);assert.match(lut.structuredContent.cube,/LUT_3D_SIZE 17/);
+  const audio=await call('analyze_audio_samples',{assetId:'smv-sample-a',sampleRate:8000,samples:Array(8000).fill(0)});
+  assert.ok(!audio.isError);assert.ok(audio.structuredContent.silences.length);
+  const cut=await ok('audio_cut_silences',{project,silences:audio.structuredContent.silences});
+  assert.ok(cut.summary.duration<base.summary.duration || parseProject(cut.project).clips[0].length<8);
+});

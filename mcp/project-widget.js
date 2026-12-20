@@ -4,16 +4,48 @@
 import {App} from '@modelcontextprotocol/ext-apps';
 import {installButtonIcons} from '../public/icons.js';
 const stopButtonIcons=installButtonIcons();
+import {installSignalWidget} from './signal-widget.js';
+import {paintBand,paintLayout} from '../public/layers.js';
+import {paintWords} from '../public/kinetic.js';
+import {paintEditorial,soundBuffer} from '../public/motion.js';
+import {demoAssets} from '../public/demo-project.js';
+import {paintClipLooks,lookDefaults} from '../public/clipfx.js';
 import {installDock} from './tool-dock.js';
-import {mountPresetGallery,unmountPresetGallery} from '../public/preset-previews.js';
-import {filmGrades,defaultColorGrade} from '../public/color.js';
+import {mountPresetGallery,unmountPresetGallery,createPreviewScene,drawEffectPreview,PREVIEW_WIDTH,PREVIEW_HEIGHT} from '../public/preset-previews.js';
+import {filmGrades,defaultColorGrade,previewGradePixels} from '../public/color.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...children) => { const node = Object.assign(document.createElement(tag), props); node.append(...children.filter(child => child != null)); return node; };
 const app = new App({name:'Style My Video studio', version:'2.0.0'});
 let dock, file, summary, catalog, selected, position = 0, playing = 0, history = [], edits = 0;
 const swarm = {};
+const demoScenes={a:createPreviewScene(undefined,{sample:'a'}),b:createPreviewScene(undefined,{sample:'b'})};
+const demoCanvas=el('canvas',{width:PREVIEW_WIDTH,height:PREVIEW_HEIGHT,className:'demo-program'});demoCanvas.hidden=true;$('monitor').prepend(demoCanvas);
+const programSnapshot=el('canvas',{width:PREVIEW_WIDTH,height:PREVIEW_HEIGHT});
+
 let presetBusy=false;
+const shell=installSignalWidget({
+ onTool:name=>dock?.open(name),
+ onImport:()=>{const input=el('input',{type:'file',accept:'.json,application/json'});input.onchange=async()=>{try{const raw=await input.files[0].text();const result=await app.callServerTool({name:'inspect_project',arguments:{project:raw}});if(result.isError)throw Error(result.content[0].text);applyResult(readResult(result),'inspect_project');}catch(e){status(e.message,true)}};input.click()},
+ onDemo:async()=>{try{const r=await app.callServerTool({name:'create_sample_project',arguments:{}});applyResult(readResult(r),'create_sample_project');}catch(e){status(e.message,true)}},
+ onDevice:async action=>{try{const result=await app.callServerTool({name:'open_editor_action',arguments:{action}});if(result.isError)throw Error(result.content[0].text);await app.openLink({url:readResult(result).url});}catch(e){status(e.message,true)}}
+});
+function renderStack(target,clip,choose){
+ const node=$('stack-controls');node.replaceChildren();
+ for(const item of catalog.editor.clipLooks){
+  const look=clip.looks?.find(l=>l.id===item.id);
+  const toggle=el('button',{className:'btn'+(look?' on':''),textContent:look?'On':'Off',title:item.name,onclick:()=>choose({stackLook:{id:item.id,enabled:!look}})});
+  toggle.setAttribute('aria-pressed',String(!!look));
+  const row=el('div',{className:'stack-row'},el('strong',{textContent:item.name}),toggle);
+  if(look){
+   const range=el('input',{type:'range',min:0,max:1,step:.01,value:look.amount??.5,title:item.name+' intensity',onchange:()=>choose({stackLook:{id:item.id,amount:Number(range.value)}})});
+   range.setAttribute('aria-label',item.name+' intensity');row.append(range);
+   for(const [key,value] of Object.entries(lookDefaults[item.id]||{})){const c=el('input',{type:'color',value:look[key]||value,title:key==='color'?'Shadow color':'Highlight color',onchange:()=>choose({stackLook:{id:item.id,[key]:c.value}})});row.append(c);}
+  }
+  node.append(row);
+ }
+}
+
 function renderPresets(){
   if(!file||!catalog)return;
   const target=selected?.kind==='clip'?selected.id:'all';
@@ -21,6 +53,7 @@ function renderPresets(){
   $('preset-target').textContent=target==='all'?'Applies to all clips':'Applies to selected clip';
   if(!clip){
     for(const id of ['project-effect-gallery','project-grade-gallery']){unmountPresetGallery($(id));$(id).textContent='Add a clip to use these presets.';}
+    $('stack-controls').textContent='Add a clip to enable looks.';
     return;
   }
   const choose=async args=>{
@@ -28,10 +61,15 @@ function renderPresets(){
     presetBusy=true;
     try{await run('edit_clip_look',{clipId:target,...args});}finally{presetBusy=false;}
   };
+  renderStack(target,clip,choose);
   mountPresetGallery($('project-effect-gallery'),{
     items:[{id:'',name:'None',description:'Remove the effect.'},...(catalog.clipEffects||[])],
     selected:clip.effect||'',busy:()=>presetBusy||!!playing,onChoose:item=>void choose({effect:item.id})
   });
+  mountPresetGallery($('project-person-gallery'),{items:[{id:'demo-remove',name:'Background removal'},{id:'demo-track',name:'Head tracking'}],selected:'',onChoose:item=>run('edit_person_tracking',item.id==='demo-remove'?{clipId:target,isolatePerson:true,background:'color',backgroundColor:'#223148'}:{clipId:target,headTracking:'both'})});
+  mountPresetGallery($('project-motion-gallery'),{kind:'motion',items:catalog.motionGraphics,selected:'',onChoose:item=>run('edit_text_and_captions',{action:'add_motion_text',text:'WELCOME|TO|STYLEMYVIDEO',motion:item.id,start:position,length:3})});
+  mountPresetGallery($('project-template-gallery'),{kind:'template',items:catalog.editor.templates,selected:project().style,onChoose:item=>run('apply_project_style',{action:'template',templateId:item.id})});
+  mountPresetGallery($('project-text-gallery'),{kind:'caption',items:catalog.editor.textPresets,selected:project().captionKit?.preset,onChoose:item=>run('edit_text_and_captions',{action:'set_subtitle_style',preset:item.id})});
   const grades=Object.fromEntries(filmGrades);
   mountPresetGallery($('project-grade-gallery'),{
     kind:'grade',items:[{id:'neutral',name:'Neutral',grade:defaultColorGrade()},...(catalog.colorGrades||[]).filter(item=>grades[item.id]).map(item=>({...item,grade:grades[item.id]}))],
@@ -116,6 +154,7 @@ function renderPool() {
     const audio = /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(media.name || '');
     const clip = summary.clips.find(item => item.asset === media.id) || summary.sounds.find(item => item.asset === media.id);
     const thumb = el('div', {className:'thumb' + (audio ? ' audio' : '') + (clip && selected?.id === clip.id ? ' sel' : ''), textContent:media.name || media.id, title:'Media id ' + media.id});
+    const demo=demoAssets.find(a=>a.id===media.id);if(demo){thumb.style.backgroundImage='linear-gradient(0deg,#000b,transparent),url('+new URL('media/demo/'+(demo.id.endsWith('-a')?'a':'b')+'-poster.jpg',import.meta.url).href+')';thumb.style.backgroundSize='cover';}
     thumb.onclick = () => { if (clip) select(audio ? 'sound' : 'clip', clip.id, clip.start); };
     return thumb;
   }));
@@ -127,7 +166,7 @@ function renderSource() {
   $('split').disabled = !(selected?.kind === 'clip');
   if (!item) { $('src-title').textContent = 'Source'; $('src-meta').textContent = '—'; $('src-view').replaceChildren('Select a clip, title, layer or sound on the timeline.'); return; }
   const button = (label, action) => actions.append(el('button', {className:'btn', textContent:label, onclick:action}));
-  const pick = (label, options, value, action) => { const s = el('select', {style:'width:auto', title:label}); s.append(new Option(label, ''), ...options.map(([v, n]) => new Option(n, v))); s.value = ''; s.onchange = () => s.value !== '' && action(s.value); actions.append(s); };
+  const pick = (label, options, value, action) => { const s = el('select', {style:'width:auto', title:label}); s.append(new Option(label, '__select__'), ...options.map(([v, n]) => new Option(n, v))); s.value = '__select__'; s.onchange = () => s.value !== '__select__' && action(s.value); actions.append(s); };
   $('src-meta').textContent = `${item.start.toFixed(2)}–${(item.start + item.length).toFixed(2)} s`;
   const view = $('src-view');
   if (selected.kind === 'clip') {
@@ -144,7 +183,7 @@ function renderSource() {
     pick('Speed', catalog.editor.speeds.map(s => [s, s + '×']), '', value => run('edit_timeline', {action:'set_speed', clipId:id, speed:Number(value)}));
     pick('Transition in', catalog.transitions.map(t => [t.id, t.name]), '', value => run('edit_clip_look', {clipId:id, transition:{type:value}}));
     pick('Effect', [['', 'None'], ...catalog.clipEffects.map(e => [e.id, e.name])], '', value => run('edit_clip_look', {clipId:id, effect:value}));
-    pick('Look', catalog.editor.clipLooks.map(l => [l.id, l.name]), '', value => run('edit_clip_look', {clipId:id, looks:[{id:value}]}));
+    pick('Look', catalog.editor.clipLooks.map(l => [l.id, l.name]), '', value => run('edit_clip_look', {clipId:id, stackLook:{id:value,enabled:true}}));
     pick('Frame', catalog.frameDesigns.map(f => [f.id, f.name]), '', value => run('edit_clip_look', {clipId:id, frameStyle:value}));
   } else if (selected.kind === 'title') {
     $('src-title').textContent = 'Source · ' + item.kind;
@@ -226,6 +265,27 @@ function renderProgram() {
   if (!summary) return;
   const at = item => position >= item.start && position < item.start + item.length;
   const clip = summary.clips.find(at);
+  const demo=clip&&demoAssets.find(asset=>asset.id===clip.asset);
+  demoCanvas.hidden=!demo;
+  if(demo){
+    const current=project().clips.find(c=>c.id===clip.id),scene=demoScenes[demo.id.endsWith('-a')?'a':'b'],local=position-clip.start,sourceTime=(local*(current.speed||1)+(current.offset||0))%8;
+    const g=demoCanvas.getContext('2d'),frame=scene.frame(sourceTime);
+    if(current.effect)drawEffectPreview(g,scene,current.effect,local,{duration:clip.length,frameTime:sourceTime});
+    else {g.clearRect(0,0,PREVIEW_WIDTH,PREVIEW_HEIGHT);if(current.person&&frame.subject&&current.personBackdrop){if(current.personBackdrop==='blur'){g.filter='blur(7px)';g.drawImage(frame.source,0,0);g.filter='none';}else {g.fillStyle=current.personBackdropColor||'#202630';g.fillRect(0,0,PREVIEW_WIDTH,PREVIEW_HEIGHT);}g.drawImage(frame.subject,0,0);}else g.drawImage(frame.source,0,0);}
+    if(current.grade){const pixels=g.getImageData(0,0,PREVIEW_WIDTH,PREVIEW_HEIGHT);previewGradePixels(pixels,current.grade);g.putImageData(pixels,0,0);}
+    if(current.looks?.length){programSnapshot.getContext('2d').drawImage(demoCanvas,0,0);paintClipLooks(g,programSnapshot,current.looks,{w:PREVIEW_WIDTH,h:PREVIEW_HEIGHT,t:local,createCanvas:(w,h)=>el('canvas',{width:w,height:h})});}
+    const env={w:PREVIEW_WIDTH,h:PREVIEW_HEIGHT,unit:PREVIEW_WIDTH,face:frame.head,source:()=>frame.secondary,canvas:demoCanvas};
+    const layers=project().layers||[];
+    paintBand(g,layers,'behind',position,env);
+    if(layers.some(l=>l.z==='behind'&&position>=l.start&&position<l.start+l.length)&&frame.subject)g.drawImage(frame.subject,0,0);
+    const motions=project().titles.filter(t=>t.motion&&at(t));for(const cue of motions)paintEditorial(g,cue,position,{hasMedia:true,hasSubject:!!frame.subject,photos:[frame.source,frame.secondary]});
+    paintBand(g,layers,'front',position,env);paintBand(g,layers,'top',position,env);
+    const caption=project().titles.find(t=>t.caption&&at(t));const kit=caption?.kit||project().captionKit;
+    if(caption&&kit){const words=caption.words||caption.text.split(' ').map((text,i)=>({text,start:i*.35}));g.save();g.translate(PREVIEW_WIDTH/2,PREVIEW_HEIGHT*(kit.y??.78));paintWords(g,words,kit,position-caption.start,{unit:PREVIEW_WIDTH,width:PREVIEW_WIDTH*.94});g.restore();}
+    if(project().layout?.type&&project().layout.type!=='none'){programSnapshot.getContext('2d').drawImage(demoCanvas,0,0);paintLayout(g,project().layout,programSnapshot,frame.source,position,env);}
+    if(current.headMode&&current.headMode!=='off'&&frame.head){const {x,y,height}=frame.head;g.strokeStyle='#d4ff4f';g.lineWidth=1;g.strokeRect(x-height*.45,y-height*.5,height*.9,height);g.fillStyle='#d4ff4f';g.font='8px system-ui';g.fillText('TRACKED',Math.max(2,x-height*.45),Math.max(9,y-height*.5-3));}
+    document.querySelector('.preview-note').textContent=scene.real?'Muted sample footage · demo frames and project settings':'Loading sample footage…';
+  }else document.querySelector('.preview-note').textContent='Project layout only · source media plays in the full editor.';
   const titles = project().titles.filter(at);
   const caption = titles.find(cue => cue.caption), title = titles.find(cue => !cue.caption && !cue.frame) || titles.find(cue => cue.frame);
   $('m-clip').textContent = clip ? (clip.assetName || 'clip') + (clip.effect ? ' · ' + clip.effect : '') : 'no clip at playhead';
@@ -235,7 +295,7 @@ function renderProgram() {
   $('m-title').hidden = !title;
   if (title) $('m-title').replaceChildren(el('small', {textContent:(title.motion || title.frame || 'TITLE').toUpperCase()}), String(title.text || '').replace(/\|/g, ' '));
   const cap = $('m-cap'); cap.replaceChildren();
-  if (caption) {
+  if (caption && !(demo && (caption.kit||project().captionKit))) {
     const words = caption.words?.length ? caption.words : String(caption.text).split(/\s+/).map((text, i, all) => ({text, start:caption.length * i / all.length}));
     const local = position - caption.start;
     const active = words.reduce((index, word, i) => word.start <= local ? i : index, 0);
@@ -335,7 +395,7 @@ for (const wheel of document.querySelectorAll('.wheel')) wheel.addEventListener(
 function renderCaptions() {
   const kit = project().captionKit;
   $('cap-count').textContent = `${summary.titles.filter(t => t.kind === 'caption').length} cues`;
-  const modes = [{id:'classic', name:'Classic'}, ...catalog.editor.textPresets.slice(0, 7)];
+  const modes = [{id:'classic', name:'Classic'}, ...catalog.editor.textPresets];
   $('cap-modes').replaceChildren(...modes.map(mode => el('button', {className:'pill' + ((kit?.preset || (kit ? '' : 'classic')) === mode.id ? ' on' : ''), textContent:mode.name.split(' · ')[0],
     onclick:() => run('edit_text_and_captions', {action:'set_subtitle_style', preset:mode.id})})));
   $('fonts').replaceChildren(...catalog.editor.fonts.map(font => el('button', {className:kit?.font === font ? 'on' : '', textContent:font.replace(/-/g, ' '), style:`font-family:"${font.replace(/-/g, ' ')}"`,
@@ -423,10 +483,11 @@ app.ontoolresult = result => {
   if (dock?.current() === 'create_project') dock.open('edit_timeline');
 };
 app.onhostcontextchanged = context => { if (context?.theme) document.documentElement.dataset.theme = context.theme; };
-app.onteardown = async () => {stopButtonIcons();unmountPresetGallery($('project-effect-gallery'));unmountPresetGallery($('project-grade-gallery'));return {};};
+app.onteardown = async () => {clearInterval(demoRefresh);stopButtonIcons();unmountPresetGallery($('project-effect-gallery'));unmountPresetGallery($('project-grade-gallery'));for(const id of ['project-person-gallery','project-motion-gallery','project-template-gallery','project-text-gallery'])unmountPresetGallery($(id));return {};};
 
+const demoRefresh=setInterval(()=>{if(file&&!playing&&!demoCanvas.hidden)renderProgram();},500);
 await app.connect();
-try { catalog = readResult(await app.callServerTool({name:'list_style_catalog', arguments:{category:'all'}})); renderGfx(); for(const item of catalog.colorGrades||[])$('grade-preset').append(new Option(item.name,item.id)); }
+try { catalog = readResult(await app.callServerTool({name:'list_style_catalog', arguments:{category:'all'}})); renderGfx(); shell.loadDevices(catalog.editor.deviceActions); shell.loadSounds(catalog.soundEffects, async id=>{try{const audio=new AudioContext();await audio.resume();const source=audio.createBufferSource();source.buffer=soundBuffer(audio,id);source.connect(audio.destination);source.onended=()=>audio.close();source.start();}catch(e){status(e.message,true)}},id=>run('edit_audio',{action:'add_sfx',sound:id,start:position})); for(const item of catalog.colorGrades||[])$('grade-preset').append(new Option(item.name,item.id)); }
 catch (error) { status('Could not load the style lists: ' + (error.message || error), true); }
 dock = installDock({app, el, readResult, apply:applyResult, log:logActivity, status,
   state:{file:() => file, summary:() => summary, selected:() => selected, position:() => position, catalog:() => catalog}});

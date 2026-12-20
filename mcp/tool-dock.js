@@ -12,14 +12,16 @@ const actionFields = {
     keyframe:['layerId', 'time', 'ease', 'props'], clear_keyframes:['layerId'], duplicate:['layerId'], remove:['layerId']},
   edit_audio:{add_sfx:['sound', 'start', 'gain'], update_sound:['soundId', 'sound', 'start', 'length', 'gain', 'pan', 'fadeIn', 'fadeOut', 'duck', 'duckLevel', 'muted'], remove_sound:['soundId'],
     clip_audio:['clipId', 'volume', 'pan', 'muted'], set_master:['master'], outro_sting:[], set_onsets:['onsets', 'tempo'], snap_to_onsets:['window'], sfx_on_onsets:['sound'], flash_on_onsets:[], clear_onsets:[],
-    silence_settings:['threshold', 'minSilence', 'padding']},
+    silence_settings:['threshold', 'minSilence', 'padding'],cut_silences:['silences']},
   apply_project_style:{auto_edit:['look', 'tracking', 'sounds', 'variation'], template:['templateId'], brand:['brand'], layout:['layout'], interview_motion:['referenceCopy'], reel_from_script:['script', 'platform', 'wordsPerSecond', 'sounds']},
 };
-const groups = [['PROJECT', ['create_project', 'inspect_project', 'edit_project_settings']],
+const groups = [['PROJECT', ['create_project','create_sample_project', 'inspect_project', 'edit_project_settings']],
   ['EDIT', ['edit_timeline', 'edit_clip_look', 'edit_person_tracking', 'edit_text_and_captions', 'edit_layers', 'edit_audio', 'apply_project_style']],
   ['PLAN', ['build_edit_recipe', 'build_reel_from_script', 'list_style_catalog', 'get_editor_guide']]];
 const colors = {create_project:'media', inspect_project:'audio', edit_project_settings:'audio', edit_timeline:'razor', edit_clip_look:'color', edit_person_tracking:'layer', edit_text_and_captions:'caps',
   edit_layers:'gfx', edit_audio:'sfx', apply_project_style:'media', build_edit_recipe:'caps', build_reel_from_script:'gfx', list_style_catalog:'audio', get_editor_guide:'audio'};
+const titles={create_project:'Create project',create_sample_project:'Open demo project',inspect_project:'Inspect project',edit_project_settings:'Project & export settings',edit_timeline:'Timeline & clips',edit_clip_look:'Effects & color',edit_person_tracking:'Subject & tracking',edit_text_and_captions:'Titles & captions',edit_layers:'Graphics & keyframes',edit_audio:'Audio & beats',apply_project_style:'Templates & style',build_edit_recipe:'Edit recipe',build_reel_from_script:'Reel from script',list_style_catalog:'Style library',get_editor_guide:'Editor guide',open_editor_action:'Open local editor control',analyze_audio_samples:'Analyze audio samples',export_grade_lut:'Export color LUT'};
+const human=value=>String(value).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_-]/g,' ').replace(/^./,c=>c.toUpperCase());
 const longText = new Set(['script', 'srt', 'text', 'visualDirection']);
 const timeFields = new Set(['start', 'at', 'time']);
 const examples = {
@@ -37,23 +39,22 @@ export function installDock({app, el, readResult, state, apply, log, status}) {
     tools = data.tools;
     document.getElementById('dock-count').textContent = `${tools.length} tools`;
     const known = new Set(groups.flatMap(([, names]) => names));
-    const all = [...groups, ['MORE', tools.map(tool => tool.name).filter(name => !known.has(name))]];
-    tabs.replaceChildren(...all.flatMap(([label, names]) => {
-      const present = names.map(name => tools.find(tool => tool.name === name)).filter(Boolean);
-      if (!present.length) return [];
-      return [el('span', {className:'grp', textContent:label}), ...present.map(tool => {
-        const button = el('button', {type:'button', title:tool.description, onclick:() => open(tool.name)}, el('i'), tool.name);
-        button.dataset.tool = tool.name; button.querySelector('i').style.background = `var(--${colors[tool.name] || 'faint'})`;
-        return button;
-      })];
-    }));
+    const remaining=tools.filter(tool=>!known.has(tool.name));
+    const prefixes=[['Timeline actions','timeline_'],['Text actions','text_'],['Layer actions','layer_'],['Audio actions','audio_'],['Style actions','style_'],['Clip effects','effect_'],['Film grades','grade_'],['Stackable looks','look_'],['Sound cues','sfx_'],['Motion graphics','motion_'],['Caption styles','caption_'],['Templates','template_'],['Transitions','transition_'],['Quick graphics','graphic_'],['Graphic layers','add_'],['Subject tracking','person_'],['Local media actions','device_']];
+    const all=[...groups,...prefixes.map(([label,prefix])=>[label,remaining.filter(t=>t.name.startsWith(prefix)).map(t=>t.name)]),['More',remaining.filter(t=>!prefixes.some(([,p])=>t.name.startsWith(p))).map(t=>t.name)]];
+
+    document.getElementById('tools-live').textContent = tools.length+' tools';
+    const select=el('select',{id:'tool-select',title:'Choose an MCP tool'});
+    select.setAttribute('aria-label','Choose an MCP tool');
+    for(const [label,names] of all){const group=el('optgroup',{label:human(label)});for(const name of names){if(tools.some(t=>t.name===name))group.append(new Option(titles[name]||tools.find(t=>t.name===name)?.title||human(name),name));}if(group.children.length)select.append(group);}
+    select.onchange=()=>open(select.value);tabs.replaceChildren(select);
     open(state.file() ? 'edit_timeline' : 'create_project');
   }
 
   function open(name, preset = {}) {
     current = tools.find(tool => tool.name === name);
     if (!current) return;
-    for (const button of tabs.querySelectorAll('button')) button.classList.toggle('on', button.dataset.tool === name);
+    const select=tabs.querySelector('select');if(select)select.value=name;
     resultActions.replaceChildren();
     renderForm(preset);
   }
@@ -61,7 +62,7 @@ export function installDock({app, el, readResult, state, apply, log, status}) {
   function renderForm(preset = {}) {
     const schema = current.inputSchema || {};
     const props = Object.entries(schema.properties || {}).filter(([key]) => key !== 'project');
-    form.replaceChildren(el('p', {className:'desc', textContent:current.description}));
+    form.replaceChildren(el('p', {className:'desc', textContent:current.description.split(' Returns the updated project:')[0].split('. ')[0]+'.'}));
     const action = props.find(([key]) => key === 'action');
     const values = {...preset};
     if (action) {
@@ -83,14 +84,14 @@ export function installDock({app, el, readResult, state, apply, log, status}) {
       more.append(box); form.append(more);
     }
     const needsProject = 'project' in (schema.properties || {});
-    const run = el('button', {type:'submit', className:'btn primary', textContent:`Run ${current.name}`});
+    const run = el('button', {type:'submit', className:'btn primary', textContent:'Run tool'});
     if (needsProject && !state.file()) { run.disabled = true; run.title = 'Create or load a project first (PROJECT → create_project).'; }
     form.append(el('div', {className:'run-row'}, run, el('small', {style:'color:var(--dim)', textContent:needsProject ? 'Runs on the project in this studio.' : 'Needs no project.'})));
   }
 
   // One control per schema property; nested objects become fieldsets.
   function field(key, spec, value, required) {
-    const label = el('label', {className:'field'}, el('b', {textContent:key + (required ? ' *' : '')}));
+    const label = el('label', {className:'field'}, el('b', {textContent:human(key) + (required ? ' *' : '')}));
     if (spec.description) label.title = spec.description;
     label.dataset.key = key;
     const idList = {clipId:state.summary()?.clips, titleId:state.summary()?.titles, layerId:state.summary()?.layers, soundId:state.summary()?.sounds}[key];
@@ -107,7 +108,7 @@ export function installDock({app, el, readResult, state, apply, log, status}) {
       const options = spec.enum || consts;
       control = el('select');
       if (!required || spec.default === undefined) control.append(new Option('—', ''));
-      control.append(...options.map(option => new Option(option === '' ? '(none)' : String(option), JSON.stringify(option))));
+      control.append(...options.map(option => new Option(option === '' ? '(none)' : human(option), JSON.stringify(option))));
       const initial = value ?? spec.default;
       control.value = initial === undefined ? '' : JSON.stringify(initial);
       control.dataset.kind = 'json';
@@ -128,7 +129,7 @@ export function installDock({app, el, readResult, state, apply, log, status}) {
         return label;
       }
     } else if (spec.type === 'object' && spec.properties) {
-      const box = el('fieldset', {}, el('legend', {textContent:key}));
+      const box = el('fieldset', {}, el('legend', {textContent:human(key)}));
       box.dataset.key = key; box.dataset.kind = 'object';
       for (const [child, childSpec] of Object.entries(spec.properties)) box.append(field(child, childSpec, value?.[child], false));
       return box;
@@ -200,9 +201,12 @@ export function installDock({app, el, readResult, state, apply, log, status}) {
       renderForm({action:args.action});
       return;
     }
-    result.textContent = JSON.stringify(data, null, 2);
+    result.textContent = name==='export_grade_lut' ? 'LUT ready to download.' : JSON.stringify(data, null, 2);
     log(name, `${name} returned ${data?.format || 'data'}`); status(`${name} done.`);
     const button = (label, action) => resultActions.append(el('button', {type:'button', className:'btn', textContent:label, onclick:action}));
+    if(data?.format==='style-my-video-device-action')button('Open editor control',()=>app.openLink({url:data.url}));
+    if(name==='export_grade_lut')button('Download LUT',async()=>{try{await app.downloadFile({contents:[{type:'resource',resource:{uri:'file:///'+data.filename,mimeType:'text/plain',text:data.cube}}]});}catch{const a=el('a',{download:data.filename,href:'data:text/plain;charset=utf-8,'+encodeURIComponent(data.cube)});a.click();}});
+    if(name==='analyze_audio_samples'&&data.silences?.length)button('Apply silent ranges',()=>run('edit_audio',{action:'cut_silences',silences:data.silences}));
     if (name === 'build_reel_from_script') {
       button('Lay these beats on the project', () => run('apply_project_style', {action:'reel_from_script', script:args.script, platform:args.platform, wordsPerSecond:args.wordsPerSecond, sounds:args.addSoundCues}));
     }

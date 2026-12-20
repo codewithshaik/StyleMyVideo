@@ -1,6 +1,13 @@
+import {paintEditorial} from './motion.js';
+import {paintWords,presetStyle} from './kinetic.js';
+import {paintClipLooks} from './clipfx.js';
+import {paintBand,paintLayout} from './layers.js';
+import {builtInTemplates,applyTemplate} from './templates.js';
+import {createDemoProject} from './demo-project.js';
 import {paintEffect} from './effects.js';
 import {previewGradePixels} from './color.js';
-import {drawPersonCircle,drawPersonOutline} from './person.js';
+import {loadHeadTracker,trackHead} from './tracking.js';
+import {loadPersonModel,personLayer,drawPersonCircle,drawPersonOutline} from './person.js';
 
 export const PREVIEW_WIDTH=144, PREVIEW_HEIGHT=256, PREVIEW_SECONDS=3.4;
 const galleryStates=new WeakMap();
@@ -9,7 +16,7 @@ const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 
 // Original editorial illustration, with a separate transparent actor plate.
 // This scene never enters the user's assets, timeline or exported media.
-export function createPreviewScene(create=defaultCanvas){
+export function createIllustratedPreviewScene(create=defaultCanvas){
   const w=PREVIEW_WIDTH,h=PREVIEW_HEIGHT;
   const background=create(w,h),subject=create(w,h),source=create(w,h),secondary=create(w,h);
   const echoes=[create(w,h),create(w,h)];
@@ -54,8 +61,52 @@ export function createPreviewScene(create=defaultCanvas){
   };
 }
 
-export function drawEffectPreview(ctx,scene,id,time){
-  const t=clamp(time,0,PREVIEW_SECONDS-.001),frame=scene.frame(t);
+// One shared pair of video frame atlases; segmentation and tracking are cached per
+// decoded frame, not per card. The fallback is only used until the real atlas loads.
+let demoData;
+function getDemoData(){
+ if(demoData||typeof document==='undefined')return demoData;
+ const data=demoData={sources:{},mattes:new Map(),heads:new Map(),ready:false,modelReady:false,headReady:false};
+ for(const key of ['a','b']){const image=new Image();image.src=new URL('media/demo/'+key+'-source.jpg',import.meta.url).href;data.sources[key]=image;}
+ Promise.all(Object.values(data.sources).map(im=>im.decode())).then(()=>{data.ready=true;}).catch(()=>{});
+ loadPersonModel().then(()=>{data.modelReady=true;}).catch(()=>{});
+ loadHeadTracker().then(()=>{data.headReady=true;}).catch(()=>{});
+ return data;
+}
+export function createPreviewScene(create=defaultCanvas,{sample='a'}={}){
+ const fallback=createIllustratedPreviewScene(create);
+ if(typeof document==='undefined'||typeof Image==='undefined'||create!==defaultCanvas)return fallback;
+ const data=getDemoData(),w=PREVIEW_WIDTH,h=PREVIEW_HEIGHT;
+ const frames=new Map();
+ function raw(key,index){
+   const id=key+index;if(frames.has(id))return frames.get(id);
+   const c=create(w,h);c.naturalWidth=w;c.naturalHeight=h;c.getContext('2d').drawImage(data.sources[key],(index%10)*w,Math.floor(index/10)*h,w,h,0,0,w,h);frames.set(id,c);return c;
+ }
+ function matte(key,index,source){
+   const id=key+index;if(data.mattes.has(id))return data.mattes.get(id);
+   if(!data.modelReady)return null;
+   const result=personLayer(source,w,h,index/10,{x:0,y:0,w,h});
+   if(!result)return null;
+   const c=create(w,h);c.getContext('2d').drawImage(result.subject,0,0);data.mattes.set(id,c);return c;
+ }
+ function head(key,index,source){
+   const id=key+index;if(data.heads.has(id))return data.heads.get(id);
+   if(!data.headReady)return null;
+   const result=trackHead(source,{id:'demo-'+key},index/10,false);
+   if(!result)return null;
+   const point={x:result.x*w,y:result.y*h,height:result.height*h};data.heads.set(id,point);return point;
+ }
+ return {get real(){return data.ready},frame(t){
+   if(!data.ready)return fallback.frame(t);
+   const index=Math.min(79,Math.max(0,Math.floor(t*10))),source=raw(sample,index);
+   const subject=matte(sample,index,source),point=head(sample,index,source);
+   const echoes=[Math.max(0,index-4),Math.max(0,index-8)].map(i=>matte(sample,i,raw(sample,i))).filter(Boolean);
+   return {source,subject,head:point,echoes,secondary:raw(sample==='a'?'b':'a',index),real:true};
+ }};
+}
+
+export function drawEffectPreview(ctx,scene,id,time,{duration=PREVIEW_SECONDS,frameTime=time}={}){
+  const t=clamp(time,0,duration-.001),frame=scene.frame(frameTime);
   ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
   if(!id||id==='none'){ctx.drawImage(frame.source,0,0);return;}
   if(id==='through'){
@@ -73,12 +124,14 @@ export function drawEffectPreview(ctx,scene,id,time){
   if(t<.4&&['blackout','spotlight','green','paper','sticky','scene'].includes(id)){
     ctx.drawImage(frame.source,0,0);return;
   }
-  if(id==='doodle'){
+  if(id==='demo-remove'){ctx.fillStyle='#223148';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.drawImage(frame.subject||frame.source,0,0);return;}
+  if(id==='demo-track'){ctx.drawImage(frame.source,0,0);if(frame.head){const {x,y,height}=frame.head;ctx.strokeStyle='#d4ff4f';ctx.lineWidth=1.5;ctx.strokeRect(x-height*.42,y-height*.5,height*.84,height);ctx.fillStyle='#d4ff4f';ctx.font='8px system-ui';ctx.fillText('HEAD TRACKED',Math.max(4,x-height*.4),Math.max(10,y-height*.5-4));}return;}
+  if(id==='doodle'&&frame.subject){
     ctx.drawImage(frame.source,0,0);
     drawPersonCircle(ctx,[.16,.2,.86,1],t,true);drawPersonOutline(ctx,frame.subject,t);ctx.drawImage(frame.subject,0,0);
     return;
   }
-  paintEffect(ctx,frame.source,{id,elapsed:t,length:PREVIEW_SECONDS,outgoing:true,baseZoom:1,
+  paintEffect(ctx,frame.source,{id,elapsed:t,length:duration,outgoing:true,baseZoom:1,
     subject:frame.subject,head:frame.head,echoes:frame.echoes,secondary:frame.secondary,nextFrame:frame.secondary});
 }
 
@@ -96,6 +149,30 @@ export function drawGradePreview(ctx,frames,t){
   const phase=clamp(t/PREVIEW_SECONDS,0,1),x=Math.round(w*(1-clamp((phase-.15)/.55,0,1)));
   if(x>0){ctx.save();ctx.beginPath();ctx.rect(0,0,x,h);ctx.clip();ctx.drawImage(frames.original,0,0);ctx.restore();}
   if(x>0&&x<w){ctx.fillStyle='#ffffff';ctx.fillRect(x-1,0,2,h);}
+}
+
+export function drawTemplatePreview(ctx,scene,id,t,kind){
+ const frame=scene.frame(t),w=ctx.canvas.width,h=ctx.canvas.height, unit=Math.min(w,h);
+ ctx.clearRect(0,0,w,h);ctx.drawImage(frame.source,0,0);
+ const words=[{text:'WELCOME',start:0},{text:'TO',start:.3},{text:'STYLEMYVIDEO',start:.6}];
+ if(kind==='motion'){
+  const cue={text:'WELCOME|TO|STYLEMYVIDEO',motion:id,start:0,length:PREVIEW_SECONDS,color:'#fff'};
+  const opts={hasSubject:!!frame.subject,hasMedia:true,photos:[frame.source,frame.secondary]};
+  paintEditorial(ctx,cue,t,opts);if(frame.subject)ctx.drawImage(frame.subject,0,0);paintEditorial(ctx,cue,t,{...opts,front:true});return;
+ }
+ if(kind==='caption'){const style=presetStyle(id);ctx.save();ctx.translate(w/2,h*(style.y??.72));paintWords(ctx,words,style,t,{unit,width:w*.93});ctx.restore();return;}
+ if(kind==='look'){const clone=defaultCanvas(w,h);clone.getContext('2d').drawImage(ctx.canvas,0,0);paintClipLooks(ctx,clone,[{id,amount:.7}],{w,h,t,createCanvas:defaultCanvas});return;}
+ if(kind==='template'){
+  const template=builtInTemplates.find(item=>item.id===id);if(!template)return;
+  const p=createDemoProject();applyTemplate(p,template);const clip=p.clips[0];
+  const env={w,h,unit,face:frame.head,source:()=>frame.secondary,canvas:ctx.canvas};
+  if(clip.person&&clip.personBackdrop&&frame.subject){ctx.fillStyle=clip.personBackdropColor||'#19232e';ctx.fillRect(0,0,w,h);ctx.drawImage(frame.subject,0,0);}
+  if(clip.looks?.length){const clone=defaultCanvas(w,h);clone.getContext('2d').drawImage(ctx.canvas,0,0);paintClipLooks(ctx,clone,clip.looks,{w,h,t,createCanvas:defaultCanvas});}
+  paintBand(ctx,p.layers,'behind',t,env);if(clip.person&&frame.subject)ctx.drawImage(frame.subject,0,0);
+  const style=p.captionKit;if(style){ctx.save();ctx.translate(w/2,h*(style.y??.72));paintWords(ctx,words,style,t,{unit,width:w*.93});ctx.restore();}
+  paintBand(ctx,p.layers,'front',t,env);paintBand(ctx,p.layers,'top',t,env);
+  if(p.layout?.type!=='none'&&p.layout){const snapshot=defaultCanvas(w,h);snapshot.getContext('2d').drawImage(ctx.canvas,0,0);paintLayout(ctx,p.layout,snapshot,frame.source,t,env);}
+ }
 }
 
 export function unmountPresetGallery(container){
@@ -128,9 +205,10 @@ export function mountPresetGallery(container,{items,selected,onChoose,kind='effe
   },{root:container.closest('.inspector')?null:grid,threshold:.1});
   function render(card,t){
     if(kind==='grade'){
-      card.frames??=createGradePreview(scene,card.item.grade);
+      if(!card.frames||card.real!==scene.real){card.frames=createGradePreview(scene,card.item.grade);card.real=scene.real;}
       drawGradePreview(card.ctx,card.frames,t);
-    }else drawEffectPreview(card.ctx,scene,card.item.id,t);
+    }else if(['motion','caption','template','look'].includes(kind))drawTemplatePreview(card.ctx,scene,card.item.id,t,kind);else drawEffectPreview(card.ctx,scene,card.item.id,t);
+    if(scene.real&&['effect','grade','look'].includes(kind)){const c=card.ctx;c.save();c.font='bold 13px system-ui';c.textAlign='center';c.fillStyle='#101318b8';c.fillRect(5,205,134,34);c.fillStyle='#fff';c.fillText(t<1.15?'HELLO!':'WELCOME TO',72,218);c.fillStyle='#d4ff4f';c.fillText('STYLEMYVIDEO',72,232);c.restore();}
     card.drawn=true;
   }
   function schedule(){

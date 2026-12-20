@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler from '../api/mcp.js';
+import {granularProjectToolNames} from '../mcp/project-tools.js';
+import {editorActions} from '../public/editor-actions.js';
 import {effects} from '../public/effects.js';
 import {filmGrades} from '../public/color.js';
 import {readPresetHandoff,applyPresetSelection} from '../public/preset-handoff.js';
@@ -30,7 +32,7 @@ test('remote MCP initializes and lists the read-only tool set',async()=>{
   const tools=await rpc('tools/list');
   assert.equal(tools.response.status,200);
   const list=tools.message.result.tools;
-  assert.deepEqual(list.map(tool=>tool.name).sort(),['apply_project_style','build_edit_recipe','build_reel_from_script','create_project','describe_tools','edit_audio','edit_clip_look','edit_layers','edit_person_tracking','edit_project_settings','edit_text_and_captions','edit_timeline','get_editor_guide','inspect_project','list_style_catalog']);
+  assert.deepEqual(list.map(tool=>tool.name).sort(),['analyze_audio_samples','apply_project_style','build_edit_recipe','build_reel_from_script','create_project','create_sample_project','describe_tools','edit_audio','edit_clip_look','edit_layers','edit_person_tracking','edit_project_settings','edit_text_and_captions','edit_timeline','export_grade_lut','get_editor_guide','inspect_project','list_style_catalog','open_editor_action',...granularProjectToolNames,...Object.keys(editorActions).map(id=>'device_'+id)].sort());
   assert.ok(list.every(tool=>tool.annotations?.readOnlyHint===true));
   const appTool=list.find(tool=>tool.name==='build_edit_recipe');
   assert.equal(appTool._meta.ui.resourceUri,'ui://style-my-video/edit-builder-v2.html');
