@@ -27,8 +27,10 @@ test('remote MCP initializes and lists the read-only tool set',async()=>{
   const tools=await rpc('tools/list');
   assert.equal(tools.response.status,200);
   const list=tools.message.result.tools;
-  assert.deepEqual(list.map(tool=>tool.name).sort(),['apply_project_style','build_edit_recipe','build_reel_from_script','create_project','edit_audio','edit_clip_look','edit_layers','edit_person_tracking','edit_project_settings','edit_text_and_captions','edit_timeline','get_editor_guide','inspect_project','list_style_catalog']);
+  assert.deepEqual(list.map(tool=>tool.name).sort(),['apply_project_style','build_edit_recipe','build_reel_from_script','create_project','describe_tools','edit_audio','edit_clip_look','edit_layers','edit_person_tracking','edit_project_settings','edit_text_and_captions','edit_timeline','get_editor_guide','inspect_project','list_style_catalog']);
   assert.ok(list.every(tool=>tool.annotations?.readOnlyHint===true));
+  const described=await rpc('tools/call',{name:'describe_tools',arguments:{}});
+  assert.equal(toolData(described.message.result).tools.length,list.length-1,'the studio gets a schema for every other tool');
   const appTool=list.find(tool=>tool.name==='build_edit_recipe');
   assert.equal(appTool._meta.ui.resourceUri,'ui://style-my-video/edit-builder.html');
 });

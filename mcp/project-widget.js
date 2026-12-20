@@ -2,11 +2,12 @@
 // and edits it by calling the same server tools Claude uses. Media never reaches this view,
 // so the monitor and scopes draw from the project's own data (cues, captions, grades, gains).
 import {App} from '@modelcontextprotocol/ext-apps';
+import {installDock} from './tool-dock.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...children) => { const node = Object.assign(document.createElement(tag), props); node.append(...children.filter(child => child != null)); return node; };
 const app = new App({name:'Style My Video studio', version:'2.0.0'});
-let file, summary, catalog, selected, position = 0, playing = 0, history = [], edits = 0;
+let dock, file, summary, catalog, selected, position = 0, playing = 0, history = [], edits = 0;
 const swarm = {};
 
 const area = {edit_timeline:['razor', 'razor'], edit_clip_look:['color', 'grade'], edit_person_tracking:['layer', 'track'], edit_text_and_captions:['caps', 'caps'],
@@ -47,12 +48,18 @@ async function run(tool, args, {record = true} = {}) {
   } catch (error) { status(error.message || String(error), true); logActivity(tool, '✕ ' + (error.message || error)); }
 }
 
+function applyResult(data, tool) {
+  if (file) { history.push(file); $('undo').disabled = false; }
+  edits++; load(data); logActivity(tool, data.message); status(data.message);
+  void app.updateModelContext?.({content:[{type:'text', text:`The user edited the Style My Video project in the studio (${tool}: ${data.message}). Latest project file:\n${JSON.stringify(file)}`}]}).catch(() => {});
+}
 function load(data) {
   if (!data?.project) return;
   file = data.project; summary = data.summary;
   if (selected && !findSelected()) selected = undefined;
   position = Math.min(position, total());
   render();
+  dock?.refresh();
 }
 function findSelected() {
   if (!selected || !summary) return;
@@ -184,7 +191,7 @@ function placePlayhead() {
   $('tc').textContent = timecode(position); $('prog-tc').textContent = timecode(position);
 }
 function seek(time) { position = Math.max(0, Math.min(total(), time)); placePlayhead(); renderProgram(); }
-function select(kind, id, at) { selected = {kind, id}; if (at !== undefined) position = at; renderPool(); renderSource(); renderTimeline(); renderProgram(); renderColor(); }
+function select(kind, id, at) { selected = {kind, id}; if (at !== undefined) position = at; renderPool(); renderSource(); renderTimeline(); renderProgram(); renderColor(); dock?.refresh(); }
 
 function renderProgram() {
   if (!summary) return;
@@ -345,13 +352,25 @@ $('undo').onclick = async () => {
   load(readResult(result)); logActivity('inspect_project', 'Undo · restored previous version'); status('Last change undone.');
 };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(file, null, 2)); status('Project copied. Open it in the editor: Graphics → Open project file.'); } catch { status('Copy was blocked here; use Export.', true); } };
-$('export').onclick = () => {
+$('export').onclick = async () => {
   const name = (project()?.name || 'project').replace(/[^a-z0-9-_ ]+/gi, '').trim().replace(/\s+/g, '-') + '.smv.json';
+  try {
+    const saved = await app.downloadFile({contents:[{type:'resource', resource:{uri:'file:///' + name, mimeType:'application/json', text:JSON.stringify(file, null, 2)}}]});
+    if (!saved?.isError) return status(`Saved ${name}. Open it in the editor: Graphics → Open project file.`);
+  } catch {}
   const link = el('a', {href:'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(file, null, 2)), download:name});
   document.body.append(link); link.click(); link.remove(); status(`Saved ${name}. Open it in the editor: Graphics → Open project file.`);
 };
 $('open').onclick = () => { const url = new URL('studio.html', import.meta.url).href; void app.openLink({url}).catch(() => window.open(url, '_blank', 'noopener,noreferrer')); };
-for (const button of document.querySelectorAll('#menu button')) button.onclick = () => $(button.dataset.focus)?.scrollIntoView({behavior:'smooth', block:'center'});
+const menuTools = {pool:'create_project', source:'edit_timeline', color:'edit_clip_look', captions:'edit_text_and_captions', loud:'edit_audio', feed:'apply_project_style'};
+for (const button of document.querySelectorAll('#menu button')) button.onclick = () => {
+  const tool = button.textContent === 'Clip' ? 'edit_person_tracking' : button.textContent === 'Edit' ? 'edit_timeline' : menuTools[button.dataset.focus];
+  dock?.open(tool); $('dock').scrollIntoView({behavior:'smooth', block:'start'});
+};
+$('full').onclick = async () => {
+  try { const {mode} = await app.requestDisplayMode({mode:document.body.dataset.mode === 'fullscreen' ? 'inline' : 'fullscreen'}); document.body.dataset.mode = mode; $('full').textContent = mode === 'fullscreen' ? '⤡ Exit fullscreen' : '⤢ Fullscreen'; }
+  catch { status('This host has no fullscreen mode.', true); }
+};
 document.addEventListener('keydown', event => {
   if (event.target.closest('input,select,textarea') || !selected) return;
   if (event.key === 'Delete' || event.key === 'Backspace') {
@@ -372,6 +391,7 @@ app.ontoolresult = result => {
   if (data?.format !== 'style-my-video-tool-result') return;
   if (!catalog) { pending = data; return; }
   load(data); logActivity(data.tool, data.message);
+  if (dock?.current() === 'create_project') dock.open('edit_timeline');
 };
 app.onhostcontextchanged = context => { if (context?.theme) document.documentElement.dataset.theme = context.theme; };
 app.onteardown = async () => ({});
@@ -379,4 +399,8 @@ app.onteardown = async () => ({});
 await app.connect();
 try { catalog = readResult(await app.callServerTool({name:'list_style_catalog', arguments:{category:'all'}})); renderGfx(); }
 catch (error) { status('Could not load the style lists: ' + (error.message || error), true); }
+dock = installDock({app, el, readResult, apply:applyResult, log:logActivity, status,
+  state:{file:() => file, summary:() => summary, selected:() => selected, position:() => position, catalog:() => catalog}});
+try { await dock.load(); } catch (error) { status('Could not load the tool list: ' + (error.message || error), true); }
 if (pending) { load(pending); logActivity(pending.tool, pending.message); pending = undefined; }
+if (file) dock.open('edit_timeline');

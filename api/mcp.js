@@ -49,6 +49,22 @@ function registerTools(server){
   }]}));
   registerProjectTools(server);
 
+  // The studio app builds a form for every tool from this list, so each tool and option has UI.
+  registerAppTool(server,'describe_tools',{
+    title:'Describe Style My Video tools',description:'Returns every Style My Video tool with its input schema. Used by the studio app to build its tool dock.',
+    inputSchema:z.object({}),annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false},
+    _meta:{ui:{resourceUri:projectUri,visibility:['app']}},
+  },async()=>{
+    const response=await handler.fetch(new Request('http://127.0.0.1/api/mcp',{method:'POST',
+      headers:{'content-type':'application/json','accept':'application/json, text/event-stream','mcp-protocol-version':'2025-06-18'},
+      body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list',params:{}})}));
+    const text=await response.text();
+    const line=text.split(/\r?\n/).find(item=>item.startsWith('data: '));
+    const list=JSON.parse(line?line.slice(6):text).result.tools.filter(tool=>tool.name!=='describe_tools');
+    const result={tools:list.map(({name,title,description,inputSchema})=>({name,title,description,inputSchema}))};
+    return{content:[{type:'text',text:JSON.stringify(result)}],structuredContent:result};
+  });
+
   server.registerTool('list_style_catalog',{
     title:'List video editing styles',description:'Lists the editing, subtitle, motion graphic, sound, transition, mask and layer options that Style My Video currently supports.',
     inputSchema:z.object({category:z.enum(['all','editor','automaticEdits','motionGraphics','soundEffects','soundCategories','clipEffects','frameDesigns','frameTransitions','captions','transitions','masks','layers']).default('all')}),
