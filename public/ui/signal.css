@@ -1,0 +1,159 @@
+/* Signal: the editor's style layer. Loaded last; every value comes from ui/tokens.css. */
+
+/* ---------- Base ---------- */
+body.signal{background:var(--s0);color:var(--t1);font-family:var(--font-ui);font-size:var(--fs-12)}
+body.signal ::selection{background:var(--acc-dim)}
+body.signal :focus-visible{outline:none;box-shadow:var(--focus-ring)}
+body.signal #time,body.signal #duration,body.signal .ruler,body.signal output,body.signal .tick{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+
+/* ---------- Top bar ---------- */
+body.signal .top{height:44px;min-height:44px;background:var(--s1);border-bottom:1px solid var(--hair);padding:0 var(--sp-3)}
+body.signal .brand{font-size:var(--fs-15)}
+body.signal .brand .logo{width:26px;height:26px}
+body.signal .project input{font-size:var(--fs-13);font-weight:650}
+body.signal .project span{font-size:var(--fs-11);color:var(--t3)}
+body.signal .actions{gap:var(--sp-1);align-items:center}
+.sig-intent{min-width:190px;justify-content:space-between!important;color:var(--t3)!important;background:var(--s2)!important;border:1px solid var(--edge)!important;font-weight:500!important}
+.sig-intent kbd,.sig-kbd{font:600 10.5px/1 var(--font-num);color:var(--t2);background:var(--s4);border:1px solid var(--edge-strong);border-radius:var(--r-chip);padding:3px 5px}
+
+/* ---------- Buttons ---------- */
+body.signal button{min-height:var(--ctl-m);border-radius:var(--r-ctl);font-size:var(--fs-12);font-weight:600;background:var(--s3);border:1px solid var(--edge);color:var(--t1);
+  transition:background var(--d-hover) var(--ease-out),border-color var(--d-hover) var(--ease-out),color var(--d-hover) var(--ease-out),transform var(--d-press) var(--ease-out),box-shadow var(--d-hover) var(--ease-out)}
+body.signal button:hover:not(:disabled){background:var(--s4);border-color:var(--edge-strong)}
+body.signal button:active:not(:disabled){transform:scale(.98)}
+body.signal button:disabled{opacity:.4}
+body.signal button.primary,body.signal .primary{background:var(--acc);border-color:transparent;color:var(--t-inv);font-weight:700;box-shadow:0 4px 16px -8px var(--acc)}
+body.signal button.primary:hover:not(:disabled){background:var(--acc-hi);border-color:transparent}
+body.signal button[aria-pressed=true]:not(.segment):not(.preset-card){background:var(--acc-dim);border-color:var(--acc-line);color:var(--acc)}
+body.signal .sequence-head .timeline-tools>button,body.signal .zoom-tools button,body.signal .transport button:not(#play){background:transparent;border-color:transparent;color:var(--t2)}
+body.signal .sequence-head .timeline-tools>button:hover:not(:disabled),body.signal .zoom-tools button:hover:not(:disabled),body.signal .transport button:not(#play):hover:not(:disabled){background:var(--s4);color:var(--t1)}
+body.signal #delete:hover:not(:disabled){color:var(--err)}
+body.signal #play{width:34px;height:34px;min-height:34px;border-radius:50%;background:var(--t1);color:var(--s0);border:0}
+body.signal #play:hover:not(:disabled){background:var(--acc-hi)}
+
+/* ---------- Inputs and dropdowns ---------- */
+body.signal input:not([type=range]):not([type=checkbox]):not([type=color]),body.signal textarea,body.signal select{background:var(--s2);border:1px solid var(--edge);border-radius:var(--r-ctl);color:var(--t1);font-size:var(--fs-12)}
+body.signal select,body.signal input:not([type=range]):not([type=checkbox]):not([type=color]){min-height:var(--ctl-m)}
+body.signal input:hover,body.signal textarea:hover,body.signal select:hover{border-color:var(--edge-strong)}
+body.signal input:focus,body.signal textarea:focus,body.signal select:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-dim);outline:none}
+body.signal select option{background:var(--s2)}
+body.signal input[type=checkbox]{background:var(--s5)}
+body.signal input[type=checkbox]:checked{background:var(--acc)}
+body.signal input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--s5)}
+body.signal input[type=range]::-webkit-slider-thumb{width:12px;height:12px;margin-top:-5px;background:var(--t1);box-shadow:0 0 0 3px var(--acc-dim)}
+body.signal input[type=range]:hover::-webkit-slider-thumb{background:var(--acc)}
+body.signal input[type=range]::-moz-range-track{height:2px;background:var(--s5)}
+body.signal input[type=range]::-moz-range-thumb{width:12px;height:12px;background:var(--t1)}
+
+/* ---------- Panels ---------- */
+body.signal main{padding:var(--sp-2);gap:var(--sp-2)}
+body.signal .workspace{gap:var(--sp-2)}
+body.signal .workspace>*,body.signal .sequence{background:var(--s1);border:1px solid var(--hair);border-radius:var(--r-panel);box-shadow:none}
+body.signal .viewer{background:var(--s1)!important}
+body.signal .viewer-head,body.signal .sequence-head{background:var(--s1);border-bottom:1px solid var(--hair);min-height:40px}
+body.signal .stage{background:radial-gradient(ellipse at 50% 45%,var(--s3),var(--s0) 75%)}
+body.signal .panel-heading h2,body.signal .viewer-head h2,body.signal .sequence-head h2{font-size:var(--fs-13);font-weight:700;letter-spacing:-.005em}
+body.signal .panel-heading h3,body.signal .grade-section h3,body.signal legend{font-size:var(--fs-11);letter-spacing:.08em;color:var(--t3)}
+body.signal .fields label,body.signal .motion-panel label,body.signal .motion-panel p,body.signal .grade-range,body.signal .scope-legend,body.signal .grade-note,body.signal .timeline-help,body.signal .library-note,body.signal .asset-count{font-size:var(--fs-11)}
+body.signal .transport{background:var(--s1);border-top:1px solid var(--hair);height:44px}
+
+/* Panel tabs: one compact row, only this workspace's tools */
+body.signal .library nav,body.signal .inspector nav{display:flex!important;flex-wrap:nowrap;gap:2px;padding:var(--sp-1);height:auto;min-height:0;background:var(--s1);border-bottom:1px solid var(--hair);overflow-x:auto;scrollbar-width:none}
+body.signal .library nav::-webkit-scrollbar,body.signal .inspector nav::-webkit-scrollbar{display:none}
+body.signal .library nav button,body.signal .inspector nav button{flex:1 1 auto;width:auto!important;min-width:0!important;height:32px!important;min-height:32px!important;flex-direction:row!important;gap:5px!important;padding:0 7px!important;white-space:nowrap!important;font-size:var(--fs-12)!important;font-weight:600;color:var(--t2);background:transparent;border:0;border-radius:var(--r-ctl)}
+body.signal .library nav button svg.icon,body.signal .inspector nav button svg.icon{width:15px!important;height:15px!important}
+body.signal nav button.current,body.signal nav button[aria-pressed=true]{background:var(--s3)!important;color:var(--t1)!important;box-shadow:inset 0 -2px 0 var(--acc)!important;border:0!important}
+body.signal[data-ws] [data-tab].sig-off{display:none!important}
+
+/* ---------- Timeline ---------- */
+body.signal .lanes{background:var(--s1);border-right:1px solid var(--hair);width:120px}
+body.signal .lanes div{position:relative;font-size:var(--fs-11);font-weight:700;color:var(--t1);border-bottom:1px solid var(--hair);padding-left:14px}
+body.signal .lanes div span{font-weight:500;color:var(--t2)}
+body.signal .lanes div:not(:first-child)::before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--lane)}
+body.signal .lanes div:nth-child(2){--lane:var(--trk-person)}
+body.signal .lanes div:nth-child(3){--lane:var(--trk-graphic)}
+body.signal .lanes div:nth-child(4){--lane:var(--trk-title)}
+body.signal .lanes div:nth-child(5){--lane:var(--trk-video)}
+body.signal .lanes div:nth-child(6){--lane:var(--trk-sfx)}
+body.signal .ruler{background-color:var(--s1);color:var(--t3);font-size:10.5px}
+body.signal .track{background-color:var(--s0);border-bottom:1px solid var(--hair)}
+body.signal .track .segment{--seg:var(--trk-video);border:1px solid color-mix(in srgb,var(--seg) 45%,var(--s2));box-shadow:inset 0 2px 0 var(--seg);border-radius:var(--r-chip);color:var(--t1)}
+body.signal .track .segment:not([style*=background-image]){background:color-mix(in srgb,var(--seg) 22%,var(--s2))}
+body.signal .track .segment.title{--seg:var(--trk-title)}
+body.signal .track .segment.motion{--seg:var(--trk-fx)}
+body.signal .track .segment.sound{--seg:var(--trk-sfx)}
+body.signal .track .segment.graphic{--seg:var(--trk-graphic)}
+body.signal .track .segment.person{--seg:var(--trk-person)}
+body.signal .track .segment.selected{outline:2px solid var(--acc);outline-offset:-1px}
+body.signal #head{background:var(--acc)}
+
+/* ---------- Page bar (workspaces) ---------- */
+.sig-pagebar{display:flex;align-items:center;gap:var(--sp-1);padding:0 var(--sp-3);height:36px;background:var(--s1);border-top:1px solid var(--hair)}
+.sig-pagebar .sig-pages{display:flex;gap:2px;margin:0 auto}
+.sig-pagebar button{min-height:28px!important;height:28px;padding:0 12px!important;gap:6px!important;font-size:var(--fs-12)!important;color:var(--t2)!important;background:transparent!important;border:0!important;border-radius:var(--r-ctl)!important}
+.sig-pagebar button:hover{background:var(--s3)!important;color:var(--t1)!important}
+.sig-pagebar button[aria-current=page]{background:var(--s3)!important;color:var(--acc)!important;box-shadow:inset 0 -2px 0 var(--acc)!important}
+.sig-pagebar button kbd{font:600 10px/1 var(--font-num);color:var(--t3)}
+.sig-pagebar .sig-meta{font:500 var(--fs-11)/1 var(--font-num);color:var(--t3);white-space:nowrap}
+body.signal footer{height:24px;min-height:24px;background:var(--s0);border-top:1px solid var(--hair);font-size:var(--fs-11);color:var(--t3)}
+
+/* ---------- Resizable layout ---------- */
+.sig-gutter{position:absolute!important;z-index:6;background:transparent!important;border:0!important;padding:0!important;min-height:0!important;transition:background var(--d-hover) var(--ease-out)}
+.sig-gutter:hover,.sig-gutter.drag{background:var(--acc-line)!important}
+.sig-gutter.col{top:0;bottom:0;width:6px;cursor:col-resize}
+.sig-gutter.col.right{right:-1px}.sig-gutter.col.left{left:-1px}
+.sig-gutter.row{left:0;right:0;top:-1px;bottom:auto!important;height:6px!important;cursor:row-resize}
+body.signal .library,body.signal .inspector,body.signal .sequence{position:relative}
+body.sig-resizing,body.sig-resizing *{user-select:none!important;cursor:inherit}
+@media (min-width:1050px) and (min-height:700px){
+  body.signal{display:grid;grid-template-rows:44px minmax(0,1fr) 36px 24px;overflow:hidden}
+  body.signal .workspace{grid-template-columns:var(--lib-w,280px) minmax(0,1fr) var(--insp-w,340px)!important}
+  body.signal .sequence{height:var(--tl-h,236px)}
+  body.signal .tracks{height:calc(var(--tl-h,236px) - 46px)!important;overflow-y:auto}
+}
+@media (max-width:1049px){.sig-gutter{display:none}.sig-pagebar .sig-meta{display:none}.sig-pagebar{overflow-x:auto}}
+
+/* ---------- Command bar (⌘K) ---------- */
+.sig-palette{position:fixed;inset:0;z-index:200;display:grid;justify-items:center;align-items:start;padding-top:12vh;background:rgba(8,9,11,.6);backdrop-filter:blur(6px);animation:sig-fade var(--d-panel) var(--ease-out)}
+.sig-palette[hidden]{display:none}
+.sig-palette>div{width:min(620px,calc(100vw - 32px));background:var(--s2);border:1px solid var(--edge-strong);border-radius:var(--r-modal);box-shadow:var(--pop-shadow);overflow:hidden;animation:sig-rise var(--d-panel) var(--ease-out)}
+.sig-palette input{width:100%;border:0!important;border-bottom:1px solid var(--hair)!important;border-radius:0!important;background:transparent!important;padding:14px 16px!important;font-size:var(--fs-15)!important;box-shadow:none!important;min-height:48px}
+.sig-palette ul{list-style:none;margin:0;padding:var(--sp-1);max-height:min(56vh,440px);overflow:auto}
+.sig-palette li{display:flex;align-items:center;gap:var(--sp-2);padding:8px 10px;border-radius:var(--r-ctl);cursor:pointer;color:var(--t1);font-size:var(--fs-13)}
+.sig-palette li small{color:var(--t3);font-size:var(--fs-11);margin-left:auto;display:flex;gap:6px;align-items:center}
+.sig-palette li .sig-group{font:600 10px/1 var(--font-num);letter-spacing:.06em;text-transform:uppercase;color:var(--t3);width:64px;flex-shrink:0}
+.sig-palette li[aria-selected=true]{background:var(--acc-dim)}
+.sig-palette li[aria-selected=true] .sig-group{color:var(--acc)}
+.sig-palette .sig-empty{padding:18px;color:var(--t3);font-size:var(--fs-12)}
+.sig-palette footer{all:unset;display:flex;gap:14px;padding:8px 14px;border-top:1px solid var(--hair);font-size:var(--fs-11);color:var(--t3)}
+
+/* ---------- Scopes dock (Color workspace) ---------- */
+.sig-scopes{display:none;grid-template-rows:30px minmax(0,1fr);border-top:1px solid var(--hair);background:var(--s0);height:var(--scope-h,210px);min-height:150px}
+body.signal[data-ws=color] .sig-scopes{display:grid}
+.sig-scopes-head{display:flex;align-items:center;gap:2px;padding:0 6px;border-bottom:1px solid var(--hair);background:var(--s1)}
+.sig-scopes-head b{font-size:var(--fs-11);letter-spacing:.08em;color:var(--t3);margin-right:auto;padding-left:4px}
+.sig-scopes-head button{min-height:22px!important;height:22px;padding:0 8px!important;font-size:var(--fs-11)!important;background:transparent!important;border:0!important;color:var(--t2)!important}
+.sig-scopes-head button[aria-pressed=true]{background:var(--s3)!important;color:var(--acc)!important}
+.sig-scopes-grid{display:grid;grid-template-columns:repeat(var(--scope-cols,4),minmax(0,1fr));gap:1px;background:var(--hair);min-height:0}
+.sig-scope{position:relative;background:var(--s0);min-width:0;min-height:0}
+.sig-scope canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sig-scope span{position:absolute;left:6px;top:4px;font:600 10px/1 var(--font-num);letter-spacing:.06em;color:var(--t3);pointer-events:none}
+.sig-scope[hidden]{display:none}
+
+/* ---------- Motion ---------- */
+@keyframes sig-fade{from{opacity:0}to{opacity:1}}
+@keyframes sig-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+body.signal .workspace>.library>div:not([hidden]),body.signal .workspace>.inspector>div:not([hidden]){animation:sig-fade var(--d-panel) var(--ease-out)}
+body.signal nav button.sig-visit{box-shadow:inset 0 -2px 0 var(--t3)!important;font-style:italic}
+
+/* Customizable dropdowns (where the browser supports them): one line, token colours, sliding picker */
+@supports (appearance:base-select){
+  body.signal select{display:flex;align-items:center}
+  body.signal .viewer-head select{display:inline-flex;width:auto}
+  body.signal select::picker-icon{margin-left:auto;color:var(--t3)}
+  body.signal select::picker(select){background:var(--s2);border:1px solid var(--edge-strong);border-radius:var(--r-panel);box-shadow:var(--pop-shadow);padding:var(--sp-1);opacity:1;transform:none;transition:opacity var(--d-panel) var(--ease-out),transform var(--d-panel) var(--ease-out),display var(--d-panel) allow-discrete,overlay var(--d-panel) allow-discrete}
+  @starting-style{body.signal select:open::picker(select){opacity:0;transform:translateY(-4px)}}
+  body.signal select option{border-radius:var(--r-ctl);font-size:var(--fs-12)}
+  body.signal select option:checked{color:var(--acc);background:var(--acc-dim)}
+  body.signal select option:hover,body.signal select option:focus-visible{background:var(--s4)}
+}
