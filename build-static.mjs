@@ -10,7 +10,7 @@ await cp(new URL('./public/', import.meta.url).pathname, out, {recursive: true})
 for (const name of ['elah-engine', 'deliver-engine']) {
   await build({entryPoints: [new URL(`./public/${name}-entry.js`, import.meta.url).pathname], outfile: `${out}vendor/${name}.js`, bundle: true, format: 'esm', platform: 'browser', target: 'es2022', minify: true});
 }
-for (const name of ['widget', 'project-widget']) await build({entryPoints:[new URL(`./mcp/${name}.js`,import.meta.url).pathname],outfile:`${out}mcp-${name}.js`,bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true});
+for (const name of ['widget', 'project-widget', 'host']) await build({entryPoints:[new URL(`./mcp/${name}.js`,import.meta.url).pathname],outfile:`${out}mcp-${name}.js`,bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true});
 await mkdir(out + 'api', {recursive: true});
 await writeFile(out + 'api/config', JSON.stringify({static: true, configured: false, localReady: false}));
 
