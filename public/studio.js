@@ -686,10 +686,11 @@ function tab(name) {
 function renderAssets() {
   $('assets').replaceChildren();
   for (const asset of assets.values()) {
+    if(['cliffs','island','ocean'].includes(asset.id)&&!project.clips.some(c=>c.asset===asset.id)&&!(project.layers||[]).some(c=>c.asset===asset.id))continue;
     const card = document.createElement('div');
     card.className = 'asset';
     const preview = document.createElement(asset.kind === 'video' ? 'video' : asset.kind === 'audio' ? 'div' : 'img');
-    if (asset.kind === 'audio') {preview.textContent='♫';preview.className='audio-thumb';} else {preview.src = asset.url;if(asset.kind==='video'){preview.muted=true;preview.playsInline=true;preview.preload='metadata';}}
+    if (asset.kind === 'audio') {preview.textContent='♫';preview.className='audio-thumb';} else {preview.src = asset.url;if(asset.kind==='video'){preview.muted=true;preview.playsInline=true;preview.preload='metadata';if(demoAssets.some(a=>a.id===asset.id))preview.poster='/media/demo/'+(asset.id.endsWith('-a')?'a':'b')+'-poster.jpg';}}
     preview.setAttribute('aria-hidden','true');
     const label = document.createElement('span');
     label.textContent = asset.name;
@@ -1909,6 +1910,7 @@ $('delete').onclick = () => {
 $('undo').onclick = () => {
   if (exporting || !history.length) return;
   project = history.pop();
+  renderAssets();
   refresh();
   void save();
 };
@@ -1935,7 +1937,8 @@ $('add-title').onclick = () => {
   });
   if (!exporting) tab('edit');
 };
-function replaceProject(next){if(exporting)return;recordEdit();project=next;selected=undefined;position=0;refresh();draw();void save();}
+function replaceProject(next){if(exporting)return;recordEdit();project=next;selected=undefined;position=0;renderAssets();refresh();draw();void save();}
+$('open-sample-project').onclick=()=>{if(exporting)return;if(animation)stop();replaceProject(createDemoProject());selected=demoAssets[0].id;refresh();seek(.6);report('Sample project opened · Undo restores your previous cut.');};
 const graphicsUI=installGraphicsUI({
   get project(){return project;},get position(){return position;},get selected(){return selected;},
   select:id=>{selected=id;},change,draw,refresh,report,tab,assets,canvas,recordEdit:()=>recordEdit(),save:()=>save(),

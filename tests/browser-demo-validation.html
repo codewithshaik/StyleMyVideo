@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><title>StyleMyVideo Renderer Validation</title><body style="font:16px system-ui;background:#101318;color:#eee;padding:20px"><h1>StyleMyVideo renderer validation</h1><p id="status">Running real-footage tests…</p><pre id="report"></pre><canvas id="canvas" width=144 height=256></canvas><script type=module>
+import {effects} from './effects.js';
+import {filmGrades} from './color.js';
+import {clipLooks} from './clipfx.js';
+import {motionStyles,soundStyles,soundBuffer} from './motion.js';
+import {textPresets} from './kinetic.js';
+import {builtInTemplates} from './templates.js';
+import {createPreviewScene,drawEffectPreview,drawTemplatePreview,createGradePreview,drawGradePreview} from './preset-previews.js';
+const scene=createPreviewScene(),ctx=document.getElementById('canvas').getContext('2d'),report=document.getElementById('report');
+const checks=[];const check=(name,fn)=>{try{fn();checks.push([name,'PASS']);}catch(e){checks.push([name,'FAIL: '+e.message]);}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<100&&!scene.real;i++)await wait(100);
+for(let i=0;i<100&&!scene.frame(1).subject;i++)await wait(100);
+check('Actual sample frame',()=>{if(!scene.real)throw Error('not loaded')});
+check('Person matte',()=>{if(!scene.frame(1).subject)throw Error('no segmentation')});
+check('Face detection',()=>{if(!scene.frame(1).head)throw Error('no face')});
+function render(name,fn){check(name,()=>{for(const t of [.25,1.25,2.75])fn(t);const px=ctx.getImageData(0,0,144,256).data;if(!px.some((v,i)=>i%4===3&&v>0))throw Error('empty output')});}
+for(const item of effects)render('FX: '+item.name,t=>drawEffectPreview(ctx,scene,item.id,t));
+for(const [name,grade] of filmGrades)render('Grade: '+name,t=>drawGradePreview(ctx,createGradePreview(scene,grade),t));
+for(const [id,name] of clipLooks)render('Look: '+name,t=>drawTemplatePreview(ctx,scene,id,t,'look'));
+for(const [id,name] of motionStyles)render('Motion: '+name,t=>drawTemplatePreview(ctx,scene,id,t,'motion'));
+for(const item of textPresets)render('Caption: '+item.name,t=>drawTemplatePreview(ctx,scene,item.id,t,'caption'));
+for(const item of builtInTemplates)render('Template: '+item.name,t=>drawTemplatePreview(ctx,scene,item.id,t,'template'));
+const audio=new OfflineAudioContext(1,48000,48000);
+for(const [id,name] of soundStyles)check('SFX: '+name,()=>{const data=soundBuffer(audio,id).getChannelData(0);if(!data.some(v=>Math.abs(v)>.0001)||data.some(v=>!Number.isFinite(v)))throw Error('silent or nonfinite')});
+document.getElementById('status').textContent=checks.filter(c=>c[1]==='PASS').length+'/'+checks.length+' passed';
+report.textContent=checks.map(c=>c.join(' — ')).join('\n');
+</script>
