@@ -45,7 +45,8 @@ export function installCreativeLibrary({onUse, report}) {
     links.append(linkFor(asset));
     const add=document.createElement('button');add.className='asset-add';add.type='button';
     add.textContent=asset.kind==='sound_effect'?'Add sound effect':asset.kind==='music'?'Add music':asset.kind==='lut'?'Apply LUT':asset.kind==='font'?'Load font':asset.kind==='reference'?'Open reference':'Add to graphics';
-    add.onclick=async()=>{add.disabled=true;try{await onUse(asset);}catch(error){report(error.message||'Could not add this asset.');}finally{add.disabled=false;}};
+    add.dataset.icon=({sound_effect:'audio',music:'audio',lut:'lut',font:'text',reference:'globe'})[asset.kind]||'graphics';
+    add.onclick=async()=>{add.disabled=true;add.setAttribute('aria-busy','true');try{await onUse(asset);}catch(error){report(error.message||'Could not add this asset.');}finally{add.disabled=false;add.removeAttribute('aria-busy');}};
     card.append(previewFor(asset),name,type,rights,status,links,add);return card;
   }
   async function refresh(){

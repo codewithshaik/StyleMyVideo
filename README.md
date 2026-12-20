@@ -4,7 +4,7 @@ Style My Video is a local video studio for creating and editing short videos. Th
 
 ## Run locally
 
-From this project directory, run `pnpm install` once, then `pnpm dev` and open [Style My Video](http://127.0.0.1:4173). The home page is at `/` and the editor at `/studio.html`. Free users get a 2-minute daily editor trial (client-side placeholder); add `?plan=pro` to the editor URL to unlock it while testing. Put real home-page preview videos in `public/previews/` and set their `src` in `public/home.js`. The editor uses Node 24. The local server bundles Elah's framework-free timeline core when it starts.
+From this project directory, run `pnpm install` once, then `pnpm dev` and open [Style My Video](http://127.0.0.1:4173). The home page is at `/` and the editor at `/studio.html`. The daily trial gate is temporarily disabled for everyone; editing remains available without the upgrade screen. The timer implementation is retained behind `trialGateEnabled` in `public/trial.js` for a future rollout. Put real home-page preview videos in `public/previews/` and set their `src` in `public/home.js`. The editor uses Node 24. The local server bundles Elah's framework-free timeline core when it starts.
 
 Product pages are available at `/about.html`, `/guide.html`, `/help.html`, `/terms.html`, and `/privacy.html`. The Terms and Privacy pages describe the current local-first app and its optional provider data flows; a hosted or modified deployment needs notices that match its actual operator and configuration.
 
@@ -22,6 +22,8 @@ Add sound effects to **A1 SFX**, music to **A2 Music**, and visual assets to **V
 ## Short-form style kit
 
 Auto edit now includes nine looks, including head-following kinetic captions, neon and cinematic treatments, zine collage, editorial documentary, and split-screen product proof. Caption design is separate from animation: choose outlined creator text, marker highlight, pop box, neon, editorial serif, zine, or clean minimal, then tune size, opacity, accent color, font, and placement. Frame treatments and manual transition overlays include poster, zine, split-screen, whip, color wipe, motion-match slash, and impact ring. The trend references, style inventory, source notes, and current limitations are in [docs/EDITING-STYLES-2026.md](docs/EDITING-STYLES-2026.md).
+
+The MCP returns style recipes and can edit supplied project JSON. Actual media analysis and rendering remain on the editor device.
 
 The library stays outside this Git repository and is served from this computer by the loopback-only app. To use a different location, set `STYLE_MY_VIDEO_ASSET_LIBRARY` to the library project directory or `_creative_assets` folder before starting the server. This does not copy or upload the 680 MB media collection, and a deployed website will not have these local files until a separate storage and delivery setup is chosen. The catalog is a curated staged set, not every free asset available online. Source code, bundled zip files, and unindexed documentation are preserved in the external library and are not placed on the editor timeline.
 
@@ -76,3 +78,12 @@ Select a clip and open **Color** for per-clip exposure, contrast and pivot, satu
 Styles include neon inset, ivory portrait cards, head-lock kinetic, floating street captions and cinematic interview. Frame cues support cut, flash, and vertical reveal, and **Frame backdrop** can use any imported still. Use the same media slots for generated clips and stills when you add a provider. Select a sound cue to move it, set gain, or preview it without playing the source track.
 
 Choose **Auto edit → Head Halo typography** for the mixed-type look around the tracked head. It uses translucent outlines for emphasis, solid small words, and a mix of sans-serif and italic serif type. The person matte places rear words behind the subject. **Layers** provides size, outline opacity, and vertical offset per clip. Head Halo also works as an individual caption animation.
+
+
+## MCP effect and film-grade previews
+
+The MCP tools and the local editor share their effect and film-grade catalogs. The edit builder and project studio both offer searchable animated preview galleries using a bundled illustrative demo scene. In ChatGPT, the recipe builder accepts `clipEffect`, `colorGrade`, `effectText`, `effectStart`, `effectDuration` and `effectWord`. The project-file tool `edit_clip_look` accepts `effect`, `gradePreset`, timing and text, and may reference an existing media asset id as `effectBackground`. Word triggers require Blackout and word-timed captions.
+
+A recipe returns `presetEditorUrl`; open it and choose a local clip before applying. The link carries only validated preset settings in its fragment, with no media or project files. The project tools return modified JSON for a supplied project and leave the user's actual browser project untouched until explicitly opened. The MCP app previews use demo media; the editor's own renderer performs face tracking, segmentation and final export on the user's footage.
+
+After deploying a new MCP build, refresh the connector's tool catalog to discover updated inputs. Run `node --test` for the local tool, project and rendering checks and `node build-static.mjs` to build both MCP app bundles.

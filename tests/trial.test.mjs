@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {trialRemaining,nextTrialState,formatClock,trialSeconds} from '../public/trial.js';
+import {trialRemaining,nextTrialState,formatClock,trialSeconds,trialGateEnabled,startTrial} from '../public/trial.js';
 
 test('trial counts down two minutes and resets after a day',()=>{
   const start=1_000_000;
@@ -21,4 +21,9 @@ test('home prompt matches the closest built-in look',()=>{
   assert.equal(matchTemplate('before and after transformation').id,'showcase');
   assert.equal(matchTemplate('halftone pop poster with doodles').id,'pop-poster');
   const fallback=matchTemplate('something');assert.equal(fallback.confident,false);
+});
+
+test('disabled trial returns without reading account state or installing a lock',()=>{
+  assert.equal(trialGateEnabled,false);
+  assert.equal(startTrial({onLock:()=>assert.fail('trial must not lock')}),null);
 });

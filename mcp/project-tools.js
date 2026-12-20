@@ -79,7 +79,7 @@ const tools = [
     (project, args) => editTimeline(project, args)],
   ['edit_clip_look', 'Style clips: effects, looks, transitions, masks, transform, colour',
     'Clip effects, stackable looks, transition into the clip, shape mask, composite transform and keyframes, colour grade (presets or every primary / lift-gamma-gain control), and frame design. Applies to one clip or all.',
-    {clipId:clipTarget, effect:z.enum(['', ...ids(clipEffects)]).optional(), effectText:z.string().max(140).optional(), effectBackground:z.string().optional(),
+    {clipId:clipTarget, effect:z.enum(['', ...ids(clipEffects)]).optional(), effectText:z.string().max(140).optional(), effectBackground:z.string().optional(),effectStart:seconds.optional(),effectDuration:seconds.optional(),effectWord:z.string().max(64).optional(),
       looks:z.array(z.object({id:oneOf(clipLooks), amount:z.number().min(0).max(1).optional(), color:color.optional(), color2:color.optional()})).optional().describe('Replaces the clip\'s stackable looks; [] removes them.'),
       transition:transitionInput.optional(), mask:maskInput.optional(), transform:transformInput.optional(),
       transformKeyframe:transformInput.extend({time:seconds, ease:z.enum(easingNames).optional()}).optional(), clearTransformKeyframes:z.boolean().optional(),
@@ -146,7 +146,7 @@ export function registerProjectTools(server) {
       title, description:description + ' Returns the updated project: pass it as "project" to the next Style My Video tool, and have the user open it in the editor (Graphics → Open project file).',
       inputSchema:z.object(creates ? shape : {project:projectInput, ...shape}),
       annotations:{readOnlyHint:true, destructiveHint:false, idempotentHint:name === 'inspect_project', openWorldHint:false},
-      _meta:{ui:{resourceUri:projectUri, visibility:['model', 'app']}},
+      _meta:{ui:{resourceUri:projectUri, visibility:['model', 'app']},'openai/outputTemplate':projectUri,'openai/widgetAccessible':true},
     }, async args => {
       try {
         const project = creates ? newProject(args) : loadProject(args.project);

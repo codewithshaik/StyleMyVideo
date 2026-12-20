@@ -137,3 +137,23 @@ footer .site-links a:hover{background:#25272c;color:var(--accent)}
   .actions button{padding:6px 6px}
   .project input{font-size:11px}
 }
+
+/* Animated effect and film-look previews. All media is a local demo scene. */
+#effect-list,.film-preview-gallery{display:flex;flex-direction:column;gap:7px;max-height:none;overflow:visible}
+#effect-list{padding:0 12px 12px}
+.preset-gallery-tools{display:flex;gap:6px;align-items:center}
+.preset-gallery-tools input{flex:1;min-width:0;width:0;font-size:11px}
+#effect-list .preview-play,.preview-play{min-height:28px;padding:5px 9px;font-size:10px;white-space:nowrap;background:#24262c}
+.preset-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:min(44vh,420px);overflow:auto;overscroll-behavior:contain;padding:2px 3px 5px 2px}
+#effect-list .preset-card,.preset-card{display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;min-height:0;padding:0;text-align:left;overflow:hidden;border:1px solid #343741;border-radius:6px;background:#191b21;color:var(--text)}
+.preset-card canvas{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;background:#17191e}
+.preset-card .preset-name{display:block;padding:7px 6px;min-height:32px;font-size:10px;line-height:1.25;overflow-wrap:anywhere}
+#effect-list .preset-card[aria-pressed=true],.preset-card[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#303925}
+.preset-card:hover,.preset-card:focus-visible{border-color:#cad6a6;outline:1px solid #cad6a6;outline-offset:1px}
+.preset-card[hidden],.preset-empty[hidden]{display:none!important}
+.preset-empty{font-size:11px;color:var(--muted);margin:2px 0}
+.film-preview-heading{font-size:11px;color:var(--text);margin:4px 0 0}
+@media(max-width:850px){.preset-preview-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
+.mcp-preset-handoff{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px;padding:9px 12px;border:1px solid #899b4c;background:#252b20;border-radius:7px}
+.mcp-preset-handoff span{font-size:12px;flex:1;min-width:160px}
+.mcp-preset-handoff select{max-width:230px;min-width:120px}

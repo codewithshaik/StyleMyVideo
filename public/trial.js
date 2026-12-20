@@ -1,7 +1,8 @@
 // Free trial gate (client-side placeholder until accounts and billing exist).
-// Free users get two minutes in the editor per day; then the editor locks with an upgrade prompt.
+// Trial gating is temporarily disabled. Keep the timer logic for a future billing rollout.
 import {icon} from './icons.js';
 
+export const trialGateEnabled = false;
 export const trialSeconds = 120;
 export const trialWindowHours = 24;
 const stateKey = 'smv-trial', planKey = 'smv-plan';
@@ -28,7 +29,13 @@ export function hasFullAccess() {
 }
 
 // isBusy: returns true while something must not be interrupted (an export).
-export function startTrial({isBusy = () => false, onLock = () => {}} = {}) {
+export function startTrial({enabled = trialGateEnabled, isBusy = () => false, onLock = () => {}} = {}) {
+  if (!enabled) {
+    // Existing trial storage is intentionally left alone: no countdown, modal,
+    // key trap or lock is installed while free editing is enabled.
+    if(typeof document!=='undefined')for(const node of document.querySelectorAll('.trial-pill,.trial-gate'))node.remove();
+    return null;
+  }
   if (hasFullAccess()) return null;
   const state = nextTrialState(read(stateKey), Date.now());
   write(stateKey, state);

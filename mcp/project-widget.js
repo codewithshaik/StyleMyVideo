@@ -2,13 +2,42 @@
 // and edits it by calling the same server tools Claude uses. Media never reaches this view,
 // so the monitor and scopes draw from the project's own data (cues, captions, grades, gains).
 import {App} from '@modelcontextprotocol/ext-apps';
+import {installButtonIcons} from '../public/icons.js';
+const stopButtonIcons=installButtonIcons();
 import {installDock} from './tool-dock.js';
+import {mountPresetGallery,unmountPresetGallery} from '../public/preset-previews.js';
+import {filmGrades,defaultColorGrade} from '../public/color.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...children) => { const node = Object.assign(document.createElement(tag), props); node.append(...children.filter(child => child != null)); return node; };
 const app = new App({name:'Style My Video studio', version:'2.0.0'});
 let dock, file, summary, catalog, selected, position = 0, playing = 0, history = [], edits = 0;
 const swarm = {};
+let presetBusy=false;
+function renderPresets(){
+  if(!file||!catalog)return;
+  const target=selected?.kind==='clip'?selected.id:'all';
+  const clip=target==='all'?project().clips[0]:project().clips.find(item=>item.id===target);
+  $('preset-target').textContent=target==='all'?'Applies to all clips':'Applies to selected clip';
+  if(!clip){
+    for(const id of ['project-effect-gallery','project-grade-gallery']){unmountPresetGallery($(id));$(id).textContent='Add a clip to use these presets.';}
+    return;
+  }
+  const choose=async args=>{
+    if(presetBusy)return;
+    presetBusy=true;
+    try{await run('edit_clip_look',{clipId:target,...args});}finally{presetBusy=false;}
+  };
+  mountPresetGallery($('project-effect-gallery'),{
+    items:[{id:'',name:'None',description:'Remove the effect.'},...(catalog.clipEffects||[])],
+    selected:clip.effect||'',busy:()=>presetBusy||!!playing,onChoose:item=>void choose({effect:item.id})
+  });
+  const grades=Object.fromEntries(filmGrades);
+  mountPresetGallery($('project-grade-gallery'),{
+    kind:'grade',items:[{id:'neutral',name:'Neutral',grade:defaultColorGrade()},...(catalog.colorGrades||[]).filter(item=>grades[item.id]).map(item=>({...item,grade:grades[item.id]}))],
+    selected:clip.grade?.film,busy:()=>presetBusy||!!playing,onChoose:item=>void choose({gradePreset:item.id})
+  });
+}
 
 const area = {edit_timeline:['razor', 'razor'], edit_clip_look:['color', 'grade'], edit_person_tracking:['layer', 'track'], edit_text_and_captions:['caps', 'caps'],
   edit_layers:['gfx', 'gfx'], edit_audio:['sfx', 'sfx'], apply_project_style:['media', 'style'], edit_project_settings:['audio', 'mix'], create_project:['media', 'new'], inspect_project:['audio', 'scan']};
@@ -77,7 +106,7 @@ function render() {
   $('res').textContent = `${deliver?.resolution && deliver.resolution !== 'timeline' ? deliver.resolution + 'p' : size.join('×')} · ${deliver?.fps || 30}p`;
   $('monitor').className = 'monitor' + (summary.ratio === '16:9' ? ' r169' : summary.ratio === '1:1' ? ' r11' : '');
   $('master').value = summary.settings.master;
-  renderPool(); renderSource(); renderTimeline(); renderProgram(); drawWave(); drawVector(); renderMeters(); renderColor(); renderCaptions(); renderSwarm();
+  renderPool(); renderSource(); renderTimeline(); renderProgram(); drawWave(); drawVector(); renderMeters(); renderColor(); renderPresets(); renderCaptions(); renderSwarm();
 }
 
 function renderPool() {
@@ -191,7 +220,7 @@ function placePlayhead() {
   $('tc').textContent = timecode(position); $('prog-tc').textContent = timecode(position);
 }
 function seek(time) { position = Math.max(0, Math.min(total(), time)); placePlayhead(); renderProgram(); }
-function select(kind, id, at) { selected = {kind, id}; if (at !== undefined) position = at; renderPool(); renderSource(); renderTimeline(); renderProgram(); renderColor(); dock?.refresh(); }
+function select(kind, id, at) { selected = {kind, id}; if (at !== undefined) position = at; renderPool(); renderSource(); renderTimeline(); renderProgram(); renderColor(); renderPresets(); dock?.refresh(); }
 
 function renderProgram() {
   if (!summary) return;
@@ -394,10 +423,10 @@ app.ontoolresult = result => {
   if (dock?.current() === 'create_project') dock.open('edit_timeline');
 };
 app.onhostcontextchanged = context => { if (context?.theme) document.documentElement.dataset.theme = context.theme; };
-app.onteardown = async () => ({});
+app.onteardown = async () => {stopButtonIcons();unmountPresetGallery($('project-effect-gallery'));unmountPresetGallery($('project-grade-gallery'));return {};};
 
 await app.connect();
-try { catalog = readResult(await app.callServerTool({name:'list_style_catalog', arguments:{category:'all'}})); renderGfx(); }
+try { catalog = readResult(await app.callServerTool({name:'list_style_catalog', arguments:{category:'all'}})); renderGfx(); for(const item of catalog.colorGrades||[])$('grade-preset').append(new Option(item.name,item.id)); }
 catch (error) { status('Could not load the style lists: ' + (error.message || error), true); }
 dock = installDock({app, el, readResult, apply:applyResult, log:logActivity, status,
   state:{file:() => file, summary:() => summary, selected:() => selected, position:() => position, catalog:() => catalog}});

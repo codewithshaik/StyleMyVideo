@@ -1,3 +1,4 @@
+import {installButtonMotion} from './button-motion.js';
 // One consistent line-icon set for the whole app (24px grid, 1.75 stroke, currentColor).
 const paths = {
   media: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9h18M7 5v4M12 5v4M17 5v4"/>',
@@ -31,6 +32,47 @@ const paths = {
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  save: '<path d="M5 3h12l3 3v15H4V3zM8 3v6h8V3M8 21v-7h8v7"/>',
+  folder: '<path d="M3 6h7l2 2h9v12H3zM3 8V5h7l2 3"/>',
+  paste: '<rect x="7" y="5" width="13" height="16" rx="2"/><rect x="10" y="3" width="7" height="4" rx="1"/><path d="M4 17V7"/>',
+  next: '<path d="m9 5 7 7-7 7"/>',
+  previous: '<path d="m15 5-7 7 7 7"/>',
+  fullscreen: '<path d="M9 4H4v5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  target: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  person: '<circle cx="12" cy="7" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3M3 3v5M3 3h5M21 3h-5M21 3v5"/>',
+  zoom: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7v7M7 10.5h7"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  focus: '<path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="4"/>',
+  mute: '<path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6M21 9l-5 6"/>',
+  volume: '<path d="M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/>',
+  flash: '<path d="m13 2-9 12h7l-1 8 10-13h-8z"/>',
+  phone: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M10 19h4"/>',
+  orbit: '<ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="2.5"/><circle cx="19" cy="7" r="2" fill="currentColor"/>',
+  depth: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="9" y="9" width="8" height="8" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/>',
+  spotlight: '<path d="M8 3h8l-2 5h-4zM10 8 3 21h18L14 8"/><path d="M12 8v10"/>',
+  dark: '<path d="M20 15a9 9 0 1 1-11-11 7 7 0 0 0 11 11z"/>',
+  shatter: '<path d="M3 3h18v18H3zM3 3l8 7-4 5 9 6M21 3l-5 8 5 4M11 10l5 1-4 5 2 5"/>',
+  brush: '<path d="m13 13 7-9c1.5-1.8 3 .2 1.5 2L15 15M14 14c-2-2-5 0-5 3s-5 4-5 4c6 2 11-1 11-5z"/>',
+  cards: '<rect x="2" y="6" width="14" height="13" rx="2"/><rect x="9" y="3" width="13" height="13" rx="2"/><path d="M12 12h7M12 8h7"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2"/><path d="m3 18 6-6 4 4 4-5 4 5"/>',
+  film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+  fire: '<path d="M12 3c1 5 6 6 7 11a7 7 0 0 1-14 0c0-3 2-5 4-7 0 3 1 4 2 4 2-3 2-5 1-8z"/>',
+  snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3"/>',
+  chart: '<path d="M4 3v17h17M8 16v-5M13 16V7M18 16V4"/>',
+  list: '<path d="m3 6 2 2 3-4M11 6h10M3 12h5M11 12h10M3 18h5M11 18h10"/>',
+  link: '<path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/>',
+  search: '<circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 6 6"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7v.1"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+  text: '<path d="M4 5h16M12 5v14M8 19h8"/>',
+  left: '<path d="M19 12H5m7-7-7 7 7 7"/>',
+  right: '<path d="M5 12h14m-7-7 7 7-7 7"/>',
+  wave: '<path d="M2 12h3l3-8 4 16 4-13 3 5h3"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',
+  loading:'<path d="M12 3a9 9 0 0 1 9 9M12 21a9 9 0 0 1-9-9"/>',
+
 };
 
 export function icon(name, {size = 16, label = ''} = {}) {
@@ -52,30 +94,132 @@ export function logoMark(size = 32) {
 </svg>`;
 }
 
-// Puts an icon in front of a button's label, dropping any old glyph prefix.
-export function decorate(button, name) {
-  if (!button || button.querySelector('svg.icon')) return;
-  const text = button.textContent.replace(/^[^\p{L}\p{N}"'(]+/u, '').trim();
-  const iconOnly = !text || button.dataset.iconOnly === 'true';
-  button.innerHTML = icon(name) + (iconOnly ? '' : `<span>${text.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</span>`);
+// Insert decorative icons without replacing interactive descendants or label nodes.
+const tabIcons={media:'media',titles:'titles',motion:'motion',autocut:'autocut',graphics:'graphics',creative:'folder',generate:'generate',edit:'edit',effects:'effects',person:'layers',color:'color',audio:'audio',fusion:'fusion',deliver:'deliver'};
+const idIcons={'new-cut':'plus',undo:'undo',export:'deliver',import:'plus',upload:'import','add-title':'titles','auto-captions':'captions',captions:'import',restart:'restart','timeline-add':'plus',cut:'split',split:'split',duplicate:'duplicate',delete:'remove','zoom-out':'minus','zoom-in':'plus','generate-submit':'generate','run-autocut':'autocut','add-motion':'motion','add-sound':'audio','open-motion-demo':'play','apply-motion':'motion','restore-motion':'undo','creative-prev':'previous','creative-next':'next','cancel-job':'stop','reset-grade':'undo',copy:'duplicate',full:'fullscreen',open:'folder',build:'autocut'};
+const effectIcons={rack:'focus',blackout:'dark',spotlight:'spotlight',depth:'depth',sticky:'target',scene:'text',clone:'duplicate',shatter:'shatter',orbit:'orbit',wall:'cards',ui:'graphics',break:'fullscreen',zoom:'zoom',phone:'phone',check:'list',headlines:'titles',through:'zoom',chart:'chart',reveal:'fullscreen',green:'person',paper:'brush',doodle:'brush',vertigo:'depth',cover:'film',glass:'text',zine:'cards',split:'split',fire:'fire',lightning:'flash',frost:'snow','pixel-shatter':'shatter',plasma:'color',parallax:'depth',none:'undo','':'undo'};
+const toolIcons={create_project:'plus',inspect_project:'search',edit_project_settings:'edit',edit_timeline:'split',edit_clip_look:'effects',edit_person_tracking:'target',edit_text_and_captions:'captions',edit_layers:'layers',edit_audio:'audio',apply_project_style:'autocut',build_edit_recipe:'autocut',build_reel_from_script:'film',list_style_catalog:'list',get_editor_guide:'info',describe_tools:'list'};
+const exactLabels={'+':'plus','＋':'plus','-':'minus','−':'minus','↶':'undo','▶':'play','⏸':'pause','⌖':'target','|◀':'restart','×':'close','✕':'close'};
+const labelRules=[
+  [/^(unmute|volume|sound on)/i,'volume'],[/^(mute|silence audio)/i,'mute'],
+  [/^(cancel|stop)/i,'stop'],[/^pause/i,'pause'],[/^(play|preview|watch)/i,'play'],
+  [/^(previous|back|move earlier|all words.*earlier)/i,'previous'],[/^(next|move later|all words.*later)/i,'next'],
+  [/^(remove|delete|clear)/i,'remove'],[/^(reset|restore|undo)/i,'undo'],[/^dismiss|^close/i,'close'],
+  [/^(import|upload|open project|open video editor|open editor)/i,'import'],
+  [/^(save|download|export|render)/i,'save'],[/^copy/i,'duplicate'],[/^paste/i,'paste'],
+  [/^split|^cut clip/i,'split'],[/^duplicate|^clone/i,'duplicate'],
+  [/^pick face|^track|^follow face|^apply tracking|^set head|brackets|^use the playhead/i,'target'],
+  [/^isolate|^cut out person|^person:/i,'person'],[/^keyframe|keyframe at|^zoom keyframes/i,'keyframe'],
+  [/^zoom|^fullscreen|^fit/i,'fullscreen'],[/^detect|^snap|^spread words|^find and remove silences/i,'wave'],
+  [/^add.*(sound|sfx|sting)|^fade|^duck|^audio|^music/i,'audio'],
+  [/^add.*(title|text)|^save text|^captions|^text|^subtitle/i,'captions'],
+  [/^add.*flash|^white flash|^light leak|^glow/i,'flash'],
+  [/^apply lut/i,'lut'],[/^load font/i,'text'],[/^open reference/i,'globe'],[/^phone/i,'phone'],[/^polaroid|^image|^make sticker/i,'image'],[/^video|^film|^letterbox/i,'film'],
+  [/^move to playhead/i,'clock'],[/^pop in|^motion|^animate/i,'motion'],[/^apply|^build|^run/i,'check'],
+  [/^generate|^upgrade/i,'generate'],[/^add|^new|^create/i,'plus'],[/^file/i,'folder'],
+  [/^edit/i,'edit'],[/^clip/i,'film'],[/^color/i,'color'],[/^agents/i,'autocut'],
+  [/^sign|^log/i,'user'],[/^dip to black/i,'dark'],[/^vignette/i,'effects'],
+];
+export function iconForAction({id='',tab='',tool='',preset,previewKind='',label='',title='',context='',explicit}={}){
+  if(explicit&&paths[explicit])return explicit;
+  if(preset!==undefined)return previewKind==='grade'?'color':effectIcons[preset]||'effects';
+  if(tool&&toolIcons[tool])return toolIcons[tool];
+  if(tab&&tabIcons[tab])return tabIcons[tab];
+  if(id==='play')return /pause/i.test(label)?'pause':'play';
+  if(idIcons[id])return idIcons[id];
+  const name=label.trim();
+  if(exactLabels[name])return name==='⌖'?'target':exactLabels[name];
+  const readable=(name.replace(/^[^\p{L}\p{N}]+/u,'')||title).trim();
+  if(/^run /.test(readable)){const key=readable.slice(4);if(toolIcons[key])return toolIcons[key];}
+  if(context==='segment')return 'film';
+  if(context==='sound')return 'audio';
+  if(context==='font'||context==='text')return 'text';
+  if(context==='captions')return 'captions';
+  if(context==='layer')return ({text:'text',image:'image',video:'film',shape:'graphics',hud:'target',list:'list',card:'cards',outro:'cards',fx:'effects'})[readable.toLowerCase()]||'layers';
+  for(const [rule,icon] of labelRules)if(rule.test(readable))return icon;
+  if(context==='sound')return 'audio';
+  if(context==='segment')return 'film';
+  if(context==='graphic')return 'graphics';
+  if(context==='template')return 'cards';
+  return 'arrow';
+}
+
+const generatedLabels=new WeakMap();
+function actionContext(button){
+  if(button.classList.contains('segment')){
+    if(button.classList.contains('sound'))return 'sound';
+    if(button.classList.contains('title'))return 'text';
+    if(button.classList.contains('graphic')||button.classList.contains('motion')||button.classList.contains('person'))return 'graphic';
+    return 'segment';
+  }
+  if(button.closest('#fonts'))return 'font';
+  if(button.closest('#cap-modes'))return 'captions';
+  if(button.closest('#gfx'))return 'graphic';
+  return button.dataset.iconContext||'';
+}
+export function decorate(button,name){
+  if(!button||!paths[name])return;
+  const holder=button.querySelector('.preset-name')||button;
+  const old=holder.querySelector(':scope > svg.icon');
+  if(old?.dataset.actionIcon===name)return;
+  if(old)old.remove();
+  holder.insertAdjacentHTML('afterbegin',icon(name,{size:15}).replace('<svg ','<svg data-action-icon="'+name+'" '));
   button.classList.add('has-icon');
-  if (iconOnly) button.classList.add('icon-only');
+  button.dataset.actionIcon=name;
 }
-
-const tabIcons = {media:'media', titles:'titles', motion:'motion', autocut:'autocut', graphics:'graphics', generate:'generate', edit:'edit', effects:'effects', person:'layers', color:'color', audio:'audio', fusion:'fusion', deliver:'deliver'};
-const idIcons = {'new-cut':'plus', undo:'undo', export:'deliver', import:'plus', upload:'import', 'add-title':'titles', 'auto-captions':'captions', captions:'import',
-  restart:'restart', 'timeline-add':'plus', cut:'split', duplicate:'duplicate', delete:'remove', 'zoom-out':'minus', 'zoom-in':'plus', 'generate-submit':'generate', 'run-autocut':'autocut', 'add-motion':'motion', 'add-sound':'audio'};
-
-export function applyIcons(root = document) {
-  for (const button of root.querySelectorAll('[data-tab]')) if (tabIcons[button.dataset.tab]) decorate(button, tabIcons[button.dataset.tab]);
-  for (const [id, name] of Object.entries(idIcons)) decorate(root.getElementById?.(id) ?? root.querySelector('#' + id), name);
-  const spark = root.querySelector?.('#spark');
-  if (spark && !spark.firstChild) spark.innerHTML = icon('generate', {size: 16});
-  const brand = root.querySelector('.brand .logo');
-  if (brand && !brand.querySelector('svg')) { brand.innerHTML = logoMark(32); brand.classList.add('has-mark'); }
+export function enhanceButton(button){
+  if(!button?.matches?.('button, a.button'))return;
+  const label=button.textContent.trim();
+  const title=button.getAttribute('title')||'';
+  const aria=button.getAttribute('aria-label')||'';
+  const prev=generatedLabels.get(button)||{};
+  const semantic=aria&&aria!==prev.aria?aria:label||title||aria;
+  const name=iconForAction({id:button.id,tab:button.dataset.tab,tool:button.dataset.tool,preset:button.dataset.presetId,
+    previewKind:button.closest('[data-preview-kind]')?.dataset.previewKind,label:semantic,title,context:actionContext(button),explicit:button.dataset.icon});
+  const readable=(semantic.replace(/^[^\p{L}\p{N}]+/u,'')||title||({plus:'Add',minus:'Subtract',target:'Use playhead',close:'Close',play:'Play',pause:'Pause',restart:'Jump to start',undo:'Undo'})[name]||'Action').trim();
+  const iconOnly=!/[\p{L}\p{N}]/u.test(label)&&!button.querySelector('canvas');
+  if(!iconOnly&&!button.querySelector('canvas')){
+    const textNode=[...button.childNodes].find(node=>node.nodeType===3&&node.textContent.trim());
+    if(textNode){const stripped=textNode.textContent.replace(/^\s*[▶⏸✂⤢◉]\s+/u,'');if(stripped!==textNode.textContent)textNode.textContent=stripped;}
+  }
+  // Remove only legacy stand-alone glyphs. Never remove canvas or trim handles.
+  if(iconOnly&&label&&exactLabels[label]&&button.childNodes.length===1&&button.firstChild.nodeType===3)button.firstChild.remove();
+  decorate(button,name);
+  if(iconOnly)button.classList.add('icon-only');
+  else button.classList.remove('icon-only');
+  if(!aria||aria===prev.aria){if(aria!==readable)button.setAttribute('aria-label',readable);prev.aria=readable;}
+  if(!title||title===prev.title){if(title!==readable)button.setAttribute('title',readable);prev.title=readable;}
+  generatedLabels.set(button,prev);
 }
-
-export function setPlayIcon(button, playing) {
-  button.innerHTML = icon(playing ? 'pause' : 'play', {size: 18});
-  button.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+export function applyIcons(root=document){
+  for(const button of root.querySelectorAll('button, a.button'))enhanceButton(button);
+  const spark=root.querySelector('#spark');if(spark&&!spark.firstChild)spark.innerHTML=icon('generate',{size:16});
+  const brand=root.querySelector('.brand .logo');if(brand&&!brand.querySelector('svg')){brand.innerHTML=logoMark(32);brand.classList.add('has-mark');}
+}
+export function installButtonIcons(root=document){
+  installButtonMotion(root);
+  applyIcons(root);
+  if(typeof MutationObserver==='undefined')return ()=>{};
+  const observer=new MutationObserver(records=>{
+    const buttons=new Set();
+    const collect=node=>{
+      if(node.nodeType!==1)return;
+      const button=node.closest('button, a.button');if(button)buttons.add(button);
+      for(const item of node.querySelectorAll('button, a.button'))buttons.add(item);
+    };
+    for(const record of records){
+      const target=record.target.nodeType===1?record.target:record.target.parentElement;
+      const parent=target?.closest?.('button, a.button');if(parent)buttons.add(parent);
+      for(const node of record.addedNodes||[])collect(node);
+    }
+    for(const button of buttons)if(button.isConnected)enhanceButton(button);
+  });
+  observer.observe(root.documentElement||root,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['aria-label','data-icon','data-preset-id']});
+  return ()=>observer.disconnect();
+}
+export function setPlayIcon(button,playing){
+  button.setAttribute('aria-label',playing?'Pause':'Play');
+  button.setAttribute('title',playing?'Pause (Space)':'Play (Space)');
+  button.replaceChildren();
+  decorate(button,playing?'pause':'play');button.classList.add('icon-only');
 }

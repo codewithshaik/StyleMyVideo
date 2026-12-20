@@ -1,12 +1,13 @@
 // HTML shell for the project studio MCP app: a pro editor layout (media pool, source,
 // activity feed, program monitor, scopes, colour, captions, multi-track timeline).
 // The script is bundled from mcp/project-widget.js.
+import {presetGalleryCss} from './preset-gallery-css.js';
 export const projectWidgetHtml = siteUrl => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Style My Video · Studio</title><style>
 :root{color-scheme:dark;--bg:#0a0a0c;--panel:#131317;--panel2:#17171c;--panel3:#1d1d24;--line:#26262c;--line2:#34343d;--text:#f2f2f4;--dim:#8a8a94;--faint:#5a5a64;--accent:#f0e04a;--ok:#5ce08a;
 --caps:#f0e04a;--media:#4da3ff;--gfx:#a78bfa;--sfx:#ff9f43;--color:#ff6fb5;--layer:#5ce08a;--audio:#35d0c0;--razor:#c4b5fd;
 --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;font:12px/1.35 Inter,"SF Pro Display",system-ui,sans-serif;color:var(--text)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg)}button{font:inherit;color:inherit;cursor:pointer}
-.app{display:grid;grid-template-rows:40px minmax(430px,auto) auto auto 22px;gap:6px;padding:6px;min-width:0}
+.app{display:grid;grid-template-rows:40px minmax(430px,auto) auto auto auto 22px;gap:6px;padding:6px;min-width:0}
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 10px}
 .brand{display:flex;align-items:center;gap:12px}.brand b{font-weight:900;letter-spacing:-.03em}.brand b i{color:var(--accent);font-style:normal}
 .menu{display:flex;gap:2px}.menu button{background:none;border:0;color:var(--dim);padding:5px 7px;border-radius:6px;font-size:11px}.menu button:hover,.menu button.on{color:var(--text);background:var(--panel3)}
@@ -63,7 +64,7 @@ fieldset{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding
 .run-row{grid-column:1/-1;display:flex;gap:6px;align-items:center}.result{background:#0d0d10;border:1px solid var(--line);border-radius:8px;padding:8px;font:10.5px/1.5 var(--mono);color:#cfd3c4;white-space:pre-wrap;overflow:auto;max-height:300px;margin:0}.result-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 @media(max-width:900px){.dock-body{grid-template-columns:1fr}}
 @media(max-width:900px){.main{grid-template-columns:1fr 1fr}.main .col:nth-child(3){grid-row:1/3;grid-column:2}}
-</style></head><body><div class="app">
+${presetGalleryCss}</style></head><body><div class="app">
 <header class="top"><div class="brand"><b>style<i>my</i>video studio</b><nav class="menu" id="menu"><button data-focus="pool">File</button><button data-focus="source">Edit</button><button data-focus="source">Clip</button><button data-focus="color">Color</button><button data-focus="captions">Captions</button><button data-focus="loud">Audio</button><button data-focus="feed">Agents</button></nav></div>
 <div class="title"><b id="name">No project yet</b><small id="sub">waiting for Claude</small></div>
 <div class="actions"><span class="live"><i></i><span id="tools-live">14 tools live</span></span><button class="btn" id="copy" disabled>Copy</button><button class="btn" id="full">⤢ Fullscreen</button><button class="btn" id="open">Open editor</button><button class="btn primary" id="export" disabled>Export .smv.json</button></div></header>
@@ -87,7 +88,7 @@ fieldset{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding
 </main>
 <section class="timeline"><div class="transport"><span class="tc" id="tc">00:00:00:00</span><span id="dur">/ 00:00:00:00</span><button class="btn" id="play">▶ Play</button><button class="btn" id="split" disabled>✂ Split at playhead</button><span class="spacer"></span><span>SNAP ● RIPPLE ●</span><span id="res">1080×1920 · 30p</span><button class="btn" id="undo" disabled>Undo</button></div>
  <div class="tracks" id="tracks"><div class="empty" style="grid-column:1/3">Ask Claude to create or edit a project. Its tracks appear here.</div></div></section>
-<section class="dock" id="dock"><div class="ph"><b>Tool dock · every MCP tool</b><small id="dock-count">loading tools…</small></div><div class="tabs" id="tabs"></div>
+<section class="panel" id="animated-presets"><div class="ph"><b>Animated presets</b><small id="preset-target">Select a clip or apply to all clips</small></div><div style="padding:8px"><details class="preset-section"><summary>Clip effects</summary><div id="project-effect-gallery"></div></details><details class="preset-section"><summary>Film grades</summary><div id="project-grade-gallery"></div></details></div></section><section class="dock" id="dock"><div class="ph"><b>Tool dock · every MCP tool</b><small id="dock-count">loading tools…</small></div><div class="tabs" id="tabs"></div>
  <div class="dock-body"><form class="form" id="form" autocomplete="off"></form><div><pre class="result" id="result">Pick a tool above. Each one has a form for all of its options.</pre><div class="result-actions" id="result-actions"></div></div></div></section>
 <footer class="status"><span id="status">ready</span><span>style my video · mcp studio</span></footer>
-</div><script type="module" src="${siteUrl}/mcp-project-widget.js"></script></body></html>`;
+</div><script type="module" src="${siteUrl}/mcp-project-widget.js?v=3"></script></body></html>`;

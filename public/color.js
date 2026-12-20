@@ -65,6 +65,7 @@ function setup(){
   uniform sampler2D uImage;
   uniform sampler3D uLut;
   uniform bool uHasLut;
+  uniform int uFilm;
   uniform float uExposure,uContrast,uPivot,uSaturation,uVibrance,uHue,uTemperature,uTint,uLift,uGamma,uGain;
   uniform float uLiftTint,uGammaTint,uGainTint,uLutAmount;
   uniform vec3 uLiftColor,uGammaColor,uGainColor,uDomainMin,uDomainMax;
@@ -100,6 +101,8 @@ function setup(){
       vec3 coordinate=clamp((c-uDomainMin)/max(uDomainMax-uDomainMin,vec3(.0001)),0.0,1.0);
       c=mix(c,texture(uLut,coordinate).rgb,uLutAmount);
     }
+    if(uFilm==1 && original.r>.45 && original.r>original.b*1.55 && original.r>original.g*.95)c=original.rgb;
+    if(uFilm==2)c+=vec3((fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.043);
     outColor=vec4(clamp(c,0.0,1.0),original.a);
   }`;
   program=gl.createProgram();
@@ -116,7 +119,7 @@ function setup(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   uniforms={};
-  for(const name of ['uImage','uLut','uHasLut','uExposure','uContrast','uPivot','uSaturation','uVibrance','uHue','uTemperature','uTint','uLift','uGamma','uGain','uLiftTint','uGammaTint','uGainTint','uLutAmount','uLiftColor','uGammaColor','uGainColor','uDomainMin','uDomainMax'])uniforms[name]=gl.getUniformLocation(program,name);
+  for(const name of ['uFilm','uImage','uLut','uHasLut','uExposure','uContrast','uPivot','uSaturation','uVibrance','uHue','uTemperature','uTint','uLift','uGamma','uGain','uLiftTint','uGammaTint','uGainTint','uLutAmount','uLiftColor','uGammaColor','uGainColor','uDomainMin','uDomainMax'])uniforms[name]=gl.getUniformLocation(program,name);
 }
 function rgb(hex,fallback){
   const value=String(hex||'').match(/^#?([\da-f]{6})$/i)?.[1];
@@ -164,6 +167,7 @@ export function paintColorGrade(ctx,grade){
     for(const [key,uniform,fallback] of [['liftColor','uLiftColor',[.5,.5,.5]],['gammaColor','uGammaColor',[.5,.5,.5]],['gainColor','uGainColor',[1,1,1]]])gl.uniform3fv(uniforms[uniform],rgb(grade[key],fallback));
     gl.uniform3fv(uniforms.uDomainMin,cube?.domainMin||[0,0,0]);
     gl.uniform3fv(uniforms.uDomainMax,cube?.domainMax||[1,1,1]);
+    gl.uniform1i(uniforms.uFilm,grade.film==='Sin City'?1:grade.film==='Her'?2:0);
     gl.drawArrays(gl.TRIANGLES,0,3);
     ctx.clearRect(0,0,width,height);ctx.drawImage(surface,0,0,width,height);
     gradeError=undefined;
@@ -208,7 +212,25 @@ function transform(color,grade,cube){
     };
     c=c.map((value,channel)=>mix(value,sample(channel),clamp(grade.lutAmount)));
   }
+  if(grade.film==='Sin City'&&color[0]>.45&&color[0]>color[2]*1.55&&color[0]>color[1]*.95)return color;
   return c.map(value=>clamp(value));
+}
+
+// CPU thumbnail transform uses the same color maths as LUT export, without
+// borrowing the editor's WebGL context or changing the active grade.
+export function previewGradePixels(image,grade){
+  const pixels=image.data,cache=new Map();
+  for(let i=0;i<pixels.length;i+=4){
+    const key=(pixels[i]<<16)|(pixels[i+1]<<8)|pixels[i+2];
+    let mapped=cache.get(key);
+    if(!mapped){
+      mapped=transform([pixels[i]/255,pixels[i+1]/255,pixels[i+2]/255],grade,null);
+      cache.set(key,mapped);
+    }
+    const grain=grade.film==='Her'?((Math.sin(i*12.9898)*43758.5453)%1)*.021:0;
+    for(let j=0;j<3;j++)pixels[i+j]=Math.round(clamp(mapped[j]+grain)*255);
+  }
+  return image;
 }
 
 export function bakeCube(grade,cube,size=17){
@@ -243,3 +265,22 @@ export function drawRgbScope(target,source){
   }
   ctx.globalAlpha=1;
 }
+
+// Creative interpretations, independent of external LUTs.
+export const filmGrades=[
+  ['Blade Runner 2049',.79,1.33,1.16,'#087782','#ff9922'],
+  ['La La Land',.12,1.09,1.5,'#3547b9','#ffbb88'],
+  ['The Godfather',.42,1.48,.69,'#563819','#da993f'],
+  ['The Matrix',-.08,1.39,.78,'#194f2c','#49b755'],
+  ['Dune',.38,1.22,.48,'#494340','#d8a562'],
+  ['Joker',-.09,1.24,1.08,'#631a74','#80ae42'],
+  ['Mad Max: Fury Road',.25,1.36,1.66,'#009ca8','#fc8a24'],
+  ['Amélie',.27,1.18,1.46,'#566918','#eabe48'],
+  ['Her',.19,.88,.98,'#cb6876','#ff9399'],
+  ['Moonlight',-.39,1.27,1.22,'#005891','#ad588e'],
+  ['Barbie',.06,.97,1.53,'#d968b1','#ff79bc'],
+  ['The Grand Budapest Hotel',.13,.84,1.05,'#77bfb3','#ffa4a4'],
+  ['The Lighthouse',0,1.54,0,'#808080','#808080'],
+  ['Sin City',0,1.85,0,'#808080','#808080'],
+  ['Chungking Express',.15,1.39,1.45,'#945212','#55ab53'],
+].map(([name,temperature,contrast,saturation,liftColor,gammaColor])=>[name,{...neutral,film:name,temperature,contrast,saturation,liftColor,gammaColor,liftTint:.42,gammaTint:.34}]);

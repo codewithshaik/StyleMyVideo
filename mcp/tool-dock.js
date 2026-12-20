@@ -179,12 +179,16 @@ export function installDock({app, el, readResult, state, apply, log, status}) {
     let args;
     try { args = collect(); } catch (error) { result.textContent = error.message; return; }
     if ('project' in (current.inputSchema?.properties || {})) args.project = state.file();
-    status('working · ' + current.name);
+    const toolName=current.name, submit=form.querySelector('button[type=submit]');
+    if(submit?.disabled)return;
+    if(submit){submit.disabled=true;submit.setAttribute('aria-busy','true');}
+    status('working · ' + toolName);
     try {
-      const response = await app.callServerTool({name:current.name, arguments:args});
+      const response = await app.callServerTool({name:toolName, arguments:args});
       if (response?.isError) throw new Error(response.content?.[0]?.text || 'The tool failed.');
-      show(current.name, readResult(response), args);
-    } catch (error) { result.textContent = '✕ ' + (error.message || error); status(error.message || String(error), true); log(current.name, '✕ ' + (error.message || error)); }
+      show(toolName, readResult(response), args);
+    } catch (error) { result.textContent = '✕ ' + (error.message || error); status(error.message || String(error), true); log(toolName, '✕ ' + (error.message || error)); }
+    finally{if(submit){submit.disabled=false;submit.removeAttribute('aria-busy');}}
   });
 
   function show(name, data, args) {
@@ -208,6 +212,11 @@ export function installDock({app, el, readResult, state, apply, log, status}) {
         if (looks.includes(recipe.style.id)) await run('apply_project_style', {action:'auto_edit', look:recipe.style.id, sounds:recipe.sound.addCues, tracking:recipe.subject.followHead});
         await run('edit_person_tracking', {clipId:'all', headTracking:recipe.subject.followHead ? 'captions' : 'off', isolatePerson:recipe.subject.separateForegroundLayer, subtitleAnimation:recipe.subtitles.animation});
         await run('edit_project_settings', {ratio:recipe.aspectRatio});
+        // Apply the renderer-native effect and grade as part of the recipe.
+        const p=recipe.presets||{};
+        const options=Object.fromEntries([['effect',p.clipEffect],['gradePreset',p.colorGrade],['effectText',p.effectText],
+          ['effectStart',p.effectStart],['effectDuration',p.effectDuration],['effectWord',p.effectWord]].filter(([,value])=>value!==undefined));
+        if(Object.keys(options).length)await run('edit_clip_look',{clipId:'all',...options});
       });
     }
     if (name === 'list_style_catalog' || name === 'get_editor_guide') button('Copy JSON', () => navigator.clipboard?.writeText(JSON.stringify(data, null, 2)));

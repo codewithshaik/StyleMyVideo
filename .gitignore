@@ -5,3 +5,6 @@ node_modules/
 dist/
 .vercel
 .env*
+
+# Private, independently versioned creative skill snapshots and generated index.
+.external-libraries/

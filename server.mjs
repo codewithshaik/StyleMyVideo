@@ -8,7 +8,6 @@ import {build} from 'esbuild';
 import {localEngineReady,startLocalJob} from './local-engine.mjs';
 import {transcribe} from './captions.mjs';
 import {loadAssetLibrary,resolveAssetFile,resolveLicenseEvidence,assetContentType} from './asset-library.mjs';
-import mcpHandler from './api/mcp.js';
 
 const model = {id:'wan2.5-text-to-video-fast',name:'Wan 2.5 Fast'};
 const key = process.env.MUAPI_API_KEY?.trim();
@@ -20,6 +19,9 @@ const port = Number(process.env.PORT || 4173);
 const bindHost='127.0.0.1';
 const host=process.env.STYLE_MY_VIDEO_HOST==='localhost'?'localhost':bindHost;
 const origin = 'http://' + host + ':' + port;
+// A local MCP session must load the local widget and editor, not the deployed app.
+process.env.MCP_PUBLIC_SITE_URL ||= origin;
+const {default:mcpHandler}=await import('./api/mcp.js');
 let assetLibrary;
 try {
   assetLibrary=await loadAssetLibrary(process.env.STYLE_MY_VIDEO_ASSET_LIBRARY);
@@ -39,7 +41,7 @@ await build({
   outfile:new URL('./.runtime/deliver-engine.js',import.meta.url).pathname,
   bundle:true,format:'esm',platform:'browser',target:'es2022',
 });
-// MCP app scripts, served the same way the static build publishes them.
+
 const mcpWidgets={'/mcp-widget.js':'widget','/mcp-project-widget.js':'project-widget'};
 for(const name of Object.values(mcpWidgets))await build({
   entryPoints:[new URL(`./mcp/${name}.js`,import.meta.url).pathname],
@@ -187,14 +189,14 @@ const server = createServer(async (req,res) => {
       }
       res.writeHead(200,headers);return await pipeline(createReadStream(filePath),res);
     }
-    if (pathname === '/vendor/elah-engine.js' && req.method === 'GET') {
-      const content=await readFile(new URL('./.runtime/elah-engine.js',import.meta.url));
-      res.writeHead(200,{'Content-Type':types['.js'],'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
-      return res.end(content);
-    }
     if (mcpWidgets[pathname] && req.method === 'GET') {
       const content=await readFile(new URL(`./.runtime/mcp-${mcpWidgets[pathname]}.js`,import.meta.url));
       res.writeHead(200,{'Content-Type':types['.js'],'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Access-Control-Allow-Origin':'*'});
+      return res.end(content);
+    }
+    if (pathname === '/vendor/elah-engine.js' && req.method === 'GET') {
+      const content=await readFile(new URL('./.runtime/elah-engine.js',import.meta.url));
+      res.writeHead(200,{'Content-Type':types['.js'],'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
       return res.end(content);
     }
     if (pathname === '/vendor/deliver-engine.js' && req.method === 'GET') {

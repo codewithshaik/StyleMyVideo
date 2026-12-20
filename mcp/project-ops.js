@@ -8,7 +8,7 @@ import {createLayer, defaultLayout} from '../public/layers.js';
 import {presetStyle, defaultTextStyle} from '../public/kinetic.js';
 import {setKey} from '../public/keyframes.js';
 import {defaultMask} from '../public/masks.js';
-import {defaultColorGrade} from '../public/color.js';
+import {defaultColorGrade,filmGrades} from '../public/color.js';
 import {lookDefaults} from '../public/clipfx.js';
 import {builtInTemplates, applyTemplate} from '../public/templates.js';
 import {planAutoCut, frameLooks} from '../public/autocut.js';
@@ -23,6 +23,7 @@ const round = value => Math.round(value * 1000) / 1000;
 const fail = message => { throw new Error(message); };
 
 export const gradePresets = {
+  ...Object.fromEntries(filmGrades.map(([name,grade])=>[name,()=>({...grade})])),
   neutral: () => defaultColorGrade(),
   warm: () => ({...defaultColorGrade(), temperature:.24, contrast:1.08, saturation:.96, liftColor:'#ffd6a1', liftTint:.18}),
   teal: () => ({...defaultColorGrade(), contrast:1.12, saturation:1.08, liftColor:'#80d8d0', liftTint:.24, gainColor:'#ffd4a1', gainTint:.08}),
@@ -217,9 +218,12 @@ export function editClipLook(project, args) {
   const clips = targetClips(project, args.clipId);
   const done = [];
   for (const clip of clips) {
-    if (args.effect !== undefined) { clip.effect = args.effect; delete clip.effectText; delete clip.effectBackground; }
+    if (args.effect !== undefined) { clip.effect = args.effect; delete clip.effectText; delete clip.effectBackground; delete clip.effectStart; delete clip.effectDuration; delete clip.effectWord; }
     if (args.effectText !== undefined) clip.effectText = args.effectText;
     if (args.effectBackground !== undefined) clip.effectBackground = args.effectBackground;
+    if(args.effectStart!==undefined){if(args.effectStart>=clip.length)fail('Effect start is outside the clip.');clip.effectStart=args.effectStart;}
+    if(args.effectDuration!==undefined)clip.effectDuration=args.effectDuration;
+    if(args.effectWord!==undefined){if(clip.effect!=='blackout')fail('Word triggers require Blackout.');clip.effectWord=args.effectWord.trim();}
     if (args.looks) {
       clip.looks = args.looks.map(look => ({amount:.5, ...lookDefaults[look.id], ...clean(look)}));
       if (!clip.looks.length) delete clip.looks;
@@ -238,7 +242,7 @@ export function editClipLook(project, args) {
     if (args.frameStyle !== undefined) clip.frameStyle = args.frameStyle;
     if (args.frameBackground !== undefined) clip.frameBackground = args.frameBackground;
   }
-  for (const key of ['effect', 'looks', 'transition', 'mask', 'transform', 'transformKeyframe', 'gradePreset', 'grade', 'resetGrade', 'frameStyle']) if (args[key] !== undefined) done.push(key);
+  for (const key of ['effect','effectText','effectBackground','effectStart','effectDuration','effectWord', 'looks', 'transition', 'mask', 'transform', 'transformKeyframe', 'clearTransformKeyframes','gradePreset', 'grade', 'resetGrade', 'frameStyle','frameBackground']) if (args[key] !== undefined) done.push(key);
   if (!done.length) fail('Nothing to change: pass at least one of effect, looks, transition, mask, transform, transformKeyframe, gradePreset, grade, frameStyle.');
   return `Updated ${done.join(', ')} on ${clips.length} clip${clips.length === 1 ? '' : 's'}.`;
 }

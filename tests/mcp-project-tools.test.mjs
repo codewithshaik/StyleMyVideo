@@ -76,3 +76,23 @@ test('project tools explain bad input instead of throwing',async()=>{
   const missing=await call('inspect_project',{project:''});
   assert.equal(missing.isError,true);
 });
+
+test('clip look tool applies all film presets, clip effects and word-trigger timing to supplied project data',async()=>{
+  const {effects}=await import('../public/effects.js');const {filmGrades}=await import('../public/color.js');
+  let r=await ok('create_project',{name:'FX test'});
+  r=await ok('edit_timeline',{project:r.project,action:'add_media',assetId:'shot',assetName:'shot.mp4',kind:'video',duration:5});
+  const project=r.project,id=r.summary.clips[0].id;
+  for(const {id:effect} of effects){
+    const result=await ok('edit_clip_look',{project,clipId:id,effect});
+    assert.equal(parseProject(result.project).clips[0].effect,effect);
+  }
+  for(const [name,grade] of filmGrades){
+    const result=await ok('edit_clip_look',{project,clipId:id,gradePreset:name});
+    assert.deepEqual(parseProject(result.project).clips[0].grade,grade);
+  }
+  const triggered=await ok('edit_clip_look',{project,clipId:id,effect:'blackout',effectStart:1,effectDuration:.5,effectWord:'secret',gradePreset:'Sin City'});
+  const clip=parseProject(triggered.project).clips[0];assert.equal(clip.effectWord,'secret');assert.equal(clip.effectDuration,.5);assert.equal(clip.grade.film,'Sin City');
+  const next=await ok('edit_clip_look',{project:triggered.project,clipId:id,effect:'orbit'});
+  assert.equal(parseProject(next.project).clips[0].effectWord,undefined);
+  assert.equal(parseProject(project).clips[0].effect,undefined);
+});

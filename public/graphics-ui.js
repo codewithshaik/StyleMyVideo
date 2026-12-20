@@ -59,7 +59,7 @@ export function installGraphicsUI(api) {
     body.append(el('h3', {textContent:'One-click style templates'}));
     const templates = el('div', {className:'graphics-grid'});
     for (const template of [...builtInTemplates, ...userTemplates()]) {
-      templates.append(el('button', {textContent:template.name + (template.user ? ' ★' : ''), title:template.description || 'Your saved template', 'aria-pressed':String(api.project.style === template.id), onclick:() => useTemplate(template)}));
+      templates.append(el('button', {textContent:template.name + (template.user ? ' ★' : ''), title:template.description || 'Your saved template', 'data-icon-context':'template', 'aria-pressed':String(api.project.style === template.id), onclick:() => useTemplate(template)}));
     }
     body.append(templates);
     const saveRow = el('div', {className:'graphics-grid'});
@@ -73,12 +73,12 @@ export function installGraphicsUI(api) {
 
     body.append(el('h3', {textContent:'Add a layer at the playhead'}));
     const grid = el('div', {className:'graphics-grid'});
-    for (const [type, name] of layerTypes) grid.append(el('button', {textContent:name, onclick:() => add(type)}));
+    for (const [type, name] of layerTypes) grid.append(el('button', {textContent:name, 'data-icon-context':'layer','data-icon':({text:'text',image:'image',video:'film',shape:'graphics',hud:'target',list:'list',card:'cards',outro:'cards',fx:'effects'})[type]||'layers', onclick:() => add(type)}));
     body.append(grid);
 
     body.append(el('h3', {textContent:'Text styles'}));
     const textGrid = el('div', {className:'graphics-grid'});
-    for (const preset of textPresets) textGrid.append(el('button', {textContent:preset.name, onclick:() => add('text', {style:presetStyle(preset.id), name:preset.name})}));
+    for (const preset of textPresets) textGrid.append(el('button', {textContent:preset.name, 'data-icon-context':'text', onclick:() => add('text', {style:presetStyle(preset.id), name:preset.name})}));
     body.append(textGrid);
 
     body.append(el('h3', {textContent:'Quick looks'}));
