@@ -1751,7 +1751,9 @@ function refresh() {
 }
 async function importAsset(blob, name, {place=true}={}) {
   const kind = blob.type.startsWith('video/') ? 'video' : blob.type.startsWith('audio/') || /\.(?:mp3|wav|m4a|aac|ogg|flac)$/i.test(name) ? 'audio' : 'image';
-  const id = crypto.randomUUID();
+  // A project built elsewhere (for example by the MCP tools) names media it expects; reuse that id so its clips link up.
+  const waiting = [...project.clips, ...sounds(), ...graphics()].find(item => item.asset && item.assetName === name && !assets.has(item.asset));
+  const id = waiting?.asset || crypto.randomUUID();
   const url = URL.createObjectURL(blob);
   const asset = {id, url, kind, name, duration:5};
   try {
@@ -1761,6 +1763,7 @@ async function importAsset(blob, name, {place=true}={}) {
     if (db) await stored('readwrite', store => store.put({id, blob, kind, name, duration:asset.duration},'asset:' + id));
     assets.set(id, asset);
     renderAssets();
+    if (waiting) { refresh(); draw(); report(name + ' linked to the clips that were waiting for it.'); return asset; }
     if (!place) return asset;
     if (kind === 'audio') addAudioCue(asset); else append(asset);
   } catch (error) {

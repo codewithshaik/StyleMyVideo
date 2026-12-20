@@ -39,6 +39,13 @@ await build({
   outfile:new URL('./.runtime/deliver-engine.js',import.meta.url).pathname,
   bundle:true,format:'esm',platform:'browser',target:'es2022',
 });
+// MCP app scripts, served the same way the static build publishes them.
+const mcpWidgets={'/mcp-widget.js':'widget','/mcp-project-widget.js':'project-widget'};
+for(const name of Object.values(mcpWidgets))await build({
+  entryPoints:[new URL(`./mcp/${name}.js`,import.meta.url).pathname],
+  outfile:new URL(`./.runtime/mcp-${name}.js`,import.meta.url).pathname,
+  bundle:true,format:'esm',platform:'browser',target:'es2022',
+});
 
 class RequestError extends Error {
   constructor(status, message) {
@@ -183,6 +190,11 @@ const server = createServer(async (req,res) => {
     if (pathname === '/vendor/elah-engine.js' && req.method === 'GET') {
       const content=await readFile(new URL('./.runtime/elah-engine.js',import.meta.url));
       res.writeHead(200,{'Content-Type':types['.js'],'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+      return res.end(content);
+    }
+    if (mcpWidgets[pathname] && req.method === 'GET') {
+      const content=await readFile(new URL(`./.runtime/mcp-${mcpWidgets[pathname]}.js`,import.meta.url));
+      res.writeHead(200,{'Content-Type':types['.js'],'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Access-Control-Allow-Origin':'*'});
       return res.end(content);
     }
     if (pathname === '/vendor/deliver-engine.js' && req.method === 'GET') {

@@ -10,6 +10,8 @@ import {transitionKinds} from '../public/transitions.js';
 import {maskShapes} from '../public/masks.js';
 import {textPresets} from '../public/kinetic.js';
 import {effects as clipEffects} from '../public/effects.js';
+import {registerProjectTools,editorCatalog,projectUri} from '../mcp/project-tools.js';
+import {projectWidgetHtml} from '../mcp/project-widget-html.js';
 
 const siteUrl=(process.env.MCP_PUBLIC_SITE_URL||'https://stylemyvideo.vercel.app').replace(/\/$/,'');
 const resourceUri='ui://style-my-video/edit-builder.html';
@@ -25,6 +27,7 @@ const styles={
   frameTransitions:pairs(frameTransitions),
   captions:{animations:pairs(captionStyles),designs:pairs(captionDesigns),textPresets:pairs(textPresets)},
   transitions:pairs(transitionKinds),masks:pairs(maskShapes),
+  editor:editorCatalog,
   layers:{types:pairs(layerTypes),bands:pairs(layerBands),entryAnimations:pairs(enterPresets),exitAnimations:pairs(exitPresets),shapes:pairs(shapeKinds),overlays:pairs(fxKinds),deviceFrames:pairs(deviceFrames)},
 };
 const styleIds=[...new Set([...editLooks,...motionStyles,...frameLooks].map(([id])=>id))];
@@ -40,9 +43,15 @@ function registerTools(server){
     _meta:{ui:{domain:appDomain,prefersBorder:true,csp:{resourceDomains:[siteUrl],connectDomains:[siteUrl],frameDomains:[],baseUriDomains:[]}}},
   }]}));
 
+  registerAppResource(server,'Style My Video project studio',projectUri,{description:'Shows the edited project timeline and lets the user keep editing it.'},async()=>({contents:[{
+    uri:projectUri,mimeType:RESOURCE_MIME_TYPE,text:projectWidgetHtml(siteUrl),
+    _meta:{ui:{domain:appDomain,prefersBorder:true,csp:{resourceDomains:[siteUrl],connectDomains:[siteUrl],frameDomains:[],baseUriDomains:[]}}},
+  }]}));
+  registerProjectTools(server);
+
   server.registerTool('list_style_catalog',{
     title:'List video editing styles',description:'Lists the editing, subtitle, motion graphic, sound, transition, mask and layer options that Style My Video currently supports.',
-    inputSchema:z.object({category:z.enum(['all','automaticEdits','motionGraphics','soundEffects','soundCategories','clipEffects','frameDesigns','frameTransitions','captions','transitions','masks','layers']).default('all')}),
+    inputSchema:z.object({category:z.enum(['all','editor','automaticEdits','motionGraphics','soundEffects','soundCategories','clipEffects','frameDesigns','frameTransitions','captions','transitions','masks','layers']).default('all')}),
     annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},
   },async({category})=>{
     const result=category==='all'?styles:{[category]:styles[category]};
@@ -55,7 +64,10 @@ function registerTools(server){
   },async()=>{
     const guide={editorUrl:`${siteUrl}/studio.html`,projectFormat:'style-my-video-project v1',workflow:['Import clips and audio.','Set the project ratio and apply an automatic edit look.','Add word-timed captions, then choose animation, design, font and position.','Use Layers to isolate a person, follow the head, place text behind the person, and style the background.','Fine-tune clip trims, transitions, effects, keyframes, color grade, LUTs and audio.','Export from the Deliver panel; rendering uses the browser device.'],
       available:{timeline:['split','trim','reorder','duplicate','delete','zoom','ruler seek'],tracking:['face detection','manual face selection','head lock','subtitle follow'],compositing:['person matte','background replace or blur','foreground and background layers','shape and text masks'],color:['exposure','contrast','saturation','temperature','tint','3D LUT import and export'],audio:['SFX cues','gain','pan','fades','ducking','onset detection'],export:['MP4 where browser and codec support it; WebM fallback',"render happens on the user's device"]},
-      boundaries:['The connector cannot see or edit a local project file until the user opens and imports it.','The MCP tools are read-only: recipe generation returns JSON and never changes a project or uploads media.','Local creative assets stay on the editor host machine unless that host publishes a licensed catalog.','build_reel_from_script paces and styles a script you already wrote; it does not research a topic, write the script, synthesize speech, or generate images or a consistent character — those stay the calling agent’s job.']};
+      projectEditing:{how:'Get the project from the editor (Graphics → Save project file, or styleMyVideo.exportProject() in the browser console), pass it as "project" to the edit tools, and chain each result\'s project into the next call. The user opens the final project with Graphics → Open project file, or styleMyVideo.loadProject(project).',
+        tools:{inspect_project:'see every id',create_project:'start empty',edit_timeline:'add media, split, trim, move, duplicate, delete, speed, freeze, mute',edit_clip_look:'effects, looks, transitions, masks, transform keyframes, colour grade, frame design',edit_person_tracking:'person cut-out, background, head tracking, subtitle follow, halo',edit_text_and_captions:'titles, motion text, frame cards, captions, SRT, word timing, subtitle style',edit_layers:'graphic layers, quick looks, keyframes',edit_audio:'SFX, mix, fades, ducking, master, outro sting, beat sync, silence settings',apply_project_style:'auto edit, templates, brand kit, layout, interview motion, script to motion beats',edit_project_settings:'name, ratio, safe zones, export settings'},
+        editorOnly:['Importing media files and fonts','Transcribing speech into captions (runs Whisper on the user\'s device)','Detecting audio onsets and finding silences (needs the audio)','Computing the person matte, picking a face, making stickers from a frame','Importing a .cube LUT file and exporting a grade as .cube','Playing the preview and rendering the export','Generating new clips with AI models','Saving templates and the brand kit in the browser','Undo history']},
+      boundaries:['The connector cannot see the user\'s media or their open editor: it edits the project file the user gives it and returns the result.','The MCP tools are read-only toward the user\'s machine: they return JSON and never upload media or change anything until the user opens the returned project.','Local creative assets stay on the editor host machine unless that host publishes a licensed catalog.','build_reel_from_script paces and styles a script you already wrote; it does not research a topic, write the script, synthesize speech, or generate images or a consistent character — those stay the calling agent’s job.']};
     return{content:[{type:'text',text:JSON.stringify(guide,null,2)}],structuredContent:guide};
   });
 
