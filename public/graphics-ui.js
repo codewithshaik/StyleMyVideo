@@ -5,6 +5,7 @@ import {fontOptions} from './fonts.js';
 import {easingNames, setKey, sampleTrack} from './keyframes.js';
 import {maskShapes, defaultMask} from './masks.js';
 import {builtInTemplates, applyTemplate, captureTemplate} from './templates.js';
+import {icon} from './icons.js';
 import {exportProject, parseProject, missingAssets, applyBrand, defaultBrand} from './project-io.js';
 
 const el = (tag, props = {}, ...children) => {
@@ -23,7 +24,7 @@ export function installGraphicsUI(api) {
   button.dataset.tab = 'graphics';
   nav.append(button);
   const panel = el('div', {id:'graphics', hidden:true});
-  panel.append(el('div', {className:'panel-heading'}, el('h2', {textContent:'Graphics, subtitles and layouts'})));
+  panel.append(el('div', {className:'panel-heading'}, el('h2', {textContent:'Graphics & titles'})));
   const body = el('div', {className:'graphics-panel'});
   panel.append(body);
   document.querySelector('.library').append(panel);
@@ -54,15 +55,33 @@ export function installGraphicsUI(api) {
     api.report(`${template.name} applied. Every part is editable, and Undo restores the previous look.`);
   }
 
+  const openSections = new Map([['Add a layer at the playhead',true]]);
+  const sectionIcons={'One-click style templates':'cards','Add a layer at the playhead':'layers','Text styles':'text','Quick looks':'effects','Subtitle style for all captions':'captions','Frame layout':'fullscreen','Brand kit':'user','Project file':'folder'};
+  function organizeLibrary(){
+    let content;
+    for(const node of [...body.children]){
+      if(node.tagName==='H3'){
+        const title=node.textContent;
+        const detail=el('details',{className:'library-section',open:openSections.get(title)??false});
+        const summary=el('summary',{},el('span',{className:'section-symbol'}),el('span',{textContent:title}),el('span',{className:'section-chevron','aria-hidden':'true'}));
+        summary.firstElementChild.innerHTML=icon(sectionIcons[title]||'graphics',{size:17});
+        content=el('div',{className:'library-section-body'});
+        detail.append(summary,content);detail.ontoggle=()=>openSections.set(title,detail.open);node.replaceWith(detail);
+      }else if(content)content.append(node);
+    }
+  }
   function renderLibrary() {
+    for(const detail of body.querySelectorAll('details.library-section'))openSections.set(detail.querySelector('summary span:nth-child(2)').textContent,detail.open);
     body.replaceChildren();
     body.append(el('h3', {textContent:'One-click style templates'}));
-    const templates = el('div', {className:'graphics-grid'});
+    const templates = el('div', {className:'graphics-grid template-grid'});
     for (const template of [...builtInTemplates, ...userTemplates()]) {
-      templates.append(el('button', {textContent:template.name + (template.user ? ' ★' : ''), title:template.description || 'Your saved template', 'data-icon-context':'template', 'aria-pressed':String(api.project.style === template.id), onclick:() => useTemplate(template)}));
+      const tile=el('button',{className:'graphic-tile',title:template.description||'Your saved template','data-icon':'cards','aria-label':template.name,'aria-pressed':String(api.project.style===template.id),onclick:()=>useTemplate(template)});
+      const visual=el('span',{className:'template-art','data-template':template.id,'aria-hidden':'true'},el('i'),el('i'),el('b',{textContent:({'showcase':'BEFORE / AFTER','raw-vs-edit':'RAW / EDIT','explainer':'EXPLAIN','kinetic-poster':'KINETIC','red-studio':'INTERVIEW','pop-poster':'POP','clean-podcast':'PODCAST'})[template.id]||'STYLE'}));
+      tile.append(visual,el('span',{className:'tile-label',textContent:template.name+(template.user?' ★':'')}));templates.append(tile);
     }
     body.append(templates);
-    const saveRow = el('div', {className:'graphics-grid'});
+    const saveRow = el('div', {className:'graphics-actions'});
     saveRow.append(el('button', {textContent:'Save this look as a template', onclick:() => {
       const name = `My look ${userTemplates().length + 1}`;
       storeTemplates([...userTemplates(), captureTemplate(api.project, name)]);
@@ -72,17 +91,20 @@ export function installGraphicsUI(api) {
     body.append(saveRow);
 
     body.append(el('h3', {textContent:'Add a layer at the playhead'}));
-    const grid = el('div', {className:'graphics-grid'});
+    const grid = el('div', {className:'graphics-grid layer-grid'});
     for (const [type, name] of layerTypes) grid.append(el('button', {textContent:name, 'data-icon-context':'layer','data-icon':({text:'text',image:'image',video:'film',shape:'graphics',hud:'target',list:'list',card:'cards',outro:'cards',fx:'effects'})[type]||'layers', onclick:() => add(type)}));
     body.append(grid);
 
     body.append(el('h3', {textContent:'Text styles'}));
-    const textGrid = el('div', {className:'graphics-grid'});
-    for (const preset of textPresets) textGrid.append(el('button', {textContent:preset.name, 'data-icon-context':'text', onclick:() => add('text', {style:presetStyle(preset.id), name:preset.name})}));
+    const textGrid = el('div', {className:'graphics-grid text-preview-grid'});
+    for (const preset of textPresets){
+      const tile=el('button',{className:'graphic-tile','data-icon':'text','aria-label':preset.name,onclick:()=>add('text',{style:presetStyle(preset.id),name:preset.name})});
+      tile.append(el('span',{className:'type-art','data-style':preset.id,'aria-hidden':'true'},el('strong',{textContent:'Make it'}),el('em',{textContent:'MOVE'})),el('span',{className:'tile-label',textContent:preset.name}));textGrid.append(tile);
+    }
     body.append(textGrid);
 
     body.append(el('h3', {textContent:'Quick looks'}));
-    const looks = el('div', {className:'graphics-grid'});
+    const looks = el('div', {className:'graphics-grid quick-grid'});
     const quick = [
       ['Face tracking brackets', () => add('hud', {style:'brackets', color:'#ffd84a', length:2})],
       ['Tracker box + handles', () => add('hud', {style:'box-handles', color:'#ffffff', readout:false, length:2})],
@@ -158,7 +180,7 @@ export function installGraphicsUI(api) {
 
     // Project file: backup, move between devices, or edit with scripts and AI agents.
     body.append(el('h3', {textContent:'Project file'}));
-    const fileRow = el('div', {className:'graphics-grid'});
+    const fileRow = el('div', {className:'graphics-actions'});
     const picker = el('input', {type:'file', accept:'.json,application/json', hidden:true});
     picker.onchange = async () => {
       const file = picker.files?.[0]; picker.value = '';
@@ -177,6 +199,7 @@ export function installGraphicsUI(api) {
       api.report('Project file saved. Media stays on this device and is matched by ID when you reopen it.');
     }}), el('button', {textContent:'Open project file', onclick:() => picker.click()}), picker);
     body.append(fileRow);
+    organizeLibrary();
   }
 
   // Small control builders. Every edit goes through api.change so undo and save work.

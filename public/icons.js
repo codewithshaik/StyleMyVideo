@@ -159,7 +159,7 @@ function actionContext(button){
 }
 export function decorate(button,name){
   if(!button||!paths[name])return;
-  const holder=button.querySelector('.preset-name')||button;
+  const holder=button.querySelector('.preset-name,.tile-label')||button;
   const old=holder.querySelector(':scope > svg.icon');
   if(old?.dataset.actionIcon===name)return;
   if(old)old.remove();

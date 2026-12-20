@@ -2,7 +2,7 @@ import {paintHeadHalo} from './halo.js';
 import {editLooks,frameLooks,frameTransitions,planAutoCut,paintFrame,paintFrameTransition} from './autocut.js';
 import {loadHeadTracker,trackHead,headTrackingStatus,clipFrame,captionStyles,captionAnimation,clamp} from './tracking.js';
 import {defaultColorGrade,parseCube,colorCubes,colorCube,registerColorCube,paintColorGrade,colorGradeError,drawRgbScope,bakeCube} from './color.js';
-import {installButtonIcons,setPlayIcon} from './icons.js';
+import {installButtonIcons,setPlayIcon,icon} from './icons.js';
 import {startTrial} from './trial.js';
 import {exportProject,parseProject,applyBrand} from './project-io.js';
 import {builtInTemplates,applyTemplate} from './templates.js';
@@ -1085,6 +1085,7 @@ function inspect() {
     }
   }
 }
+let effectView = "presets";
 function renderEffects() {
   const clip = project.clips.find(item => item.id === selected);
   const controls = $('effect-controls');
@@ -1092,7 +1093,8 @@ function renderEffects() {
   controls.replaceChildren();
   unmountPresetGallery(list);
   if (!clip) {
-    list.replaceChildren();
+    $('effects').querySelector('.effect-view-switch')?.remove();
+    list.hidden=false;list.replaceChildren();
     controls.textContent = 'Select a video or image clip in the timeline.';
     return;
   }
@@ -1130,24 +1132,49 @@ function renderEffects() {
     label.append('Image or video source',selector);
     controls.append(label);
   }
-  const looks=document.createElement('fieldset');
-  const legend=document.createElement('legend');legend.textContent='Stackable looks';looks.append(legend);
-  for(const [id,name] of clipLooks){
+  const settings=document.createElement('section');settings.className='effect-settings';
+  if(controls.childNodes.length){const h=document.createElement('h3');h.textContent=active.name;settings.append(h,...controls.childNodes); }
+  const looks=document.createElement('section');looks.className='look-stack';
+  const groupDefinitions=[
+    ['Distortion & motion',['rgb-split','glitch','echo','wave','mirror','shake','zoom-pulse']],
+    ['Color & texture',['halftone','duotone','bw','film','cool','poster','blur']]
+  ];
+  const lookIcons={'rgb-split':'layers',glitch:'flash',halftone:'graphics',duotone:'color',echo:'duplicate',wave:'wave',mirror:'split',bw:'effects',film:'film',cool:'snow',poster:'image',blur:'focus',shake:'motion','zoom-pulse':'zoom'};
+  for(const [groupName,ids] of groupDefinitions){
+    const group=document.createElement('section');group.className='look-group';
+    const heading=document.createElement('h3');heading.textContent=groupName;group.append(heading);looks.append(group);
+    for(const [id,name] of clipLooks.filter(([id])=>ids.includes(id))){
     const look=(clip.looks||[]).find(item=>item.id===id);
-    const row=document.createElement('label');row.className='layer-toggle';
-    const check=document.createElement('input');check.type='checkbox';check.checked=Boolean(look);
+    const card=document.createElement('div');card.className='look-row'+(look?' enabled':'');
+    const row=document.createElement('label');row.className='look-toggle';
+    const badge=document.createElement('span');badge.className='look-icon';badge.innerHTML=icon(lookIcons[id]||'effects',{size:17});
+    const title=document.createElement('span');title.className='look-title';title.textContent=name;
+    const check=document.createElement('input');check.type='checkbox';check.checked=Boolean(look);check.setAttribute('aria-label',name);
     check.onchange=()=>change(()=>{
       clip.looks=(clip.looks||[]).filter(item=>item.id!==id);
       if(check.checked)clip.looks.push({id,amount:.5,...lookDefaults[id]});
       if(!clip.looks.length)delete clip.looks;
     });
-    row.append(check,name);looks.append(row);
+    row.append(badge,title,check);card.append(row);group.append(card);
     if(look){
-      rangeControl(looks,name+' amount',look.amount??.5,0,1,.01,value=>{look.amount=value;draw();},()=>void save());
-      if(lookDefaults[id]){colorField(looks,'Shadow colour',look.color,value=>{look.color=value;});colorField(looks,'Highlight colour',look.color2,value=>{look.color2=value;});}
+      const params=document.createElement('div');params.className='look-params';
+      let editing=false;
+      const amount=rangeControl(params,'Intensity',look.amount??.5,0,1,.01,value=>{if(!editing){recordEdit();editing=true;}look.amount=value;draw();},()=>{editing=false;void save();},value=>Math.round(Number(value)*100)+'%');
+      amount.setAttribute('aria-label',name+' intensity');
+      if(lookDefaults[id]){const colors=document.createElement('div');colors.className='look-colors';colorField(colors,'Shadows',look.color,value=>{look.color=value;});colorField(colors,'Highlights',look.color2,value=>{look.color2=value;});params.append(colors);}
+      card.append(params);
+    }
     }
   }
-  controls.append(looks);
+  const modeBar=document.createElement('div');modeBar.className='effect-view-switch';
+  const presetsButton=document.createElement('button'),stackButton=document.createElement('button');
+  presetsButton.textContent='Effect presets';presetsButton.dataset.icon='effects';
+  stackButton.textContent='Stackable looks'+(clip.looks?.length?' ('+clip.looks.length+')':'');stackButton.dataset.icon='layers';
+  modeBar.append(presetsButton,stackButton);
+  const setView=view=>{effectView=view;list.hidden=view!=='presets';settings.hidden=view!=='presets'||!active;looks.hidden=view!=='stack';for(const [key,btn] of [['presets',presetsButton],['stack',stackButton]])btn.setAttribute('aria-pressed',String(view===key));};
+  presetsButton.onclick=()=>{setView('presets');$('effects').scrollTop=0;};stackButton.onclick=()=>{setView('stack');$('effects').scrollTop=0;};
+  $('effects').querySelector('.effect-view-switch')?.remove();
+  list.before(modeBar);controls.append(settings,looks);setView(effectView);
   mountPresetGallery(list,{
     items:[{id:'',name:'None',description:'Remove the clip effect.'},...effects],
     selected:clip.effect||'',busy:()=>Boolean(animation||exporting),

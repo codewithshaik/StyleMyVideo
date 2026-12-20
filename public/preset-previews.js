@@ -125,7 +125,7 @@ export function mountPresetGallery(container,{items,selected,onChoose,kind='effe
       if(entry.isIntersecting){visible.add(card);if(!card.drawn)render(card,card.poster);}else visible.delete(card);
     }
     schedule();
-  },{root:grid,threshold:.1});
+  },{root:container.closest('.inspector')?null:grid,threshold:.1});
   function render(card,t){
     if(kind==='grade'){
       card.frames??=createGradePreview(scene,card.item.grade);
