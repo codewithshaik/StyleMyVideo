@@ -1,8 +1,9 @@
 // Generates static SEO pages into public/ from scripts/seo-pages-data.mjs. Run: node scripts/gen-seo-pages.mjs
+import {fileURLToPath} from 'node:url';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {pages, guides} from './seo-pages-data.mjs';
 
-const out = new URL('../public/', import.meta.url).pathname;
+const out = fileURLToPath(new URL('../public/',import.meta.url));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const all = [...pages, ...guides];
 const path = page => (page.kind === 'guide' ? '/guides/' : '/') + page.slug;

@@ -524,9 +524,11 @@ function renderMotionTemplates(list = []) {
   const cards = [];
   for (const template of list) for (const theme of template.themes) {
     const on = pickedTemplate?.template === template.id && pickedTemplate?.theme === theme.id;
-    cards.push(el('button', {type:'button', className:'mtpl-card' + (on ? ' on' : ''), title:`${template.summary}\n\nSkill: ${template.skill}\nReference: ${theme.reference}`,
-      onclick:() => { pickedTemplate = on ? null : {template:template.id, theme:theme.id, name:`${template.name} · ${theme.name}`}; renderMotionTemplates(list);
-        status(pickedTemplate ? `template · ${pickedTemplate.name}: give the footage path and press Render & verify` : 'template cleared'); }},
+    const pick = () => { pickedTemplate = on ? null : {template:template.id, theme:theme.id, name:`${template.name} · ${theme.name}`}; renderMotionTemplates(list);
+      status(pickedTemplate ? `template · ${pickedTemplate.name}: give the footage path and press Render & verify` : 'template cleared'); };
+    // a div, not a button: the studio decorates every button with an icon and a flex layout
+    cards.push(el('div', {role:'button', tabIndex:0, ariaPressed:String(on), onkeydown:event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pick(); } }, className:'mtpl-card' + (on ? ' on' : ''), title:`${template.summary}\n\nSkill: ${template.skill}\nReference: ${theme.reference}`,
+      onclick:pick},
       el('span', {className:'mtpl-sw'}, ...theme.swatches.map(color => el('i', {style:`background:${color}`}))),
       el('b', {textContent:`${template.name} · ${theme.name}`}), el('small', {textContent:theme.description})));
   }
