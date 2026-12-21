@@ -143,12 +143,12 @@ export function installDock({app, el, readResult, state, apply, log, status}) {
       control.dataset.kind = 'string'; label.classList.add('wide');
     } else {
       const colour = spec.pattern?.includes('0-9a-f');
-      control = el('input', {type:'text', placeholder:colour ? '#2f7bff' : ''});
+      control = el('input', {type:'text', placeholder:colour ? '#e5202f' : ''});
       if (spec.maxLength) control.maxLength = spec.maxLength;
       control.value = value ?? spec.default ?? '';
       control.dataset.kind = 'string';
       if (colour) {
-        const swatch = el('input', {type:'color', value:/^#[0-9a-f]{6}$/i.test(control.value) ? control.value : '#2f7bff', style:'width:30px;padding:0', oninput:event => { control.value = event.target.value; }});
+        const swatch = el('input', {type:'color', value:/^#[0-9a-f]{6}$/i.test(control.value) ? control.value : '#e5202f', style:'width:30px;padding:0', oninput:event => { control.value = event.target.value; }});
         label.append(el('div', {className:'with'}, control, swatch));
         return label;
       }

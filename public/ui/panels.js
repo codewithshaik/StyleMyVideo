@@ -220,7 +220,7 @@ pane('motion', 'Motion · keyframe graph', (body, head) => {
       for (const key of keys) { ctx.fillStyle = css(range(name)[3]) || '#fff'; ctx.save(); ctx.translate(X(key.time), Y(name, key.value?.[name] ?? base[name])); ctx.rotate(Math.PI / 4); ctx.fillRect(-4 * dpr, -4 * dpr, 8 * dpr, 8 * dpr); ctx.restore(); }
     }
     const local = position() - clip.start;
-    ctx.strokeStyle = css('--acc') || '#d4ff4f'; ctx.lineWidth = dpr; ctx.beginPath(); ctx.moveTo(X(local), pad); ctx.lineTo(X(local), h - pad); ctx.stroke();
+    ctx.strokeStyle = css('--acc') || '#e5202f'; ctx.lineWidth = dpr; ctx.beginPath(); ctx.moveTo(X(local), pad); ctx.lineTo(X(local), h - pad); ctx.stroke();
     graph._map = {clip, keys, X, Y, base, pad, w, h};
   };
   const hit = event => {

@@ -202,7 +202,7 @@ function hookView(body) {
 const peaksCache = new Map();
 async function peaksFor(asset) { if (!peaksCache.has(asset.id)) peaksCache.set(asset.id, studio.decodeAudioAsset(asset).then(buffer => ({mono:mixToMono(buffer), rate:buffer.sampleRate})).catch(() => null)); return peaksCache.get(asset.id); }
 /** Draw the voice of the current cut on a canvas. */
-export async function drawWave(canvas, color = '#2f7bff') {
+export async function drawWave(canvas, color = '#e5202f') {
   const ctx = canvas.getContext('2d'), total = Math.max(.1, studio.total), h = canvas.height;
   for (const clip of studio.project.clips) { const asset = studio.assets.get(clip.asset), sound = asset?.kind === 'video' && await peaksFor(asset); if (!sound) continue; const x = clip.start / total * canvas.width, w = clip.length / total * canvas.width, count = Math.max(1, Math.floor(w / 3)), values = waveformPeaks(sound.mono, sound.rate, count, clip.offset, clip.offset + clip.length * (clip.speed || 1)), top = Math.max(.05, ...values); ctx.fillStyle = color; for (let i = 0; i < count; i++) { const v = Math.max(1, values[i] / top * h * .86); ctx.fillRect(x + i * 3, (h - v) / 2, 2, v); } }
 }

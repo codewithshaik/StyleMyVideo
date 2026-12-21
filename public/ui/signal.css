@@ -22,7 +22,7 @@ body.signal button{min-height:var(--ctl-m);border-radius:var(--r-ctl);font-size:
 body.signal button:hover:not(:disabled){background:var(--s4);border-color:var(--edge-strong)}
 body.signal button:active:not(:disabled){transform:scale(.98)}
 body.signal button:disabled{opacity:.4}
-body.signal button.primary,body.signal .primary{background:var(--acc);border-color:transparent;color:var(--t-inv);font-weight:700;box-shadow:0 4px 16px -8px var(--acc)}
+body.signal button.primary,body.signal .primary{background:var(--acc);border-color:transparent;color:var(--accent-ink);font-weight:700;box-shadow:0 4px 16px -8px var(--acc)}
 body.signal button.primary:hover:not(:disabled){background:var(--acc-hi);border-color:transparent}
 body.signal button[aria-pressed=true]:not(.segment):not(.preset-card){background:var(--acc-dim);border-color:var(--acc-line);color:var(--acc)}
 body.signal .sequence-head .timeline-tools>button,body.signal .zoom-tools button,body.signal .transport button:not(#play){background:transparent;border-color:transparent;color:var(--t2)}

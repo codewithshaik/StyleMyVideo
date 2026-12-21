@@ -629,7 +629,7 @@ function draw() {
       if((fx.highlight||title.accent) && last>=0){
         const label=timed[last].text;
         const wordWidth=ctx.measureText(label).width;
-        ctx.fillStyle=title.accent||'#deff61';
+        ctx.fillStyle=title.accent||'#ff4b55';
         ctx.fillText(label,fit*(width-wordWidth)/2,0,Math.max(1,wordWidth*fit));
       }
       ctx.restore();
@@ -662,7 +662,7 @@ function draw() {
   }
   if(!clip?.frameStyle && frameCue) paintFrameTransition(ctx,frameCue,position);
   if(pickMode && !exporting && headPoint){
-    ctx.save();ctx.strokeStyle='#deff61';ctx.lineWidth=3;
+    ctx.save();ctx.strokeStyle='#ff4b55';ctx.lineWidth=3;
     ctx.beginPath();ctx.arc(headPoint.x,headPoint.y,18,0,Math.PI*2);ctx.stroke();ctx.restore();
   }
   if(transformSaved)ctx.restore();

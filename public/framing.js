@@ -101,7 +101,7 @@ export function paintCard(ctx, card, box, {look, accent, t, length = 3, unit, pl
     panel(ctx, look, 0, (h - bubbleH) / 2, w, bubbleH, bubbleH * .3, {kind:'light'});
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(w * .16, (h + bubbleH) / 2 - 1); ctx.lineTo(w * .14, (h + bubbleH) / 2 + bubbleH * .2); ctx.lineTo(w * .28, (h + bubbleH) / 2 - 1); ctx.fill();
     ctx.font = fontOf.heavy(size); ctx.textAlign = 'left'; const a = 'Comment ', full = ctx.measureText(`Comment “${word}”`).width; let at = (w - full) / 2;
-    ctx.fillStyle = '#14161a'; ctx.fillText(a, at, h / 2); at += ctx.measureText(a).width; ctx.fillStyle = accent === '#ffffff' ? '#2f7bff' : accent; ctx.fillText(`“${word}”`, at, h / 2);
+    ctx.fillStyle = '#14161a'; ctx.fillText(a, at, h / 2); at += ctx.measureText(a).width; ctx.fillStyle = accent === '#ffffff' ? '#ff2d3d' : accent; ctx.fillText(`“${word}”`, at, h / 2);
     ctx.restore(); return;
   }
   if (!big) panel(ctx, look, 0, 0, w, h, unit * .04, {plate});
@@ -210,7 +210,7 @@ function hookText(ctx, style, text, {w, h, unit, t, length, look, accent, head, 
     if (style === 'chat') {
       const p = back(t / .3), bw = w * .74, s = unit * .058 * size; ctx.font = fontOf.text(s, 500); const rows = wrap(ctx, a, bw - s * 1.6, 3), bh = s * (1.3 * rows.length + 1.1); ctx.textAlign = 'left';
       ctx.translate(w * .1, low - bh * .7); ctx.scale(p, p); ctx.fillStyle = '#ffffff'; rounded(ctx, 0, 0, bw, bh, s * .9); ctx.fill(); ctx.fillStyle = '#14161a'; rows.forEach((label, i) => ctx.fillText(label, s * .8, s * (1.2 + i * 1.3)));
-      if (t > .7) { const q = back((t - .7) / .3), rw = s * 4; ctx.translate(w * .8 - rw, bh + s * .5); ctx.scale(q, q); ctx.fillStyle = accent === '#ffffff' ? '#2f7bff' : accent; rounded(ctx, 0, 0, rw, s * 1.9, s * .9); ctx.fill(); ctx.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(rw / 2 + (i - 1) * s * .7, s * .95 - Math.max(0, Math.sin(t * 9 - i)) * s * .2, s * .18, 0, 7); ctx.fill(); } }
+      if (t > .7) { const q = back((t - .7) / .3), rw = s * 4; ctx.translate(w * .8 - rw, bh + s * .5); ctx.scale(q, q); ctx.fillStyle = accent === '#ffffff' ? '#ff2d3d' : accent; rounded(ctx, 0, 0, rw, s * 1.9, s * .9); ctx.fill(); ctx.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(rw / 2 + (i - 1) * s * .7, s * .95 - Math.max(0, Math.sin(t * 9 - i)) * s * .2, s * .18, 0, 7); ctx.fill(); } }
     }
   }
   ctx.restore();

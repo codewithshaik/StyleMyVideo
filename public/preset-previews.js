@@ -124,8 +124,8 @@ export function drawEffectPreview(ctx,scene,id,time,{duration=PREVIEW_SECONDS,fr
   if(t<.4&&['blackout','spotlight','green','paper','sticky','scene'].includes(id)){
     ctx.drawImage(frame.source,0,0);return;
   }
-  if(id==='demo-remove'){ctx.fillStyle='#223148';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.drawImage(frame.subject||frame.source,0,0);return;}
-  if(id==='demo-track'){ctx.drawImage(frame.source,0,0);if(frame.head){const {x,y,height}=frame.head;ctx.strokeStyle='#7db0ff';ctx.lineWidth=1.5;ctx.strokeRect(x-height*.42,y-height*.5,height*.84,height);ctx.fillStyle='#7db0ff';ctx.font='8px system-ui';ctx.fillText('HEAD TRACKED',Math.max(4,x-height*.4),Math.max(10,y-height*.5-4));}return;}
+  if(id==='demo-remove'){ctx.fillStyle='#3a0c12';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.drawImage(frame.subject||frame.source,0,0);return;}
+  if(id==='demo-track'){ctx.drawImage(frame.source,0,0);if(frame.head){const {x,y,height}=frame.head;ctx.strokeStyle='#ff4b55';ctx.lineWidth=1.5;ctx.strokeRect(x-height*.42,y-height*.5,height*.84,height);ctx.fillStyle='#ff4b55';ctx.font='8px system-ui';ctx.fillText('HEAD TRACKED',Math.max(4,x-height*.4),Math.max(10,y-height*.5-4));}return;}
   if(id==='doodle'&&frame.subject){
     ctx.drawImage(frame.source,0,0);
     drawPersonCircle(ctx,[.16,.2,.86,1],t,true);drawPersonOutline(ctx,frame.subject,t);ctx.drawImage(frame.subject,0,0);
@@ -166,7 +166,7 @@ export function drawTemplatePreview(ctx,scene,id,t,kind){
   const template=builtInTemplates.find(item=>item.id===id);if(!template)return;
   const p=createDemoProject();applyTemplate(p,template);const clip=p.clips[0];
   const env={w,h,unit,face:frame.head,source:()=>frame.secondary,canvas:ctx.canvas};
-  if(clip.person&&clip.personBackdrop&&frame.subject){ctx.fillStyle=clip.personBackdropColor||'#19232e';ctx.fillRect(0,0,w,h);ctx.drawImage(frame.subject,0,0);}
+  if(clip.person&&clip.personBackdrop&&frame.subject){ctx.fillStyle=clip.personBackdropColor||'#24090d';ctx.fillRect(0,0,w,h);ctx.drawImage(frame.subject,0,0);}
   if(clip.looks?.length){const clone=defaultCanvas(w,h);clone.getContext('2d').drawImage(ctx.canvas,0,0);paintClipLooks(ctx,clone,clip.looks,{w,h,t,createCanvas:defaultCanvas});}
   paintBand(ctx,p.layers,'behind',t,env);if(clip.person&&frame.subject)ctx.drawImage(frame.subject,0,0);
   const style=p.captionKit;if(style){ctx.save();ctx.translate(w/2,h*(style.y??.72));paintWords(ctx,words,style,t,{unit,width:w*.93});ctx.restore();}
@@ -208,7 +208,7 @@ export function mountPresetGallery(container,{items,selected,onChoose,kind='effe
       if(!card.frames||card.real!==scene.real){card.frames=createGradePreview(scene,card.item.grade);card.real=scene.real;}
       drawGradePreview(card.ctx,card.frames,t);
     }else if(['motion','caption','template','look'].includes(kind))drawTemplatePreview(card.ctx,scene,card.item.id,t,kind);else drawEffectPreview(card.ctx,scene,card.item.id,t);
-    if(scene.real&&['effect','grade','look'].includes(kind)){const c=card.ctx;c.save();c.font='bold 13px system-ui';c.textAlign='center';c.fillStyle='#101318b8';c.fillRect(5,205,134,34);c.fillStyle='#fff';c.fillText(t<1.15?'HELLO!':'WELCOME TO',72,218);c.fillStyle='#7db0ff';c.fillText('STYLEMYVIDEO',72,232);c.restore();}
+    if(scene.real&&['effect','grade','look'].includes(kind)){const c=card.ctx;c.save();c.font='bold 13px system-ui';c.textAlign='center';c.fillStyle='#101318b8';c.fillRect(5,205,134,34);c.fillStyle='#fff';c.fillText(t<1.15?'HELLO!':'WELCOME TO',72,218);c.fillStyle='#ff4b55';c.fillText('STYLEMYVIDEO',72,232);c.restore();}
     card.drawn=true;
   }
   function schedule(){

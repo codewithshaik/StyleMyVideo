@@ -5,8 +5,8 @@ button.has-icon,a.button.has-icon{display:inline-flex;align-items:center;justify
 .has-icon:hover:not(:disabled) svg.icon,.has-icon:focus-visible svg.icon{transform:translateY(-1px) scale(1.13)}
 .has-icon:active:not(:disabled){transform:scale(.97)}
 .has-icon:active:not(:disabled) svg.icon{transform:scale(.86)}
-.has-icon:focus-visible{outline:2px solid var(--accent,#7db0ff);outline-offset:2px}
-.has-icon[aria-pressed=true] svg.icon,.has-icon.current svg.icon,.has-icon.on svg.icon{color:var(--accent,#7db0ff)}
+.has-icon:focus-visible{outline:2px solid var(--accent,#ff7a82);outline-offset:2px}
+.has-icon[aria-pressed=true] svg.icon,.has-icon.current svg.icon,.has-icon.on svg.icon{color:var(--accent,#ff7a82)}
 .has-icon[data-action-icon=undo]:hover:not(:disabled) svg.icon{transform:rotate(-22deg)}
 .has-icon[data-action-icon=next]:hover:not(:disabled) svg.icon,.has-icon[data-action-icon=right]:hover:not(:disabled) svg.icon,.has-icon[data-action-icon=arrow]:hover:not(:disabled) svg.icon{transform:translateX(3px)}
 .has-icon[data-action-icon=previous]:hover:not(:disabled) svg.icon,.has-icon[data-action-icon=left]:hover:not(:disabled) svg.icon{transform:translateX(-3px)}

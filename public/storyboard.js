@@ -69,12 +69,12 @@ export const zoomLevels = {off:0, subtle:.06, medium:.12, strong:.2};
 
 // Card and backdrop themes. A hook sets one and every framing after it uses the same look.
 export const looks = {
-  'behind-you':{name:'Behind You', bg:['#0a1640', '#02040b'], card:'glass', ink:'#ffffff', soft:'#aab6d6', accent:'#2f7bff'},
+  'behind-you':{name:'Behind You', bg:['#30080d', '#060203'], card:'glass', ink:'#ffffff', soft:'#d6b3b5', accent:'#ff2d3d'},
   'glass-card':{name:'Glass Card', bg:['#12203a', '#04070d'], card:'glass', ink:'#ffffff', soft:'#b6c2d4', accent:'#38d39f'},
   'red-stamp':{name:'Red Stamp', bg:['#3a070a', '#070203'], card:'dark', ink:'#ffffff', soft:'#d9b4b4', accent:'#ff2d3d'},
   viewfinder:{name:'Viewfinder', bg:['#1a1d22', '#060708'], card:'dark', ink:'#ffffff', soft:'#b9bec8', accent:'#ffd84a'},
   'mega-stack':{name:'Mega Stack', bg:['#20242c', '#07080a'], card:'dark', ink:'#ffffff', soft:'#b4bac6', accent:'#ffffff'},
-  paper:{name:'Paper Light', bg:['#f7f5f0', '#e6e2d9'], card:'light', ink:'#14161a', soft:'#6b6f78', accent:'#2f7bff'},
+  paper:{name:'Paper Light', bg:['#f7f5f0', '#e6e2d9'], card:'light', ink:'#14161a', soft:'#6b6f78', accent:'#e5202f'},
   neon:{name:'Neon Night', bg:['#1b0b3a', '#05020d'], card:'glass', ink:'#f3ecff', soft:'#b7a5df', accent:'#c04dff'},
   editorial:{name:'Editorial', bg:['#efe6d8', '#d8cab4'], card:'light', ink:'#231a12', soft:'#7b6a57', accent:'#c2562c'},
 };
@@ -213,7 +213,7 @@ function lineTitle(words, index, count, cta) {
 }
 
 export function defaultStudio() {
-  return {version:1, niche:'business', level:'advanced', step:'hook', done:[], look:'behind-you', accent:'#2f7bff', colour:'original',
+  return {version:1, niche:'business', level:'advanced', step:'hook', done:[], look:'behind-you', accent:'#ff2d3d', colour:'original',
     hook:{id:'', style:'none', text:[], length:3, size:1, extra:''}, captions:{on:true, style:'creator-pop', motion:'words', size:1, y:.7, accent:'', color:'#ffffff'},
     zoom:'medium', zooms:[], sfx:{amount:'fewer', volume:.8}, lines:[], notes:[], messages:{}, prototype:null, reference:null, remember:true};
 }

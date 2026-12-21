@@ -282,7 +282,7 @@ function renderProgram() {
     const caption=project().titles.find(t=>t.caption&&at(t));const kit=caption?.kit||project().captionKit;
     if(caption&&kit){const words=caption.words||caption.text.split(' ').map((text,i)=>({text,start:i*.35}));g.save();g.translate(PREVIEW_WIDTH/2,PREVIEW_HEIGHT*(kit.y??.78));paintWords(g,words,kit,position-caption.start,{unit:PREVIEW_WIDTH,width:PREVIEW_WIDTH*.94});g.restore();}
     if(project().layout?.type&&project().layout.type!=='none'){programSnapshot.getContext('2d').drawImage(demoCanvas,0,0);paintLayout(g,project().layout,programSnapshot,frame.source,position,env);}
-    if(current.headMode&&current.headMode!=='off'&&frame.head){const {x,y,height}=frame.head;g.strokeStyle='#7db0ff';g.lineWidth=1;g.strokeRect(x-height*.45,y-height*.5,height*.9,height);g.fillStyle='#7db0ff';g.font='8px system-ui';g.fillText('TRACKED',Math.max(2,x-height*.45),Math.max(9,y-height*.5-3));}
+    if(current.headMode&&current.headMode!=='off'&&frame.head){const {x,y,height}=frame.head;g.strokeStyle='#ff4b55';g.lineWidth=1;g.strokeRect(x-height*.45,y-height*.5,height*.9,height);g.fillStyle='#ff4b55';g.font='8px system-ui';g.fillText('TRACKED',Math.max(2,x-height*.45),Math.max(9,y-height*.5-3));}
     document.querySelector('.preview-note').textContent=scene.real?'Sample footage':'Loading sample footage…';
   }else document.querySelector('.preview-note').textContent='Your footage plays in the full editor.';
   const titles = project().titles.filter(at);
