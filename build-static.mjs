@@ -8,7 +8,7 @@ const out = fileURLToPath(new URL('./dist/', import.meta.url));
 await rm(out, {recursive: true, force: true});
 await mkdir(out + 'vendor', {recursive: true});
 await cp(fileURLToPath(new URL('./public/', import.meta.url)), out, {recursive: true});
-for (const name of ['elah-engine', 'deliver-engine']) {
+for (const name of ['elah-engine', 'deliver-engine', 'render-engine']) {
   await build({entryPoints: [fileURLToPath(new URL(`./public/${name}-entry.js`, import.meta.url))], outfile: `${out}vendor/${name}.js`, bundle: true, format: 'esm', platform: 'browser', target: 'es2022', minify: true});
 }
 for (const name of ['widget', 'project-widget', 'host']) await build({entryPoints:[fileURLToPath(new URL(`./mcp/${name}.js`,import.meta.url))],outfile:`${out}mcp-${name}.js`,bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true});

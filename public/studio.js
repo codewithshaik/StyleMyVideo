@@ -28,7 +28,10 @@ import {maskShapes,defaultMask,paintMaskedFrame,silhouette,makeSticker} from './
 import {clipLooks,lookDefaults,paintClipLooks} from './clipfx.js';
 import {waveformPeaks,detectOnsets,estimateTempo,clipOnsetsToTimeline,snapItems,mixToMono} from './audio-analysis.js';
 import {installCreativeLibrary} from './creative-library.js';
+import {stretch,toWav} from './offline-audio.js';
 import {shouldUseSavePicker} from './delivery.js';
+import {flowNeeds,hookClip,paintFlow,flowCaption,emphasise} from './framing.js';
+import {wordsOf} from './storyboard.js';
 
 const $ = id => document.getElementById(id);
 const inspector=document.querySelector('.inspector');
@@ -67,7 +70,7 @@ const sample = demoAssets;
 let project = createDemoProject();
 const assets = new Map(sample.map(asset => [asset.id, asset]));
 const sources = new Map();
-const history = [];
+const history = [], future = [];
 let db, previousCut, position = 0, selected = sample[0].id, origin, animation, exporting = false,exportCanvas,exportContext;
 let gradeClipboard;
 let audioContext, audioOutput, audioMaster, audioMakeup, audioLimiter, activeVideo;
@@ -89,7 +92,8 @@ const tracked = clip => clip?.person === true || matteEffects.has(clip?.effect);
 function preparePerson() {
   return loadPersonModel().then(() => { personReady = true; }).catch(error => { trackingError = true; throw error; });
 }
-const total = () => Math.max(0, ...[...project.clips, ...project.titles, ...sounds(), ...graphics()].map(item => item.start + item.length));
+// In the guided studio the video ends with its last clip, so a sound's tail never adds black frames.
+const total = () => project.studio?.started && project.clips.length ? Math.max(...project.clips.map(clip => clip.start + clip.length)) : Math.max(0, ...[...project.clips, ...project.titles, ...sounds(), ...graphics()].map(item => item.start + item.length));
 const timecode = time => [Math.floor(time / 60), (time % 60).toFixed(2)].map((part, i) => String(part).padStart(i ? 5 : 2,'0')).join(':');
 const report = message => { $('status').textContent = message; };
 
@@ -121,7 +125,15 @@ function change(edit) {
   if (exporting) return;
   history.push(structuredClone(project));
   if (history.length > 50) history.shift();
+  future.length = 0;
   edit();
+  refresh();
+  void save();
+}
+function redo() {
+  if (exporting || !future.length) return;
+  history.push(structuredClone(project));
+  project = future.pop();
   refresh();
   void save();
 }
@@ -176,9 +188,14 @@ function applyMaster(){
 const decodedAudio=new Map();
 async function decodeAudioAsset(asset){
   if(decodedAudio.has(asset.id))return decodedAudio.get(asset.id);
-  if(!audioContext)await audio().catch(()=>{});
-  const data=await fetch(asset.url).then(response=>response.arrayBuffer());
-  const buffer=await audioContext.decodeAudioData(data);
+  let buffer=null;
+  const blob=await fetch(asset.url).then(response=>response.blob());
+  if(asset.kind==='video'){
+    // Reads only the audio packets, so long 4K footage does not have to fit in memory.
+    const engine=await import('/vendor/render-engine.js'),media=await engine.openMedia(blob);
+    try{buffer=await engine.readAudio(media);}finally{media.close();}
+    if(!buffer)throw new Error(asset.name+' has no sound.');
+  }else buffer=await new OfflineAudioContext(2,1,48000).decodeAudioData(await blob.arrayBuffer());
   decodedAudio.set(asset.id,buffer);
   return buffer;
 }
@@ -211,11 +228,17 @@ function syncSounds() {
   }
   scheduledSounds.clear();
   if (!animation || audioContext?.state !== 'running') return;
-  const now=audioContext.currentTime;
+  scheduleCues(audioContext,audioMaster,audioContext.currentTime,position,source=>{
+    scheduledSounds.add(source);
+    source.addEventListener('ended',()=>scheduledSounds.delete(source));
+  });
+}
+// One scheduler for live playback and for the offline mix, so both sound the same.
+function scheduleCues(context,destination,now,position,onSource){
   for (const cue of sounds()) {
     if (cue.muted || cue.start+cue.length<=position) continue;
-    const source=audioContext.createBufferSource(), gain=audioContext.createGain(),panner=audioContext.createStereoPanner();
-    const buffer=cue.asset?decodedAudio.get(cue.asset):soundBuffer(audioContext,cue.sound);
+    const source=context.createBufferSource(), gain=context.createGain(),panner=context.createStereoPanner();
+    const buffer=cue.asset?decodedAudio.get(cue.asset):soundBuffer(context,cue.sound);
     if(!buffer){const asset=assets.get(cue.asset);if(asset)void decodeAudioAsset(asset).then(()=>{if(animation)syncSounds();}).catch(()=>{});continue;}
     source.buffer=buffer;
     // offset: seconds into the sound the cue starts at (a whoosh heard on frame 0 skips its lead-in)
@@ -242,10 +265,9 @@ function syncSounds() {
     if(fadeOut>0&&end-fadeOut>skip){gain.gain.setValueAtTime(level,at(end-fadeOut));gain.gain.linearRampToValueAtTime(0,at(end));}
     panner.pan.value=clamp(Number(cue.pan??0),-1,1);
     source.connect(gain);
-    gain.connect(panner);panner.connect(audioMaster);
-    scheduledSounds.add(source);
+    gain.connect(panner);panner.connect(destination);
+    onSource?.(source);
     source.onended=()=>{
-      scheduledSounds.delete(source);
       source.disconnect();
       gain.disconnect();
       panner.disconnect();
@@ -262,6 +284,10 @@ function layerVideo(layer,t){
   const asset=assets.get(layer.asset);
   if(!asset)return null;
   if(asset.kind!=='video')return sources.get(asset.id)||null;
+  if(offline){
+    const length=asset.duration||1,wanted=(layer.offset||0)+(layer.freeze?0:t);
+    return offline.frame(layer.id,asset.id,layer.loop===false?Math.min(wanted,Math.max(0,length-.05)):wanted%Math.max(.1,length))||null;
+  }
   let video=layerVideos.get(layer.id);
   if(!video||video.dataset.asset!==asset.id){
     video?.pause();
@@ -279,28 +305,35 @@ function layerVideo(layer,t){
   if(!animation&&!video.paused)video.pause();
   return video.readyState>=2?video:null;
 }
-function pauseLayerVideos(position,screenActive){
+function pauseLayerVideos(position,screenActive,flow){
+  if(offline)return;
   const live=new Set(activeLayers(graphics(),position).map(layer=>layer.id));
   if(screenActive)live.add("fx-screen");
+  if(flow?.screen)live.add('flow-'+flow.line.id);
   for(const [id,video] of layerVideos){if(!live.has(id)&&!video.paused)video.pause();}
 }
 function surfaceCanvas(width,height){const c=document.createElement('canvas');c.width=width;c.height=height;return c;}
 const clipSpeed=clip=>clamp(Number(clip?.speed)||1,.1,8);
 const sourceRoom=clip=>Math.max(.1,((assets.get(clip.asset)?.duration??clip.length)-clip.offset)/(clip.freeze?1e-9:clipSpeed(clip)));
 const cloneFrames=frameHistory(surfaceCanvas),filmFrames=frameHistory(surfaceCanvas);
-const fxPlate=surfaceCanvas(1,1);
+const fxPlate=surfaceCanvas(1,1),flowPlate=surfaceCanvas(1,1);
+let renderScale=1;
+let offline=null; // set by the frame-exact renderer: {frame(slot,assetId,seconds)}
 function draw() {
   const {width:w, height:h} = canvas;
   ctx.fillStyle = '#090a0d';
   ctx.fillRect(0,0,w,h);
   const motion = project.titles.find(cue=>cue.motion && position>=cue.start && position<cue.start+cue.length);
   const clipIndex = project.clips.findIndex(item => position >= item.start && position < item.start + item.length);
-  const clip = project.clips[clipIndex];
+  const flow = flowNeeds(project,position);
+  const clip = flow ? hookClip(project,project.clips[clipIndex]) : project.clips[clipIndex];
   const asset = clip && assets.get(clip.asset);
-  const source = asset && sources.get(asset.id);
+  // While rendering, frames come from the decoder at exact times instead of from a playing <video>.
+  const still = offline && asset?.kind === 'video' ? offline.frame('clip',asset.id,clip.freeze?clip.offset:clip.offset+(position-clip.start)*clipSpeed(clip)) : undefined;
+  const source = offline && asset?.kind === 'video' ? still : asset && sources.get(asset.id);
   const video = asset?.kind === 'video' ? source : undefined;
-  setActiveVideo(video);
-  if (video?.readyState >= 2) {
+  if (!offline) setActiveVideo(video);
+  if (!offline && video?.readyState >= 2) {
     const speed=clipSpeed(clip);
     const target = clip.freeze ? clip.offset : clip.offset + (position - clip.start)*speed;
     if (Math.abs(video.playbackRate-speed)>.001) video.playbackRate=speed;
@@ -315,7 +348,7 @@ function draw() {
   if(clip){
     const transform=normalizeTransform(interpolateTransform(clip,position-clip.start));
     ctx.save();transformSaved=true;
-    ctx.translate(w/2+transform.x,h/2+transform.y);
+    const px=renderScale;ctx.translate(w/2+transform.x*px,h/2+transform.y*px);
     ctx.rotate(transform.rotation*Math.PI/180);
     ctx.scale(transform.scale,transform.scale);
     ctx.globalAlpha=transform.opacity;
@@ -336,14 +369,14 @@ function draw() {
   previewCrop=undefined;previewFrame=undefined;
   if (sw && sh && (!video || video.readyState >= 2)) {
     const mode=clip.headMode;
-    const following=faceEffects.has(clip.effect)||haloWanted || (mode && mode!=='off');
+    const following=faceEffects.has(clip.effect)||haloWanted || Boolean(flow) || (mode && mode!=='off');
     if (following && !headReady && !headError && !headLoading) {
       void prepareHead().then(draw).catch(()=>report('Head tracker could not load.'));
     }
     const sourceTime=video ? video.currentTime : 0;
     let face;
     if (following && headReady) {
-      try {face=trackHead(source,clip,sourceTime,Boolean(animation));}
+      try {face=trackHead(source,clip,sourceTime,Boolean(animation||offline));}
       catch {if(!headError) report('Head tracking could not read this frame.');headError=true;}
     }
     const zoom = video ? punch : 1.03 + .10 * (clip.offset + position - clip.start) / asset.duration;
@@ -364,7 +397,7 @@ function draw() {
         face?(pinned?'Head tracked':'Head tracked · crop limit'):'Searching for a face…';
       if(indicator.textContent!==status) indicator.textContent=status;
     }
-    if (tracked(clip) || haloWanted) {
+    if (tracked(clip) || haloWanted || flow?.matte) {
       if (!personReady && !trackingError) void preparePerson().then(draw).catch(()=>report('Person detection could not load.'));
       if (personReady && !trackingError) {
         try { layers = personLayer(source,w,h,sourceTime,crop); }
@@ -471,6 +504,7 @@ function draw() {
       if(layers)paintColorGrade(layers.subject.getContext('2d'),clip.grade);
     }
   }
+  if(offline&&source&&!clip?.effect&&!clip?.motion)offline.picture(canvas,source);
   if(clip?.looks?.length){
     if(snapshotCanvas.width!==w||snapshotCanvas.height!==h){snapshotCanvas.width=w;snapshotCanvas.height=h;}
     const copy=snapshotCanvas.getContext('2d');copy.clearRect(0,0,w,h);copy.drawImage(canvas,0,0);
@@ -487,8 +521,17 @@ function draw() {
     const copy=snapshotCanvas.getContext('2d');copy.clearRect(0,0,w,h);copy.drawImage(canvas,0,0);
     paintTransition(ctx,snapshotCanvas,transition,{w,h,createCanvas:surfaceCanvas});
   }
+  let flowed=null;
+  if(flow && source && (!video || video.readyState>=2)){
+    if(flowPlate.width!==w||flowPlate.height!==h){flowPlate.width=w;flowPlate.height=h;}
+    flowPlate.getContext('2d').drawImage(canvas,0,0);
+    const screen=flow.screen?layerVideo({id:'flow-'+flow.line.id,asset:flow.screen,offset:0},Math.max(0,position-flow.line.start)):null;
+    flowed=paintFlow(ctx,{project,position,plate:flowPlate,subject:layers?.subject,head:headPoint,screen,words:flow.hook?wordsOf(project).filter(word=>word.start<Math.max(4,flow.studio.hook.length)):[]});
+    layers=undefined;
+  }
+  const flowKit=flowed&&(flow.studio.captions.style==='template'&&project.captionKit?flow.studio.captions.on&&{...project.captionKit,y:flowed.y}:flowCaption(flow.studio,flowed.y));
   const liveLayers=activeLayers(graphics(),position);
-  pauseLayerVideos(position,screenActive);
+  pauseLayerVideos(position,screenActive,flow);
   const layerEnv={w,h,unit:Math.min(w,h),source:id=>sources.get(id),video:layerVideo,createCanvas:surfaceCanvas,
     face:headPoint?{x:headPoint.x,y:headPoint.y,height:headPoint.height||Math.min(w,h)*.2,confidence:.92}:undefined,
     snapshot:()=>{if(snapshotCanvas.width!==w||snapshotCanvas.height!==h){snapshotCanvas.width=w;snapshotCanvas.height=h;}const s=snapshotCanvas.getContext('2d');s.clearRect(0,0,w,h);s.drawImage(canvas,0,0);return snapshotCanvas;}};
@@ -513,6 +556,13 @@ function draw() {
       const groupStart=Math.floor(Math.max(0,last)/5)*5;
       const current=timed.slice(groupStart,last+1);
       if(style==='halo' && title!==haloCue)continue;
+      if(flowed && !title.kit && !title.captionStyle){
+        if(!flowKit)continue;
+        const unit=Math.min(w,h),fitted=safeFit(.5,flowKit.y,.3,flowKit.size*unit/h);
+        ctx.save();ctx.translate(w*fitted.x,clamp(h*fitted.y,unit*.08,h-unit*.08));
+        paintWords(ctx,emphasise(timed),flowKit,elapsed,{unit,width:w});ctx.restore();
+        continue;
+      }
       const kit=title.kit || (project.captionKit && !title.captionStyle ? project.captionKit : null);
       if(kit && style!=='halo'){
         const unit=Math.min(w,h);
@@ -631,6 +681,7 @@ function draw() {
   if(animation)keepPlayheadVisible();
   $('head').style.left = (position * pixels) + 'px';
   $('time').textContent = timecode(position);
+  studio.onDraw?.(position);
 }
 function stop() {
   if (animation) cancelAnimationFrame(animation);
@@ -1508,6 +1559,7 @@ function rangeControl(parent,label,value,min,max,step,onInput,onFinish,format=nu
 function recordEdit(){
   history.push(structuredClone(project));
   if(history.length>50)history.shift();
+  future.length=0;
   $('undo').disabled=false;
 }
 function renderBeatControls(panel){
@@ -1911,6 +1963,7 @@ $('delete').onclick = () => {
 };
 $('undo').onclick = () => {
   if (exporting || !history.length) return;
+  future.push(structuredClone(project));
   project = history.pop();
   renderAssets();
   refresh();
@@ -1972,7 +2025,8 @@ $('auto-captions').onclick = async () => {
   try {
     for (const [index,asset] of sources.entries()) {
       report('Transcribing clip ' + (index+1) + ' of ' + sources.length + ' on this Mac…');
-      const blob = await fetch(asset.url).then(response=>response.blob());
+      const sound = await decodeAudioAsset(asset).catch(()=>null);
+      const blob = sound ? toWav(mixToMono(sound),sound.sampleRate) : await fetch(asset.url).then(response=>response.blob());
       const {words} = await fetch('/api/transcribe?model='+encodeURIComponent(project.whisperModel||$('whisper-model').value),{
         method:'POST',headers:{'Content-Type':'application/octet-stream'},body:blob,
       }).then(responseJson);
@@ -2056,11 +2110,12 @@ $('files').onchange = async () => {
   $('files').value = '';
 };
 document.addEventListener('keydown', event => {
-  if (event.target.closest('input,textarea,select') || exporting) return;
+  if (event.defaultPrevented || event.target.closest('input,textarea,select') || exporting) return;
   if (event.code === 'Space' && !event.target.closest('button')) { event.preventDefault(); $('play').click(); }
   if (event.key.toLowerCase() === 's' && !event.metaKey && !event.ctrlKey && !event.altKey) { event.preventDefault(); split(); }
   if (['Backspace','Delete'].includes(event.key) && !event.target.closest('button')) {event.preventDefault();$('delete').click();}
-  if (event.key.toLowerCase() === 'z' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); $('undo').click(); }
+  if (event.key.toLowerCase() === 'z' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); event.shiftKey ? redo() : $('undo').click(); }
+  if (event.key.toLowerCase() === 'y' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); redo(); }
 });
 $('export').onclick = async () => {
   if (exporting || !total()) return;
@@ -2138,6 +2193,136 @@ $('export').onclick = async () => {
     controls.forEach((control,index) => { control.disabled = disabled[index]; });
     seek(restore);
   }
+};
+// ---------- Frame-exact renderer ----------
+// Paints every frame at its own time from decoded source frames, checks it, and encodes it. Nothing depends on playback speed.
+const mediaFiles=new Map();
+async function mediaOf(id){
+  if(!mediaFiles.has(id))mediaFiles.set(id,(async()=>{
+    const engine=await import('/vendor/render-engine.js');
+    return engine.openMedia(await fetch(assets.get(id).url).then(response=>response.blob()));
+  })().catch(error=>{mediaFiles.delete(id);throw error;}));
+  return mediaFiles.get(id);
+}
+/** What the source footage really is: the final render matches or beats every number here. */
+async function sourceInfo(){
+  const infos=[];
+  for(const id of new Set(project.clips.map(clip=>clip.asset)))if(assets.get(id)?.kind==='video')infos.push((await mediaOf(id)).video);
+  const best=infos.filter(Boolean).sort((a,b)=>b.width*b.height-a.width*a.height)[0]||{width:canvas.width,height:canvas.height,fps:30,bitrate:8e6};
+  const ratio=canvas.width/canvas.height,even=value=>Math.round(value/2)*2;
+  // The largest frame of this shape that the source fills without being enlarged; never below the 720-line canvas.
+  const height=Math.max(canvas.height,Math.min(best.height,best.width/ratio));
+  const rates=[23.976,24,25,29.97,30,48,50,59.94,60],fps=Math.max(...infos.map(info=>info?.fps||0),0)||30;
+  return {source:best,width:even(height*ratio),height:even(height),fps:rates.find(rate=>Math.abs(rate-fps)<.02)||rates.reduce((a,b)=>Math.abs(b-fps)<Math.abs(a-fps)?b:a),bitrate:Math.max(best.bitrate,Math.round(height*ratio*height*4.2))};
+}
+async function mixTimeline(){
+  const rate=48000,context=new OfflineAudioContext(2,Math.max(1,Math.ceil(total()*rate)),rate);
+  const preset=masterPresets[project.master]||masterPresets.natural,master=context.createDynamicsCompressor(),makeup=context.createGain(),limiter=context.createDynamicsCompressor();
+  for(const key of ['threshold','knee','ratio','attack','release'])master[key].value=preset[key];
+  makeup.gain.value=preset.makeup;limiter.threshold.value=-1;limiter.knee.value=0;limiter.ratio.value=20;limiter.attack.value=.001;limiter.release.value=.08;
+  master.connect(makeup);makeup.connect(limiter);limiter.connect(context.destination);
+  let voices=0;
+  for(const clip of project.clips){
+    if(clip.muteSource||clip.freeze||assets.get(clip.asset)?.kind!=='video')continue;
+    const media=await mediaOf(clip.asset);if(!media.sound)continue;
+    const buffer=await decodeAudioAsset(assets.get(clip.asset)),speed=clipSpeed(clip);
+    const from=Math.floor(clip.offset*buffer.sampleRate),to=Math.min(buffer.length,Math.ceil((clip.offset+clip.length*speed)*buffer.sampleRate));if(to<=from)continue;
+    const parts=Array.from({length:buffer.numberOfChannels},(_,channel)=>stretch(buffer.getChannelData(channel).subarray(from,to),speed,buffer.sampleRate));
+    const piece=context.createBuffer(parts.length,parts[0].length,buffer.sampleRate);parts.forEach((data,channel)=>piece.copyToChannel(data,channel));
+    const node=context.createBufferSource(),gain=context.createGain(),pan=context.createStereoPanner(),level=clamp(Number(clip.volume??1),0,2);
+    node.buffer=piece;pan.pan.value=clamp(Number(clip.pan??0),-1,1);
+    // 5 ms edges keep hard cuts free of clicks.
+    gain.gain.setValueAtTime(0,clip.start);gain.gain.linearRampToValueAtTime(level,clip.start+.005);
+    gain.gain.setValueAtTime(level,Math.max(clip.start+.005,clip.start+clip.length-.005));gain.gain.linearRampToValueAtTime(0,clip.start+clip.length);
+    node.connect(gain);gain.connect(pan);pan.connect(master);node.start(clip.start,0,clip.length);voices++;
+  }
+  for(const cue of sounds())if(cue.asset&&assets.has(cue.asset))await decodeAudioAsset(assets.get(cue.asset)).catch(()=>{});
+  if(!voices&&!sounds().length)return null;
+  scheduleCues(context,master,0,0);
+  return context.startRendering();
+}
+let renderJob=null;
+async function renderVideo({width,height,fps=30,bitrate=8e6,sheet=16,onProgress}={}){
+  if(exporting)throw new Error('A render is already running.');
+  if(!total())throw new Error('Add a video first.');
+  stop();exporting=true;document.body.classList.add('rendering');
+  const restore=position,before=[canvas.width,canvas.height],job=renderJob={cancelled:false},readers=new Map(),problems=[],thumbs=[];
+  let writer,pending=[];
+  try{
+    const engine=await import('/vendor/render-engine.js');
+    await loadBundledFonts();
+    onProgress?.({phase:'Mixing sound',done:0,total:1});
+    const mix=await mixTimeline();
+    if(project.clips.some(tracked)||project.studio?.lines?.length||project.titles.some(cue=>cue.captionStyle==='halo'))await Promise.allSettled([preparePerson(),prepareHead()]);
+    canvas.width=width||canvas.width;canvas.height=height||canvas.height;renderScale=canvas.width/before[0];
+    writer=await engine.createWriter(canvas,{fps,bitrate,audio:mix});
+    const edge=Math.max(canvas.width,canvas.height),frames=Math.max(1,Math.round(total()*fps));
+    const tiny=surfaceCanvas(36,Math.max(8,Math.round(36*canvas.height/canvas.width))),probe=tiny.getContext('2d',{willReadFrequently:true});
+    const levelOf=image=>{probe.drawImage(image,0,0,tiny.width,tiny.height);const data=probe.getImageData(0,0,tiny.width,tiny.height).data;let sum=0;for(let i=0;i<data.length;i+=4)sum+=data[i]*.21+data[i+1]*.72+data[i+2]*.07;return sum/(data.length/4);};
+    let lost=false;
+    // The picture is judged before text and cards go on top, against the source frame it came from.
+    offline={picture(shown,original){lost=levelOf(original)>8&&levelOf(shown)<2;},frame(slot,id,seconds){
+      const entry=readers.get(slot+':'+id);
+      if(entry&&Math.abs(entry.time-seconds)<1e-5)return entry.canvas;
+      pending.push([slot,id,seconds]);return undefined;
+    }};
+    const load=async([slot,id,seconds])=>{
+      const key=slot+':'+id;
+      if(!readers.has(key)){const media=await mediaOf(id);if(!media.track)throw new Error(assets.get(id)?.name+' has no picture.');readers.set(key,new engine.FrameReader(media,edge*1.5));}
+      await readers.get(key).load(seconds);
+    };
+    const sheetAt=new Set(Array.from({length:Math.min(sheet,frames)},(_,i)=>Math.floor((i+.5)*frames/Math.min(sheet,frames))));
+    let blank=0,previous,same=0,breath=performance.now();
+    for(let index=0;index<frames;index++){
+      if(job.cancelled)throw new DOMException('Render cancelled.','AbortError');
+      position=Math.min(index/fps,total()-1e-4);
+      const clip=project.clips.find(item=>position>=item.start&&position<item.start+item.length),asset=clip&&assets.get(clip.asset);
+      if(asset?.kind==='video')await load(['clip',asset.id,clip.freeze?clip.offset:clip.offset+(position-clip.start)*clipSpeed(clip)]);
+      let missing=0;lost=false;
+      for(let pass=0;pass<4;pass++){pending=[];draw();missing=pending.length;if(!missing)break;for(const need of pending)await load(need);}
+      probe.drawImage(canvas,0,0,tiny.width,tiny.height);
+      const pixels=probe.getImageData(0,0,tiny.width,tiny.height).data;let sum=0,delta=0;
+      for(let i=0;i<pixels.length;i+=4){const light=pixels[i]*.21+pixels[i+1]*.72+pixels[i+2]*.07;sum+=light;if(previous)delta+=Math.abs(light-previous[i/4]);}
+      const level=sum/(pixels.length/4);previous=Float32Array.from({length:pixels.length/4},(_,i)=>pixels[i*4]*.21+pixels[i*4+1]*.72+pixels[i*4+2]*.07);
+      same=index&&delta<.5?same+1:0;
+      if(lost)problems.push({time:position,kind:'Your picture is black'});
+      if(missing)problems.push({time:position,kind:'A picture was missing'});
+      if(clip&&level<3&&++blank)problems.push({time:position,kind:'Blank frame'});
+      if(clip&&!clip.freeze&&asset?.kind==='video'&&same===Math.round(fps*1.5))problems.push({time:position,kind:'Picture stands still'});
+      if(!clip)problems.push({time:position,kind:'Gap in the video'});
+      if(sheetAt.has(index)){
+        const small=surfaceCanvas(Math.round(320*Math.min(1,canvas.width/canvas.height)),Math.round(320*Math.min(1,canvas.height/canvas.width)));
+        small.getContext('2d').drawImage(canvas,0,0,small.width,small.height);thumbs.push({time:position,url:small.toDataURL('image/jpeg',.82),ok:!problems.some(item=>item.time===position)});
+      }
+      await writer.add(index/fps,1/fps);
+      if(index%4===0||index===frames-1)onProgress?.({phase:'Rendering',done:index+1,total:frames,thumbs,time:position});
+      if(performance.now()-breath>45){await new Promise(resolve=>setTimeout(resolve));breath=performance.now();}
+    }
+    onProgress?.({phase:'Writing the file',done:frames,total:frames,thumbs});
+    const blob=await writer.finish();writer=undefined;
+    const flagged=problems.filter((item,i)=>i===problems.findIndex(other=>other.time===item.time));
+    return {blob,width:canvas.width,height:canvas.height,fps,codec:'mp4',bitrate:Math.round(blob.size*8/(frames/fps)),frames,checked:frames,problems:flagged,thumbs,audio:Boolean(mix)};
+  }finally{
+    await writer?.cancel().catch(()=>{});
+    for(const reader of readers.values())await reader.stop().catch(()=>{});
+    offline=null;renderScale=1;[canvas.width,canvas.height]=before;exporting=false;renderJob=null;document.body.classList.remove('rendering');
+    seek(restore);
+  }
+}
+// ---------- The seven-step studio talks to the engine through this object only ----------
+export const studio={
+  canvas,assets,sources,timecode,soundStyles,filmGrades,templates:builtInTemplates,
+  get project(){return project;},get position(){return position;},get total(){return total();},get playing(){return Boolean(animation);},get busy(){return exporting;},
+  get canUndo(){return history.length>0;},get canRedo(){return future.length>0;},
+  change,recordEdit,draw,seek,stop,redo,save,refresh,report,syncSounds,replaceProject,importAsset,sourceInfo,renderVideo,decodeAudioAsset,
+  undo:()=>$('undo').onclick(),async play(){if(exporting||!total())return;if(animation)return stop();await audio().catch(()=>{});start();},
+  cancelRender(){if(renderJob)renderJob.cancelled=true;},ready:asset=>load(asset),status:()=>$('status').textContent,
+  select(id){selected=id;},get selected(){return selected;},
+  applyTemplate:id=>{const template=builtInTemplates.find(item=>item.id===id);if(template)change(()=>applyTemplate(project,template));},
+  split:(id,at)=>splitTimelineClip(project,assets,project.ratio,id,at),trim:(id,edge,delta)=>trimTimelineClip(project,assets,project.ratio,id,edge,delta),
+  remove:id=>removeTimelineClip(project,assets,project.ratio,id),
+  transcribe:()=>$('auto-captions').onclick(),person:{prepare:preparePerson,layer:personLayer},prepareHead,trackHead,
+  onDraw:null,
 };
 const generationButton = $('generation').querySelector('button[type="submit"]');
 let config, jobUrl, cancelledJob;

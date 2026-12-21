@@ -32,8 +32,8 @@ export function retainPersonMask(previous,source,frame,second,bounds,maxAge=.32)
 
 export function personLayer(source,width,height,second,crop) {
   if (!engine) return null;
-  const video = source instanceof HTMLVideoElement;
-  const frame = video ? Math.round(second*12) : 0;
+  const video = source instanceof HTMLVideoElement || source.offlineFrame === true;
+  const frame = video ? Math.round(second*(source.offlineFrame?30:12)) : 0;
   if (last?.source !== source || last?.frame !== frame) {
     const previous=last?.source===source?last:undefined;
     const sw=source.videoWidth || source.naturalWidth;

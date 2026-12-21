@@ -13,6 +13,8 @@ Mediabunny is licensed under the Mozilla Public License 2.0 (MPL-2.0). Its licen
 | Typeface | Licence |
 |---|---|
 | Inter | SIL Open Font License 1.1 |
+| Bricolage Grotesque | SIL Open Font License 1.1 |
+| Plus Jakarta Sans | SIL Open Font License 1.1 |
 | Space Grotesk | SIL Open Font License 1.1 |
 | Anton | SIL Open Font License 1.1 |
 | Bebas Neue | SIL Open Font License 1.1 |
