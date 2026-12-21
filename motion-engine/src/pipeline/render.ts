@@ -1,4 +1,5 @@
 import path from 'node:path';
+import {spawnSync} from 'node:child_process';
 import {bundle} from '@remotion/bundler';
 import {renderMedia, selectComposition} from '@remotion/renderer';
 import {ASPECT_RATIOS, type AspectRatio, type SceneGraph} from '../scene-graph/types';
@@ -32,15 +33,40 @@ export async function renderTimeline(opts: {timeline: SceneGraph; publicDir: str
   // Social platforms play back around -14 LUFS; normalise so voice, music and SFX land there (video stream copied).
   const target = opts.loudness === undefined ? -14 : opts.loudness;
   if (target !== null) {
-    const tmp = opts.out.replace(/\.mp4$/, '.norm.mp4');
-    try {
-      await run(TOOLS.ffmpeg, ['-y', '-v', 'error', '-i', opts.out, '-map', '0:v', '-map', '0:a', '-c:v', 'copy',
-        '-af', `loudnorm=I=${target}:TP=-1.5:LRA=11`, '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', tmp], {quiet: true});
-      await rename(tmp, opts.out);
-    } catch { /* no audio stream: keep as rendered */ }
+    await normalizeLoudness(opts.out, target);
   }
   log(`wrote ${path.relative(ENGINE_ROOT, opts.out)}`);
   return opts.out;
+}
+
+/** Integrated loudness and true peak of a file's audio (EBU R128), or null if it has no audio. */
+export function measureLoudness(file: string) {
+  const r = spawnSync(TOOLS.ffmpeg, ['-hide_banner', '-nostats', '-i', file, '-vn', '-af', 'loudnorm=print_format=json', '-f', 'null', '-'], {encoding: 'utf8'});
+  const m = r.stderr?.match(/\{[^{}]*"input_i"[^{}]*\}/);
+  if (!m) return null;
+  const j = JSON.parse(m[0]);
+  const i = Number(j.input_i), tp = Number(j.input_tp);
+  return Number.isFinite(i) ? {i, tp} : null;
+}
+
+/**
+ * Hit the loudness target exactly: measure, apply a static gain with a true-peak limiter at -1.5 dBTP,
+ * measure again and correct once more (the limiter can take a little loudness off dense mixes).
+ * Static gain keeps the mix's dynamics and the SFX hits intact, unlike single-pass dynamic loudnorm,
+ * which undershoots on short clips.
+ */
+export async function normalizeLoudness(file: string, target: number) {
+  for (let pass = 0; pass < 3; pass++) {
+    const m = measureLoudness(file);
+    if (!m) return; // no audio stream
+    const gain = target - m.i;
+    if (Math.abs(gain) <= 0.3 && m.tp <= -1) return;
+    const tmp = file.replace(/\.mp4$/, '.norm.mp4');
+    await run(TOOLS.ffmpeg, ['-y', '-v', 'error', '-i', file, '-map', '0:v', '-map', '0:a', '-c:v', 'copy',
+      '-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=${Math.pow(10, -1.7 / 20).toFixed(4)}:level=false:attack=1:release=60`,
+      '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', tmp], {quiet: true});
+    await rename(tmp, file);
+  }
 }
 
 /** Mix SFX into a rendered MP4: each starts at its exact time (params.exactSec), with its pitch/rate and level. */

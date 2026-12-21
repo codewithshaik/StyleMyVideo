@@ -41,6 +41,15 @@ const captionProps = (s: Scene, ctx: Ctx): CaptionProps => {
     basis: src ? Math.min(src.width, src.height) * fr.scale : undefined};
 };
 
+/** How far (as a fraction of frame height) a text block can move up before its top leaves a 3% safe margin. */
+const textTopMargin = (s: Scene, ctx: Ctx) => {
+  const p = captionProps(s, ctx);
+  const n = Array.isArray(p.words) ? p.words.length : String((s.params as {text?: string}).text ?? '').split(/\s+/).length;
+  const fontPx = (p.basis ?? Math.min(ctx.W, ctx.H)) * (p.size ?? 0.1);
+  const half = ((n > 1 ? 2 : 1) * fontPx * 1.02) / 2 / ctx.H;
+  return (p.y ?? 0.5) - half - 0.03; // negative: already too high, so push it down
+};
+
 type HeadTrack = NonNullable<SceneGraph['headTrack']>;
 const median = (xs: number[]) => { const a = [...xs].sort((x, y) => x - y); return a[Math.floor(a.length / 2)] ?? 0; };
 
@@ -61,7 +70,7 @@ const HeadFollow: React.FC<{track: HeadTrack; from: number; fr: ReturnType<typeo
   const dx = (fr.toFrameX(now[0]) - fr.toFrameX(ref[0])) * width;
   let dy = (fr.toFrameY(now[1]) - fr.toFrameY(ref[1])) * height;
   // never push head-anchored text off the top of the frame when the speaker leans up or the shot is tighter
-  if (baseY !== undefined) dy = Math.max(dy, (0.13 - baseY) * height);
+  if (baseY !== undefined) dy = Math.max(dy, -baseY * height);
   const k = scale ? Math.min(1.12, Math.max(0.9, now[2] / ref[2])) : 1;
   const ox = fr.toFrameX(ref[0]) * 100, oy = fr.toFrameY(ref[1]) * 100;
   return <AbsoluteFill style={{transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${k.toFixed(4)})`, transformOrigin: `${ox}% ${oy}%`}}>{children}</AbsoluteFill>;
@@ -176,7 +185,7 @@ export const SceneGraphPlayer: React.FC<{timeline: SceneGraph}> = ({timeline}) =
             <Sequence key={scene.id} from={scene.startFrame} durationInFrames={duration} name={`${scene.layer}:${scene.id}`}>
               {track ? <HeadFollow track={track} from={scene.startFrame + num(scene.params.offsetFrames, 0)} fr={sceneFrame(scene, ctx)}
                 scale={scene.layer !== 'text3d' && scene.params.anchor === 'head'}
-                baseY={['text', 'caption'].includes(scene.layer) ? captionProps(scene, ctx).y : undefined}>{body}</HeadFollow> : body}
+                baseY={['text', 'caption'].includes(scene.layer) ? textTopMargin(scene, ctx) : undefined}>{body}</HeadFollow> : body}
             </Sequence>
           );
         })}

@@ -35,20 +35,33 @@ diffs = np.array(diffs)
 tmp = os.path.join(tempfile.mkdtemp(), 'a.wav')
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-vn', '-ac', '1', '-ar', '22050', tmp], check=True)
 y, sr = librosa.load(tmp, sr=22050, mono=True)
-env = librosa.onset.onset_strength(y=y, sr=sr, hop_length=64)
-on = librosa.onset.onset_detect(onset_envelope=env, sr=sr, hop_length=64, units='time')
+# Transient times from a short-window RMS envelope (256-sample frames, 32-sample hop: under 6 ms of smear).
+# librosa's default onset envelope uses a 2048-sample centred FFT and reads ~40 ms early, so it is not used.
+HOP, FL = 32, 256
+rms = librosa.feature.rms(y=y, frame_length=FL, hop_length=HOP, center=True)[0]
+t_rms = np.arange(len(rms)) * HOP / sr
+rise = np.diff(rms, prepend=rms[0])
+
+def transient_near(c, win=0.06):
+    m = (t_rms > c - win) & (t_rms < c + win)
+    if not m.any() or rise[m].max() <= 0:
+        return None
+    return float(t_rms[m][np.argmax(rise[m])])
 rows = []
 for c in cuts:
     want = round(c * fps)
     lo, hi = max(1, want - 3), min(len(diffs), want + 4)
     if lo >= hi:
         continue
-    got = lo + int(np.argmax(diffs[lo:hi]))
-    a = on[np.argmin(np.abs(on - c))] if len(on) else None
+    # the cut is the FIRST frame whose change reaches half the window's biggest change (flashes and
+    # punch-ins after a cut can change the picture as much as the cut itself)
+    w = diffs[lo:hi]
+    got = lo + int(np.argmax(w >= 0.5 * w.max()))
+    a = transient_near(c)
     rows.append({'beat': c, 'cut_frame': got, 'picture_err_ms': round((got / fps - c) * 1000, 1),
                  'audio_onset_err_ms': None if a is None else round((a - c) * 1000, 1)})
 pe = [abs(r['picture_err_ms']) for r in rows]
 ae = [abs(r['audio_onset_err_ms']) for r in rows if r['audio_onset_err_ms'] is not None]
 print(json.dumps({'cuts': len(rows), 'picture_max_ms': max(pe) if pe else None, 'picture_mean_ms': round(float(np.mean(pe)), 1) if pe else None,
                   'audio_max_ms': max(ae) if ae else None, 'audio_mean_ms': round(float(np.mean(ae)), 1) if ae else None,
-                  'frame_ms': round(1000 / fps, 1), 'rows': rows[:8]}))
+                  'frame_ms': round(1000 / fps, 1), 'rows': rows}))
