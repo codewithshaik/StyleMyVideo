@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node server.mjs",
-    "test": "node --test",
+    "test": "node --test \"tests/**/*.test.*\"",
+    "test:engine": "cd motion-engine && npm test",
     "stress": "node --test tests/heavy-load.test.mjs"
   },
   "dependencies": {
