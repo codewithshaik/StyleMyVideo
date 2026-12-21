@@ -121,7 +121,7 @@ export async function makeVideo(input: {id: string; prompt: string; video?: stri
   audio?: string; speakers?: Manifest['speakers']; title?: string; cta?: string; data?: Manifest['data']; background?: string; chromaKey?: string; seconds?: number}) {
   const plan = planFromPrompt(input.prompt, {video: !!input.video, photos: !!input.photos, clips: !!input.clips?.length, music: !!input.music, speakers: !!input.speakers?.length}, input.seconds ?? 15);
   const {prompt, seconds, ...media} = input;
-  await createJob({...media, preset: plan.preset, effects: plan.effects, grade: plan.grade, aspectRatios: plan.aspectRatios, params: {prompt}} as never);
+  await createJob({...media, preset: plan.preset, effects: plan.effects, grade: plan.grade, aspectRatios: plan.aspectRatios, params: {prompt, ...plan.params}} as never);
   const summary = await analyzeJob(input.id);
   // effect times were planned for an assumed length: re-space them over the real duration
   if (plan.effects.length && Math.abs(summary.seconds - (seconds ?? 15)) > 1) {

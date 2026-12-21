@@ -41,7 +41,7 @@ const ramp = (t: number, a: number, len: number, e = out) => interpolate(t, [a, 
 const Stage: React.FC<StudioProps> = (p) => {
   const {t, W, H} = useT();
   const th = themeOf(p.theme);
-  const card = p.card !== false && !th.light;
+  const card = p.card !== false && th.name === 'neon-blue';
   const intro = ramp(t, 0, 0.3);
   if (th.light) return <AbsoluteFill style={{background: `radial-gradient(ellipse 120% 70% at 50% 35%, ${th.bg2} 0%, ${th.bg} 70%, #e2dddf 100%)`}}>
     <div style={{position: 'absolute', left: '-10%', right: '-10%', top: '78%', height: '30%', background: 'radial-gradient(ellipse 50% 30% at 50% 20%, rgba(0,0,0,.18), transparent 70%)'}} />
@@ -67,8 +67,8 @@ const Stage: React.FC<StudioProps> = (p) => {
 const GlassCard: React.FC<{theme: StudioTheme; W: number; H: number; k: number}> = ({theme: th, W, H, k}) => (
   <div style={{position: 'absolute', left: W * 0.2, width: W * 0.6, top: H * 0.33, height: H * 0.48, borderRadius: W * 0.035, opacity: k,
     transform: `scale(${0.92 + 0.08 * k})`, padding: 3,
-    background: `linear-gradient(160deg, ${th.accent} 0%, ${th.accent2} 100%)`, boxShadow: `0 0 ${W * 0.05}px ${th.accent}55`}}>
-    <div style={{width: '100%', height: '100%', borderRadius: W * 0.033, background: `linear-gradient(170deg, ${th.accent}55 0%, #0b1430ee 45%, ${th.accent2}44 100%)`}} />
+    background: `linear-gradient(160deg, ${th.accent}cc 0%, ${th.accent2}99 100%)`, boxShadow: `0 0 ${W * 0.04}px ${th.accent}44`}}>
+    <div style={{width: '100%', height: '100%', borderRadius: W * 0.033, background: `linear-gradient(170deg, ${th.accent}22 0%, #080b14f2 40%, #0b0f1cf2 80%, ${th.accent}26 100%)`}} />
   </div>
 );
 
@@ -151,9 +151,10 @@ const Big: React.FC<StudioProps> = (p) => {
   const settle = interpolate(t, [0.18 + text.length * 0.035, 0.45 + text.length * 0.035], [1.04, 1], {...clamp, easing: out});
   const ext = Math.max(2, Math.round(size * 0.045));
   const shadows = Array.from({length: ext}, (_, i) => `${(i + 1) * 0.6}px ${i + 1}px 0 ${th.extrude}`).join(', ');
-  const letter = (ch: string, i: number, layer: 'back' | 'front') => {
+  const letter = (ch: string, i: number, layer: 'back' | 'front' | 'fill') => {
     const e = ramp(t, n(p.delay, 0) + i * 0.035, 0.22);
-    return <span key={`${layer}${i}`} style={{display: 'inline-block', opacity: e, transform: `translateX(${(1 - e) * -size * 0.6}px) skewX(${(1 - e) * -12}deg)`,
+    const clip: React.CSSProperties = layer === 'fill' ? {backgroundImage: th.bigFill, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'} : {};
+    return <span key={`${layer}${i}`} style={{...clip, display: 'inline-block', opacity: e, transform: `translateX(${(1 - e) * -size * 0.6}px) skewX(${(1 - e) * -12}deg)`,
       filter: e < 1 ? `blur(${((1 - e) * 10).toFixed(2)}px)` : undefined, whiteSpace: 'pre'}}>{ch}</span>;
   };
   const base: React.CSSProperties = {position: 'absolute', left: 0, top: 0, fontFamily: fam, fontWeight: font === 'heavy' ? 900 : 400, fontSize: size,
@@ -168,8 +169,7 @@ const Big: React.FC<StudioProps> = (p) => {
       : <>
         <div style={{...base, color: th.extrude, textShadow: `${shadows}${th.light ? `, 0 ${size * 0.08}px ${size * 0.12}px rgba(0,0,0,.25)` : `, 0 0 ${size * 0.25}px ${th.bigGlow}, 0 0 ${size * 0.5}px ${th.bigGlow}88`}`}}>
           {[...text].map((c, i) => letter(c, i, 'back'))}</div>
-        <div style={{...base, backgroundImage: th.bigFill, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'}}>
-          {[...text].map((c, i) => letter(c, i, 'front'))}</div>
+        <div style={base}>{[...text].map((c, i) => letter(c, i, 'fill'))}</div>
       </>}
   </div>;
 };
@@ -345,7 +345,7 @@ const Sparkles: React.FC<StudioProps> = (p) => {
       color: '#fff', fontSize: W * 0.06, lineHeight: 1, fontWeight: 900, fontFamily: fontFor('sans')}}>✱</div>)}
     {blobs.map(([x, y], i) => <svg key={`b${i}`} width={W * 0.2} height={W * 0.12} style={{position: 'absolute', left: x * W, top: y * H + Math.sin(t * 1.5 + i) * 6, overflow: 'visible'}}>
       {[[0.22, 0.6, 0.18], [0.55, 0.42, 0.11], [0.78, 0.32, 0.06]].map(([bx, by, br], k) => {
-        const r = seeded(i * 7 + k); const pts = Array.from({length: 9}, (_, q) => { const a = (q / 8) * Math.PI * 2; const rr = br * W * (0.85 + r() * 0.3);
+        const r = seeded(i * 7 + k); const pts = Array.from({length: 17}, (_, q) => { const a = (q / 16) * Math.PI * 2; const rr = br * W * (0.88 + 0.12 * Math.sin(q * 1.3 + r() * 6));
           return `${(bx * W * 0.2 + Math.cos(a) * rr).toFixed(1)},${(by * W * 0.12 + Math.sin(a) * rr).toFixed(1)}`; });
         return <polygon key={k} points={pts.join(' ')} fill="none" stroke="#fff" strokeWidth={W * 0.005} strokeLinejoin="round" style={{filter: 'blur(.3px)'}} />;
       })}
@@ -525,7 +525,7 @@ const Hook: React.FC<StudioProps> = (p) => {
       filter: 'brightness(.45) saturate(.8) blur(3px)', transform: 'scale(1.15)'}} /> : null}
     <div style={{position: 'absolute', left: 0, right: 0, top: '50%', transform: `translate(${slide}px, -50%)`, textAlign: 'center'}}>
       {(p.lines as string[] ?? ['STYLE', 'MY VIDEO']).map((l, i) => <div key={i} style={{position: 'relative', height: W * (i === 1 ? 0.3 : 0.18)}}>
-        <Big kind="big" theme="neon-blue" sceneStart={p.sceneStart} text={l} x={0.5} y={0} size={i === 1 ? 0.32 : 0.2} font="display" upper maxWidth={1.25} />
+        <Big kind="big" theme="neon-blue" sceneStart={p.sceneStart} text={l} x={0.5} y={0} size={i === 1 ? 0.32 : 0.2} font="display" upper maxWidth={0.94} />
       </div>)}
     </div>
     <AbsoluteFill style={{opacity: led, backgroundImage: `radial-gradient(${th.flash} 30%, transparent 36%)`, backgroundSize: `${W * 0.018}px ${W * 0.018}px`, mixBlendMode: 'screen'}} />
