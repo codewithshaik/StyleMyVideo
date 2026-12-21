@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {C, CAPS, CAP_IDS, Cap, ClipView, Cursor, Foot, LAYOUTS, LAYOUT_IDS, LayoutIcon, Mark, MONO, Panel, Phone, SANS, back, cl, io, kick, mix, out,
-  type CapId, type LayoutId, type Shot} from './PromoUi';
+  Game, type CapId, type LayoutId, type Shot} from './PromoUi';
 
 /**
  * App promo scenes (preset app-promo): a dark product film where every scene change, card and click sits on a beat.
@@ -59,6 +59,8 @@ const Intro: React.FC<S> = (s) => {
   const p = io(b / 6.5), push = io((b - 3) / 4.5);
   const drop = 2, got = out((b - drop) / 0.7);
   const typed = text.typed ?? 'Turn long videos into captioned shorts', key = text.key ?? 'captioned shorts';
+  // like the real page, the last words then swap: one on each beat
+  const words = [key, ...(text.swap ?? 'vertical Reels|stream highlights').split('|').filter(Boolean)], wi = b < 6 ? 0 : Math.min(words.length - 1, Math.floor(b) - 5), wp = wi ? out((b - 5 - wi) / 0.4) : 1;
   const n = Math.floor(cl((b - 2.75) / 2.5) * typed.length), lit = out((b - 5.5) / 0.4);
   const cut = typed.indexOf(key), fs = P ? 112 : 78;
   const field = P ? 790 : 478;
@@ -75,13 +77,13 @@ const Intro: React.FC<S> = (s) => {
         <div style={at(56, P ? 230 : 150, w - 112)}>
           <Eyebrow b={9} at={0} text={text.eyebrow ?? 'Free AI video clipper'} size={22} />
           <div style={{marginTop: 26, fontWeight: 800, fontSize: fs, lineHeight: 1.04, letterSpacing: '-0.04em', wordSpacing: '0.07em', minHeight: fs * 2.1}}>
-            {typed.slice(0, Math.min(n, cut < 0 ? n : cut))}<span style={{color: `rgb(${mix(243, 127, lit)},${mix(246, 157, lit)},255)`, textShadow: lit ? `0 0 ${30 * lit + 30 * kick(b, 5.5)}px rgba(100,140,255,.8)` : undefined}}>{cut >= 0 ? typed.slice(cut, n) : ''}</span>
+            <span style={P ? {display: 'block', maxWidth: 640} : undefined}>{typed.slice(0, Math.min(n, cut < 0 ? n : cut))}</span><span style={{color: `rgb(${mix(243, 127, lit)},${mix(246, 157, lit)},255)`, textShadow: lit ? `0 0 ${30 * lit + 30 * kick(b, 5.5)}px rgba(100,140,255,.8)` : undefined, display: 'inline-block', whiteSpace: 'nowrap', opacity: wp, transform: `translateY(${(1 - wp) * fs * 0.4}px)`, transformOrigin: 'left', filter: wp < 0.98 ? `blur(${(1 - wp) * 14}px)` : undefined, fontSize: wi ? fs * Math.min(1, key.length / words[wi].length) : undefined}}>{cut >= 0 ? (wi ? words[wi] : typed.slice(cut, n)) : ''}</span>
             <span style={{display: 'inline-block', width: 6, height: fs * 0.86, marginLeft: 6, verticalAlign: '-12%', background: C.blue, opacity: b < 6 && (b * 2) % 1 < 0.6 ? 1 : 0}} />
           </div>
         </div>
         <div style={at(56, field - 44, undefined, {fontFamily: MONO, fontSize: 20, letterSpacing: '0.14em', color: C.dim})}>SOURCE LINK OR LOCAL VIDEO</div>
         <div style={at(56, field, w - 112, {height: mix(110, 168, got), borderRadius: 34, background: '#060a18', border: `3px solid rgba(127,157,255,${0.22 + 0.7 * Math.max(kick(b, drop, 1.4), cl((b - 1.2) / 0.4) * (1 - got))})`, boxShadow: `0 0 ${70 * kick(b, drop, 1.4)}px rgba(110,145,255,.7)`})}>
-          <div style={at(40, 34, undefined, {color: C.dim, fontSize: 32, opacity: card})}>YouTube, Twitch, Instagram or TikTok link</div>
+          <div style={at(40, 34, undefined, {color: C.dim, fontSize: 31, whiteSpace: 'nowrap', opacity: card})}>{P ? 'YouTube, Twitch or TikTok link' : 'YouTube, Twitch, Instagram, TikTok or Pinterest link'}</div>
           <div style={{position: 'absolute', left: 170, top: 42, opacity: got}}><div style={{fontWeight: 700, fontSize: 32, letterSpacing: '-0.02em'}}>{text.file ?? 'podcast_full.mp4'}</div><div style={{fontFamily: MONO, fontSize: 21, color: C.dim, marginTop: 10}}>{text.length ?? '1:42:08'}</div></div>
           <div style={{position: 'absolute', right: 24, top: mix(17, 44, got), height: 78, padding: '0 34px', display: 'grid', placeItems: 'center', borderRadius: 40, background: '#f2f5ff', color: '#0a1024', fontWeight: 700, fontSize: 30, transform: `scale(${1 - press * 0.1})`, boxShadow: `0 0 ${80 * click}px rgba(170,195,255,.95)`}}>Continue →</div>
         </div>
@@ -244,11 +246,16 @@ const tri = (P: boolean) => P
 // ---- 7. frame layouts: a new one every two beats
 const Layouts: React.FC<S> = (s) => {
   const {b, W, H, P, text, items} = s, g = tri(P), pw = g.ph * 0.5625;
-  const list = (items.length ? items : ['fill', 'smart', 'streamer', 'podcast', 'square', 'custom']) as LayoutId[];
+  const list = (items.length ? items : ['fill', 'smart', 'streamer', 'podcast', 'custom']) as LayoutId[];
   const k = Math.min(list.length - 1, Math.floor(b / 2)), lb = b - k * 2, id = list[k], pulse = kick(lb, 0, 0.8);
   const cols = P ? 6 : 3, ids = LAYOUT_IDS, rows = Math.ceil(ids.length / cols), cw = (g.qw - 56) / cols, ch = (g.qh - 56) / rows;
   const pos = (l: LayoutId): [number, number] => { const i = ids.indexOf(l); return [g.qx + 28 + ((i % cols) + 0.66) * cw, g.qy + 28 + (Math.floor(i / cols) + 0.6) * ch]; };
-  const cur = path(b, [[-1, W * 0.95, H * 0.95], ...list.flatMap((l, i) => [[i * 2, ...pos(l)], [i * 2 + 1.2, ...pos(l)]] as [number, number, number][])]);
+  // custom split, held for 4 beats: drag a box on the wide source for the top part, then one for the bottom part
+  const draw = id === 'custom' && s.n - k * 2 >= 4, open = draw ? io((lb - 0.45) / 0.45) : 0, t0 = k * 2;
+  const ratio = P ? 2.9 : 16 / 9, fw = Math.min(g.qw - 56, (g.qh - 130) * ratio), fh = fw / ratio, fx = g.qx + (g.qw - fw) / 2, fy = g.qy + (g.qh - fh) / 2 + 34;
+  const crops = [{x: 0.05, y: 0.1, w: 0.4, h: 0.8, c: '#8fc0ff', at: 1, n: 'Top'}, {x: 0.53, y: 0.14, w: 0.42, h: 0.72, c: C.gold, at: 2, n: 'Bottom'}];
+  const drags = draw ? crops.flatMap((c) => [[t0 + c.at, fx + c.x * fw, fy + c.y * fh], [t0 + c.at + 0.85, fx + (c.x + c.w) * fw, fy + (c.y + c.h) * fh]] as [number, number, number][]) : [];
+  const cur = path(b, [[-1, W * 0.95, H * 0.95], ...list.flatMap((l, i) => [[i * 2, ...pos(l)], [i * 2 + (l === 'custom' && draw ? 0.4 : 1.2), ...pos(l)]] as [number, number, number][]), ...drags]);
   return <AbsoluteFill>
     <Head s={s} eyebrow={text.eyebrow ?? 'Reframe & layout'} l1={text.l1 ?? '11 layouts'} l2={text.l2 ?? 'for any video'} x={g.tx} y={g.ty} w={g.tw} size={g.ts} />
     <Phone w={pw} h={g.ph} style={{left: g.px, top: g.py, transform: `scale(${1 + 0.03 * pulse})`}} glow={0.35 + 0.35 * pulse}>
@@ -260,7 +267,13 @@ const Layouts: React.FC<S> = (s) => {
       <div key={k}><div style={{transform: `scale(${mix(0.6, 1, back((lb + 0.15) / 0.5))})`, transformOrigin: 'left', margin: '24px 0 22px', display: 'inline-block'}}><LayoutIcon id={id} h={P ? 170 : 130} /></div>
         <Rise b={lb} at={-0.25} text={LAYOUTS[id].name} size={P ? 82 : 70} weight={800} /><Rise b={lb} at={0.1} text={LAYOUTS[id].sub} size={P ? 38 : 34} weight={500} color={C.dim} style={{marginTop: 14}} /></div>
     </div>
-    <Panel style={{left: g.qx, top: g.qy, width: g.qw, height: g.qh}}>{ids.map((l, i) => { const on = l === id; return <div key={l} style={{position: 'absolute', left: 28 + (i % cols) * cw + 6, top: 28 + Math.floor(i / cols) * ch + 6, width: cw - 12, height: ch - 12, borderRadius: 18, display: 'grid', placeItems: 'center', background: on ? 'linear-gradient(160deg,#2b3f86,#17224d)' : '#060a18', border: `${on ? 3 : 2}px solid ${on ? '#9db4ff' : C.line}`, boxShadow: on ? `0 0 ${20 + 50 * pulse}px rgba(110,145,255,.6)` : undefined, transform: on ? `scale(${1 + 0.07 * pulse})` : undefined}}><LayoutIcon id={l} h={ch * 0.62} /></div>; })}</Panel>
+    <Panel style={{left: g.qx, top: g.qy, width: g.qw, height: g.qh}}>{ids.map((l, i) => { const on = l === id; return <div key={l} style={{position: 'absolute', left: 28 + (i % cols) * cw + 6, top: 28 + Math.floor(i / cols) * ch + 6, width: cw - 12, height: ch - 12, borderRadius: 18, display: 'grid', placeItems: 'center', background: on ? 'linear-gradient(160deg,#2b3f86,#17224d)' : '#060a18', border: `${on ? 3 : 2}px solid ${on ? '#9db4ff' : C.line}`, boxShadow: on ? `0 0 ${20 + 50 * pulse}px rgba(110,145,255,.6)` : undefined, transform: on ? `scale(${1 + 0.07 * pulse})` : undefined}}><LayoutIcon id={l} h={ch * 0.62} /></div>; })}
+      {open > 0 ? <div style={{position: 'absolute', inset: 0, background: '#0b1230', opacity: open}}>
+        <div style={at(fx - g.qx, fy - g.qy - 74, fw, {display: 'flex', gap: 14})}>{crops.map((c) => { const on = lb >= c.at; return <div key={c.n} style={{display: 'flex', alignItems: 'center', gap: 12, padding: '10px 24px', borderRadius: 40, border: `2px solid ${on ? c.c : C.line}`, fontFamily: SANS, fontWeight: 700, fontSize: 26, color: on ? '#fff' : C.dim}}><span style={{width: 16, height: 16, borderRadius: 4, background: c.c}} />{c.n}</div>; })}</div>
+        <div style={at(fx - g.qx, fy - g.qy, fw, {height: fh, borderRadius: 14, overflow: 'hidden', transform: `scale(${mix(0.92, 1, open)})`})}>
+          <div style={{display: 'flex'}}><Foot shot={shot(s, k + 1, 4.4)} w={fw / 2} h={fh} zoom={1.05} ty={0.42} /><Game w={fw / 2} h={fh} b={b} /></div>
+          {crops.map((c) => { const p = cl((lb - c.at) / 0.85), e = io(p); return p > 0 ? <div key={c.n} style={{position: 'absolute', left: c.x * fw, top: c.y * fh, width: c.w * fw * e, height: c.h * fh * e, border: `5px solid ${c.c}`, borderRadius: 6, background: `${c.c}22`, boxShadow: `0 0 ${20 + 50 * kick(lb, c.at + 0.85, 0.7)}px ${c.c}`}} /> : null; })}
+        </div></div> : null}</Panel>
     <Cursor x={cur.x} y={cur.y} s={1.1} click={pulse} />
   </AbsoluteFill>;
 };
@@ -353,22 +366,24 @@ const Exports: React.FC<S> = (s) => {
     <Panel style={{left: x, top: y, width: w, height: 400}}>
       <div style={at(34, 34, 190, {height: 116, borderRadius: 18, overflow: 'hidden'})}><Foot shot={shot(s, 0, 8.4)} w={190} h={116} zoom={1.05} /></div>
       <div style={at(250, 40, w - 290)}><div style={{fontWeight: 700, fontSize: 36, letterSpacing: '-0.03em'}}>{text.file ?? 'podcast_full.mp4'}</div><div style={{fontFamily: MONO, fontSize: 25, marginTop: 14, color: ready ? C.green : C.dim}}>{ready ? '3 of 3 clips · Ready' : `${Math.max(0, Math.floor(b - 1))} of 3 clips · Working`}</div></div>
-      <div style={at(34, 186, w - 68, {height: 18, borderRadius: 12, background: '#1a2450', overflow: 'hidden'})}><div style={{width: `${prog * 100}%`, height: '100%', borderRadius: 12, background: ready ? C.green : 'linear-gradient(90deg,#4a6cf5,#a9bcff)', boxShadow: '0 0 30px rgba(120,150,255,.9)'}} /></div>
+      <div style={at(34, 186, w - 68, {height: 18, borderRadius: 12, background: '#1a2450', overflow: 'hidden'})}><div style={{width: `${prog * 100}%`, height: '100%', borderRadius: 12, background: ready ? C.green : 'linear-gradient(90deg,#6fa8ff,#a45cff)', boxShadow: '0 0 30px rgba(120,150,255,.9)'}} /></div>
       <div style={at(34, 240, w - 68, {display: 'flex', gap: 18})}>{list.map((n, i) => { const on = b >= i + 1, p = kick(b, i + 1, 0.7); return <div key={n} style={{flex: 1, height: 118, borderRadius: 22, border: `2px solid ${on ? 'rgba(89,217,140,.6)' : C.line}`, background: on ? 'rgba(60,190,115,.14)' : '#060a18', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, fontWeight: 700, fontSize: 29, letterSpacing: '-0.02em', color: on ? '#fff' : C.dim, transform: `scale(${1 + 0.06 * p})`, boxShadow: `0 0 ${60 * p}px rgba(89,217,140,.6)`}}>
         {on ? <svg width="32" height="32" viewBox="0 0 32 32"><path d="M5 17 L13 25 L28 7" fill="none" stroke={C.green} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="40" strokeDashoffset={40 * (1 - out((b - i - 1) / 0.4))} /></svg> : null}{n}</div>; })}</div>
     </Panel>
-    {[0, 1, 2].map((i) => { const p = back((b - 3 - i * 0.25) / 0.7); if (b < 3 + i * 0.25) return null; const bx = P ? 60 + i * ((w - pw) / 2) : 1090 + i * 250, by = P ? 1030 : 180 + i * 70;
-      return <Phone key={i} w={pw} h={ph} style={{left: bx, top: by, transform: `translateY(${(1 - p) * 320}px) rotate(${(1 - p) * 10 + (i - 1) * 3}deg)`, opacity: cl(p * 3), zIndex: i}} glow={0.5}><ClipView w={pw} h={ph} a={shot(s, i, [8.4, 3.6, 9.0][i])} cap={(['bold', 'creator', 'marker'] as CapId[])[i]} capB={b - 3.3 - i * 0.25} beat={b} capSize={0.15} capY={0.76} zoom={1.2} /></Phone>; })}
+    {[0, 1, 2].map((i) => { const p = back((b - 2.88 - i * 0.25) / 0.7); if (b < 3 + i * 0.25) return null; const bx = P ? 60 + i * ((w - pw) / 2) : 1090 + i * 250, by = P ? 1030 : 180 + i * 70;
+      return <Phone key={i} w={pw} h={ph} style={{left: bx, top: by, transform: `translateY(${(1 - p) * 320}px) rotate(${(1 - p) * 10 + (i - 1) * 3}deg)`, zIndex: i}} glow={0.5}><ClipView w={pw} h={ph} a={shot(s, i, [8.4, 3.6, 9.0][i])} cap={(['bold', 'creator', 'marker'] as CapId[])[i]} capB={b - 3.3 - i * 0.25} beat={b} capSize={0.15} capY={0.76} zoom={1.2} /></Phone>; })}
   </AbsoluteFill>;
 };
 
 // ---- 12. sources, one pill per beat
+/** Four sources a beat apart, the fifth on the half beat, so the upload pill still lands on beat 5. */
+const SOURCE_BEATS = [1, 2, 3, 3.5, 4];
 const Works: React.FC<S> = ({b, W, H, P, text, items}) => {
-  const list = items.length ? items : ['YouTube|#ff3d3d', 'Twitch|#a46bff', 'Instagram|#ff5fa2', 'TikTok|#39e6e0'], u = P ? 1.25 : 1.1;
+  const list = items.length ? items : ['YouTube|#ff3d3d', 'Twitch|#a46bff', 'Instagram|#ff5fa2', 'TikTok|#39e6e0', 'Pinterest|#ff4a55'], u = P ? 1.25 : 1.1;
   return <AbsoluteFill style={{display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', transform: `scale(${1 + b * 0.008})`}}>
     <Rise b={b} at={-0.25} text={text.l1 ?? 'Works with'} size={P ? 118 : 104} weight={800} color="#d6dcf2" />
-    <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 26 * u, width: P ? 860 : 1500, marginTop: 64}}>{list.map((x, i) => { const [n, c] = x.split('|'), p = back((b - 1 - i) / 0.5); return (
-      <div key={n} style={{display: 'flex', alignItems: 'center', gap: 20 * u, padding: `${24 * u}px ${40 * u}px`, borderRadius: 90, background: 'linear-gradient(#1b2244,#0f1530)', border: `2px solid ${C.line}`, fontFamily: SANS, fontWeight: 700, fontSize: 48 * u, letterSpacing: '-0.03em', color: '#fff', opacity: cl((b - 1 - i) / 0.12 + (b >= 1 + i ? 0.3 : 0)), transform: `translateY(${(1 - p) * 60}px) scale(${mix(0.8, 1, p)})`, boxShadow: `0 0 ${70 * kick(b, 1 + i, 1)}px ${c}`}}><span style={{width: 22 * u, height: 22 * u, borderRadius: '50%', background: c}} />{n}</div>); })}</div>
+    <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 26 * u, width: P ? 860 : 1500, marginTop: 64}}>{list.map((x, i) => { const [n, c] = x.split('|'), t = SOURCE_BEATS[i] ?? 1 + i, p = back((b - t) / 0.5); return (
+      <div key={n} style={{display: 'flex', alignItems: 'center', gap: 20 * u, padding: `${24 * u}px ${40 * u}px`, borderRadius: 90, background: 'linear-gradient(#1b2244,#0f1530)', border: `2px solid ${C.line}`, fontFamily: SANS, fontWeight: 700, fontSize: 48 * u, letterSpacing: '-0.03em', color: '#fff', opacity: cl((b - t) / 0.12 + (b >= t ? 0.3 : 0)), transform: `translateY(${(1 - p) * 60}px) scale(${mix(0.8, 1, p)})`, boxShadow: `0 0 ${70 * kick(b, t, 1)}px ${c}`}}><span style={{width: 22 * u, height: 22 * u, borderRadius: '50%', background: c}} />{n}</div>); })}</div>
     {(() => { const p = back((b - 5) / 0.5); return <div style={{marginTop: 56, padding: `${24 * u}px ${46 * u}px`, borderRadius: 90, background: 'linear-gradient(90deg,#3f67ff,#7f9dff)', fontFamily: SANS, fontWeight: 700, fontSize: 44 * u, letterSpacing: '-0.03em', color: '#fff', opacity: b >= 5 ? cl((b - 5) / 0.12 + 0.3) : 0, transform: `scale(${mix(0.7, 1, p)})`, boxShadow: `0 20px 90px rgba(70,110,255,${0.55 + 0.4 * kick(b, 5, 1)})`}}>{text.l2 ?? 'or upload your own video'}</div>; })()}
   </AbsoluteFill>;
 };

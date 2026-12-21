@@ -12,18 +12,22 @@ export const APP_PROMO_PARTS: Part[] = [
 
 /** Sounds inside each scene, on the beat its picture event starts. */
 const HITS: Record<string, (p: Part) => Hit[]> = {
-  intro: () => [[2, 'pop', 0.7, 'video dropped'], ...Array.from({length: 10}, (_, i): Hit => [2.75 + i * 0.25, 'click', 0.16, 'typing']), [5.5, 'pop', 0.4, 'words light up'], [7, 'click', 0.75, 'Continue']],
+  intro: () => [[2, 'pop', 0.7, 'video dropped'], ...Array.from({length: 10}, (_, i): Hit => [2.75 + i * 0.25, 'click', 0.16, 'typing']), [5.5, 'pop', 0.4, 'words light up'], [6, 'pop', 0.35, 'words swap'], [7, 'click', 0.75, 'Continue']],
   logo: () => [[0, 'impact', 0.6, 'drop'], [2, 'pop', 0.25, 'second line']],
   wall: () => [],
   styles: (p) => Array.from({length: Math.max(0, p.beats - 1)}, (_, i): Hit => [i + 1, 'click', 0.6, 'style picked']),
   carousel: () => [[1, 'pop', 0.3, 'headline']],
   moments: () => [[2, 'pop', 0.6, 'clip 1 found'], [3, 'pop', 0.6, 'clip 2 found'], [4, 'pop', 0.6, 'clip 3 found'], [5, 'whoosh', 0.3, 'clips lift out']],
-  layouts: (p) => Array.from({length: Math.max(0, Math.floor(p.beats / 2) - 1)}, (_, i): Hit => [i * 2 + 2, 'click', 0.65, 'layout picked']),
+  layouts: (p) => {
+    const items = p.items?.length ? p.items : ['fill', 'smart', 'streamer', 'podcast', 'custom'], n = Math.min(items.length, Math.floor(p.beats / 2)), last = (n - 1) * 2;
+    return [...Array.from({length: n - 1}, (_, i): Hit => [i * 2 + 2, 'click', 0.65, 'layout picked']),
+      ...(items[n - 1] === 'custom' && p.beats - last >= 4 ? [[last + 1, 'click', 0.45, 'draw top'], [last + 2, 'click', 0.45, 'draw bottom'], [last + 3, 'pop', 0.4, 'split done']] as Hit[] : [])];
+  },
   gallery: () => [[1, 'pop', 0.3, 'card'], [2, 'pop', 0.3, 'card'], [3, 'pop', 0.3, 'card']],
   colors: (p) => Array.from({length: Math.max(0, p.beats - 1)}, (_, i): Hit => [i + 1, 'click', 0.5, 'color picked']),
   polish: (p) => Array.from({length: Math.max(0, Math.floor(p.beats / 2) - 1)}, (_, i): Hit => [i * 2 + 2, 'click', 0.65, 'switch on']),
   exports: () => [[1, 'pop', 0.4, 'step done'], [2, 'pop', 0.4, 'step done'], [3, 'pop', 0.6, 'clips ready']],
-  works: () => [1, 2, 3, 4, 5].map((b): Hit => [b, 'pop', 0.5, 'source']),
+  works: () => [1, 2, 3, 3.5, 4, 5].map((b): Hit => [b, 'pop', 0.5, 'source']),
   cta: (p) => [[2, 'pop', 0.5, 'address'], [6, 'click', 0.75, 'address clicked'], [p.beats - 4, 'impact', 0.7, 'final hit']],
 };
 
