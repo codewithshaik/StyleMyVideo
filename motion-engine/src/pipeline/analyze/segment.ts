@@ -1,6 +1,6 @@
 import {spawn} from 'node:child_process';
 import path from 'node:path';
-import {ENGINE_ROOT, TOOLS, cached, log} from '../util';
+import {ENGINE_ROOT, TOOLS, cached, log, run} from '../util';
 
 /**
  * Person matte -> VP9 WebM with alpha (subject.webm), composited by <SubjectLayer>.
@@ -26,5 +26,13 @@ export async function segment(proxy: string, outFile: string, size: {width: numb
   const done = (p: ReturnType<typeof spawn>, name: string, err: () => string) => new Promise<void>((res, rej) =>
     p.on('close', (c) => (c === 0 ? res() : rej(new Error(`${name} exited ${c}: ${err().slice(-1200)}`)))));
   await Promise.all([done(py, 'segment.py', () => pyErr), done(ff, 'ffmpeg', () => ffErr)]);
+  return outFile;
+}
+
+/** Background with the person removed (temporal median + inpaint), for moves that separate subject and background. */
+export async function cleanPlate(proxy: string, subject: string, outFile: string, force = false) {
+  if (cached(outFile, force)) return outFile;
+  log('building clean plate');
+  await run(TOOLS.python, ['-I', path.join(ENGINE_ROOT, 'scripts/py/cleanplate.py'), proxy, subject, outFile]);
   return outFile;
 }

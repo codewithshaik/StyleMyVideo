@@ -14,11 +14,13 @@ import {type AspectRatio, type SceneGraph, type Speaker, type WordStamp} from '.
 import {PRESETS} from '../presets';
 import type {PresetContext} from '../presets/types';
 import {makeProxy, prepareAudio, preparePhoto, proxyClip} from './analyze/media';
-import {segment} from './analyze/segment';
+import {cleanPlate, segment} from './analyze/segment';
 import {parseLrc, parseTimedWords, transcribe} from './analyze/transcribe';
 import {analyzeAudio, detectScenes, emphasisWords, guessTone, trackPoint, type BeatAnalysis} from './analyze/audio';
 import {alignScript, buildSceneGraph, pickPreset, speakerTurns, type Manifest} from './build-scene-graph';
-import {pickSfx, pickSprites} from './library';
+import {pickSfx, pickSprites, sfxTiming} from './library';
+import {headTrack} from './analyze/head';
+import {effectsNeedSubject} from '../scene-graph/effects';
 import {renderTimeline} from './render';
 import {TOOLS, jobDir, log, run} from './util';
 
@@ -66,7 +68,8 @@ export async function runJob(id: string, opts: {ratios?: string[]; force?: boole
     const pr = await makeProxy(src, sdir, fps, force);
     await segment(pr.proxy, path.join(sdir, 'subject.webm'), pr.info, fps, force);
     const anchor = JSON.parse(await readFile(path.join(sdir, 'subject.anchor.json'), 'utf8'));
-    speakers.push({id: s.id, name: s.name, video: `speaker-${s.id}/proxy.mp4`, subject: `speaker-${s.id}/subject.webm`, anchor: {top: anchor.top, cx: anchor.cx}});
+    const ht = await headTrack(pr.proxy, path.join(sdir, 'head.json'), force).catch((e) => { log(`head track failed: ${e.message}`); return undefined; });
+    speakers.push({id: s.id, name: s.name, video: `speaker-${s.id}/proxy.mp4`, subject: `speaker-${s.id}/subject.webm`, anchor: {top: anchor.top, cx: anchor.cx}, headTrack: ht});
     const a = s.audio ? await prepareAudio(must(s.audio), path.join(sdir, 'mic'), force) : {wav: pr.wav, m4a: pr.audio};
     speakerAudio.push({speaker: s.id, wav: a.wav, m4a: a.m4a});
     if (!main) main = pr; // first camera sets the frame size
@@ -124,12 +127,31 @@ export async function runJob(id: string, opts: {ratios?: string[]; force?: boole
   if (preset.needs.includes('track') && !manifest.trackPoint) throw new Error(`${presetId} needs "trackPoint" {x, y, t}`);
 
   // ---- subject matte, tracking, scene cuts (only when the style uses them)
-  const wantsSubject = !!main && !speakers.length && (preset.needs.includes('subject') || ['ribbon-talking-head', 'ai-ad-reels-pro'].includes(presetId));
+  const wantsSubject = !!main && !speakers.length && (preset.needs.includes('subject') || ['ribbon-talking-head', 'ai-ad-reels-pro'].includes(presetId)
+    || effectsNeedSubject(manifest.effects) || !!manifest.chromaKey || (manifest.effects ?? []).length > 0);
   let anchor: {top: number; cx: number} | undefined;
-  if (wantsSubject) {
+  if (wantsSubject && manifest.chromaKey) {
+    // Green screen: key the colour out with ffmpeg (exact edges, no AI matte), then despill.
+    const out = path.join(analysis, 'subject.webm');
+    if (!existsSync(out) || force) await run(TOOLS.ffmpeg, ['-y', '-v', 'error', '-i', main!.proxy, '-an', '-vf',
+      `chromakey=${manifest.chromaKey.replace('#', '0x')}:0.12:0.06,despill=type=${/^#?0*ff0*$/i.test(manifest.chromaKey) ? 'blue' : 'green'},format=yuva420p`,
+      '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '30', '-row-mt', '1', out]);
+    anchor = {top: 0.12, cx: 0.5};
+  } else if (wantsSubject) {
     await segment(main!.proxy, path.join(analysis, 'subject.webm'), main!.info, fps, force);
+    if ((manifest.effects ?? []).some((e) => ['orbit', 'vertigo', 'clone'].includes(e.effect)))
+      await cleanPlate(main!.proxy, path.join(analysis, 'subject.webm'), path.join(analysis, 'cleanplate.jpg'), force);
     const a = JSON.parse(await readFile(path.join(analysis, 'subject.anchor.json'), 'utf8'));
     anchor = {top: a.top, cx: a.cx};
+  }
+  if (manifest.background) await preparePhoto(must(manifest.background), path.join(analysis, 'background.jpg'), force);
+  const head = main && !speakers.length && (wantsSubject || presetId === 'elegant-flow')
+    ? await headTrack(main.proxy, path.join(analysis, 'head.json'), force).catch((e) => { log(`head track failed: ${e.message}`); return undefined; })
+    : undefined;
+  if (manifest.chromaKey && head?.some(Boolean)) {
+    const pts = head.filter(Boolean) as [number, number, number][];
+    const mid = pts[Math.floor(pts.length / 2)];
+    anchor = {top: Math.max(0, mid[1] - mid[2] * 0.75), cx: mid[0]};
   }
   const track = manifest.trackPoint && main ? await trackPoint(main.proxy, manifest.trackPoint, path.join(analysis, 'track.json'), force) : undefined;
   const sceneCuts = main && !speakers.length ? await detectScenes(main.proxy).catch(() => []) : [];
@@ -147,19 +169,20 @@ export async function runJob(id: string, opts: {ratios?: string[]; force?: boole
   // ---- library
   const sfx = manifest.sfx === false ? {} : await pickSfx(analysis, id);
   const sprites = await pickSprites(analysis);
+  const timing = await sfxTiming(analysis, sfx).catch(() => ({}));
 
   const lines = (script ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
   const ctx: Omit<PresetContext, 'durationInFrames'> = {
     words, beats: beatsA.beats, downbeats: beatsA.downbeats, fps, hasSubject: !!anchor || speakers.length > 0,
     photos, clips: clips.length ? clips : main && presetId === 'beat-cut-vlog-lyrics' ? [{src: 'proxy.mp4', kind: 'video'}] : [],
     speakers: speakers.map((s) => s.id), turns, lines, title: manifest.title, subtitle: manifest.subtitle, cta: manifest.cta,
-    data: manifest.data ?? [], emphasis, tone: tone.tone, sfx, sprites, hasTrack: !!track, sceneCuts,
+    data: manifest.data ?? [], emphasis, tone: tone.tone, sfx, sfxTiming: timing, sprites, hasTrack: !!track, sceneCuts,
   };
   const timeline = buildSceneGraph({
     manifest, preset: presetId, ctx, duration,
     media: {video: main && !speakers.length ? 'proxy.mp4' : undefined, subject: anchor ? 'subject.webm' : undefined, audio,
       music: music ? 'music.m4a' : undefined, musicVolume: manifest.musicVolume ?? (words.length && !lyrics ? 0.25 : 0.9), photos, clips: clips.map((c) => c.src)},
-    sourceSize: main ? {width: main.info.width, height: main.info.height} : undefined, subjectAnchor: anchor, speakers: speakers.length ? speakers : undefined, track,
+    sourceSize: main ? {width: main.info.width, height: main.info.height} : undefined, subjectAnchor: anchor, speakers: speakers.length ? speakers : undefined, track, headTrack: head,
   });
 
   // A hand-edited timeline wins unless --rebuild/--force (or the preset changed).

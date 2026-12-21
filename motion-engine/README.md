@@ -29,6 +29,32 @@ manifest.json ─► analyse ─► choose style ─► search asset library ─
 
 `"preset": "auto"` picks one from the inputs and the transcript's tone. SFX (whoosh, impact, pop, riser…) are pulled from the CC0 part of the asset library and synced to cuts and emphasis words.
 
+## Effects and film grades (on top of any style)
+
+`motion_list_effects` / `listEffects()` lists them. Add them in the manifest (`"effects": [{"effect": "vertigo", "at": 2, "duration": 2.5}]`,
+`"grade": "dune"`) or to a built timeline with `addEffects()`.
+
+- **Camera:** orbit, zoom-through, digital-zoom, vertigo (dolly zoom), pull-back, rack-focus (with bokeh), depth-scatter, blackout, spotlight, shake.
+  Camera moves change how footage is drawn per role, so the background and the cut-out subject move differently (parallax, dolly zoom, focus).
+- **Compositing:** green-screen (`"chromaKey": "#00ff00"` keys with ffmpeg; otherwise AI matte), frame-break, phone, video-wall, ui-world, clone, shatter, before-after, freeze-sticker.
+- **Typography:** headline-wall, sticky (follows the head), doodle (line boil), paper-cut, glass-type, stack, scene-text, serif-flow, cover-story, comments, chips, prompt-box, checklist, chart-grow.
+- **20 film grades** (`grade:<id>`): blade-runner-2049, la-la-land, the-godfather, the-revenant, the-matrix, dune, traffic, joker, mad-max-fury-road, amelie, her,
+  moonlight, barbie, grand-budapest-hotel, wizard-of-oz, saving-private-ryan, drive, the-lighthouse, sin-city, chungking-express.
+  Each is an original colour recipe (curves, split-tone, saturation, grain, vignette) in `src/primitives/grades.tsx`; no film frames or LUTs are copied.
+
+`npx tsx scripts/effects-gallery.ts` renders every effect and grade on real footage, one labelled segment each, for review.
+
+## One prompt, sync and QA (MCP)
+
+`npm run mcp` starts a local stdio MCP server (`motion-engine`). Tools: `motion_make_video` (one prompt to a checked video),
+`motion_plan_from_prompt`, `motion_list_styles`, `motion_list_effects`, `motion_create_job`, `motion_analyze_job`, `motion_get_timeline`,
+`motion_patch_timeline`, `motion_add_effects`, `motion_render_job`, `motion_check_job`. The same functions are in `src/api.ts` for code.
+
+- **Beat sync:** beats are tracked on the low band and snapped to the real transient (`scripts/py/beats.py`); on a known 120 BPM grid the mean error is 3.5 ms.
+- **Sound effects** are mixed after render with ffmpeg at millisecond precision; hits land on their attack, whooshes and risers on their peak.
+- **Check:** `motion_check_job` measures each cut's picture change and the nearest sound onset (must be within 1 frame and 25 ms), and loudness (−14 ±1.5 LUFS, peak under −1 dBTP), and makes a contact sheet.
+- **Head tracking:** BlazeFace face track per frame with forward+backward One-Euro smoothing; text and graphics with `anchor: head` follow it.
+
 ## Run a job
 
 ```bash

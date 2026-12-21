@@ -70,3 +70,12 @@ Khronos models skipped by the license check: Duck (SCEA), DamagedHelmet (one par
 - Finished videos may use anything in sections 2–3 freely (CC BY items need the credit line in the description/credits).
 - Shipping the library *inside* AutoAIClipper is fine for sections 2–3 (CC0/MIT/CC BY). It is **not** fine for anything in section 4.
 - The open item is the Remotion Company License.
+
+## Added for effects, tracking and MCP
+
+| Component | License | Use |
+|---|---|---|
+| MediaPipe BlazeFace short-range model | Apache-2.0 | head tracking (downloaded at first run, not committed) |
+| Playfair Display, Caveat (via @remotion/google-fonts) | OFL-1.1 | serif and hand-drawn type |
+| @modelcontextprotocol/server, zod | MIT | local MCP server |
+| Film grades | original | colour recipes written for this engine, named after the look they evoke; no film frames, stills or LUTs are used |

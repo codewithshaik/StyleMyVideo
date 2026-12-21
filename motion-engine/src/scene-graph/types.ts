@@ -4,6 +4,9 @@ export type WordStamp = {word: string; start: number; end: number};
 export type Layer =
   | 'background' // video, Ken Burns photo, flat colour
   | 'cutout' // matted subject (SubjectLayer)
+  | 'camera' // camera move / compositing modifier applied to footage layers (camera.tsx)
+  | 'grade' // film colour grade applied to footage layers (grades.tsx)
+  | 'fx' // effect overlay or compositing piece (Fx.tsx)
   | 'text' // big kinetic words (Caption)
   | 'caption' // subtitle-style captions (Caption)
   | 'infographic' // counter | bar | icon-reveal
@@ -26,7 +29,7 @@ export type Scene = {
   params: Record<string, unknown>;
 };
 
-export type Speaker = {id: string; name?: string; video: string; subject?: string; anchor?: {top: number; cx: number}};
+export type Speaker = {id: string; name?: string; video: string; subject?: string; anchor?: {top: number; cx: number}; headTrack?: ([number, number, number] | null)[]};
 
 /**
  * The single source of truth for one job. Positions in params are normalised
@@ -44,6 +47,8 @@ export type SceneGraph = {
   sourceSize?: {width: number; height: number};
   /** Where the subject's head sits in the source (normalised), from segment.ts. */
   subjectAnchor?: {top: number; cx: number};
+  /** Per-frame face centre + height (normalised source coords), smoothed: [cx, cy, h] | null. */
+  headTrack?: ([number, number, number] | null)[];
   speakers?: Speaker[];
   words: WordStamp[];
   beats: number[];

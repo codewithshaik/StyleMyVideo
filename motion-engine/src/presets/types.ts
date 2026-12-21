@@ -28,6 +28,8 @@ export type PresetContext = {
   emphasis: number[];
   tone: string;
   sfx: SfxKit;
+  /** Peak offset and length of each kit sound (s), for frame-exact alignment. */
+  sfxTiming?: Partial<Record<keyof SfxKit, {peak: number; dur: number; attack?: number}>>;
   /** Sprite images from the library (e.g. Kenney particles), public-dir relative. */
   sprites: string[];
   hasTrack: boolean;

@@ -22,7 +22,15 @@ export function scenes(preset: string, ctx: PresetContext) {
     if (!src || atSec < 0) return;
     const i = n++;
     const jitter = ((i * 7919) % 13) / 12; // 0..1, deterministic
-    add('sfx', 100, f(atSec), f(atSec) + ctx.fps * 3, {src, volume: volume * (0.85 + 0.3 * jitter), rate: 0.92 + 0.16 * jitter}, `sfx-${k}-${i}`);
+    const rate = 0.92 + 0.16 * jitter;
+    // Alignment (Motion Design sound rules): hits (pop, click, impact, shutter, glitch) put their ATTACK on
+    // the beat, whooshes and risers their PEAK (a riser peaks at its end). Pitch variation plays the file
+    // faster/slower, so the offset is scaled by the playback rate.
+    const tm = ctx.sfxTiming?.[k];
+    const lead = !tm ? 0 : (k === 'whoosh' || k === 'riser' ? tm.peak : tm.attack ?? tm.peak) / rate;
+    const startSec = Math.max(0, atSec - lead);
+    const trim = Math.max(0, lead - atSec); // beat earlier than the lead: start inside the file
+    add('sfx', 100, f(startSec), f(startSec) + ctx.fps * 3, {src, volume: volume * (0.85 + 0.3 * jitter), rate, trimSec: +(trim * rate).toFixed(4), exactSec: +startSec.toFixed(4)}, `sfx-${k}-${i}`);
   };
   return {out, f, end, add, sfx};
 }

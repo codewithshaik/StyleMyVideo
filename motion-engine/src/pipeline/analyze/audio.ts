@@ -44,7 +44,27 @@ export function guessTone(text: string): {tone: string; scores: Record<string, n
 }
 
 export async function readTrack(file: string) {
-  return JSON.parse(await readFile(file, 'utf8')) as ([number, number] | null)[];
+  return smoothTrack(JSON.parse(await readFile(file, 'utf8')) as ([number, number] | null)[]);
+}
+
+/**
+ * Zero-lag smoothing for a tracked point: a centred Gaussian window (sigma 2 frames) over the
+ * valid neighbours. Removes sub-pixel LK jitter so pinned 3D text doesn't shimmer, without the
+ * trailing an EMA would add.
+ */
+export function smoothTrack(track: ([number, number] | null)[], sigma = 2) {
+  const r = Math.ceil(sigma * 3);
+  const w = Array.from({length: 2 * r + 1}, (_, i) => Math.exp(-((i - r) ** 2) / (2 * sigma * sigma)));
+  return track.map((p, i) => {
+    if (!p) return null;
+    let sx = 0, sy = 0, sw = 0;
+    for (let k = -r; k <= r; k++) {
+      const q = track[i + k];
+      if (!q) continue;
+      sx += q[0] * w[k + r]; sy += q[1] * w[k + r]; sw += w[k + r];
+    }
+    return [+(sx / sw).toFixed(5), +(sy / sw).toFixed(5)] as [number, number];
+  });
 }
 
 export async function trackPoint(video: string, pt: {x: number; y: number; t?: number}, outFile: string, force = false) {

@@ -1,4 +1,5 @@
 import {PRESETS} from '../presets';
+import {effectScenes, effectsNeedSubject, type EffectRequest} from '../scene-graph/effects';
 import type {PresetContext} from '../presets/types';
 import type {SceneGraph, Speaker, WordStamp} from '../scene-graph/types';
 import type {InfoItem} from '../primitives/Infographic';
@@ -41,6 +42,14 @@ export type Manifest = {
   /** Add library SFX (whoosh, pops, impacts) automatically. Default true. */
   sfx?: boolean;
   params?: Record<string, unknown>;
+  /** Extra effects on top of the style: camera moves, compositing, typography, grades (see effects.ts). */
+  effects?: EffectRequest[];
+  /** Film grade for the whole video, e.g. "dune" (same as an effect "grade:dune"). */
+  grade?: string;
+  /** Green-screen footage: key this colour out instead of AI matting, e.g. "#00ff00". */
+  chromaKey?: string;
+  /** Replacement background image for green screen / background replace. */
+  background?: string;
 };
 
 /** Use the script's spelling on the speaker's timing when word counts are close. */
@@ -69,15 +78,25 @@ export function pickPreset(m: Manifest, has: {photos: number; clips: number; mus
 
 export function buildSceneGraph(args: {
   manifest: Manifest; preset: string; ctx: Omit<PresetContext, 'durationInFrames'>; duration: number;
-  media: SceneGraph['media']; sourceSize?: SceneGraph['sourceSize']; subjectAnchor?: SceneGraph['subjectAnchor'];
+  media: SceneGraph['media']; sourceSize?: SceneGraph['sourceSize']; subjectAnchor?: SceneGraph['subjectAnchor']; headTrack?: SceneGraph['headTrack'];
   speakers?: Speaker[]; track?: SceneGraph['track'];
 }): SceneGraph {
   const preset = PRESETS[args.preset];
   if (!preset) throw new Error(`Unknown preset "${args.preset}". Known: ${Object.keys(PRESETS).join(', ')}`);
   const durationInFrames = Math.max(1, Math.round(args.duration * args.ctx.fps));
   const scenes = preset.build({...args.ctx, durationInFrames}, args.manifest.params ?? {});
+  const reqs = [...(args.manifest.effects ?? []), ...(args.manifest.grade ? [{effect: `grade:${args.manifest.grade}`}] : [])];
+  if (reqs.length) {
+    const subjectZ = scenes.find((x) => x.layer === 'cutout')?.z ?? 20;
+    const extra = effectScenes(reqs, {fps: args.ctx.fps, durationInFrames, subjectZ, preset: preset.id});
+    // Effects that composite behind the subject need a cut-out layer even if the style has none.
+    if (effectsNeedSubject(reqs) && args.media.subject && !scenes.some((x) => x.layer === 'cutout'))
+      scenes.push({id: 'fx-subject', layer: 'cutout', z: subjectZ, preset: preset.id, startFrame: 0, endFrame: durationInFrames, params: {}});
+    for (const x of extra) if (x.params.kind === 'green-screen-bg' && args.manifest.background) x.params.image = 'background.jpg';
+    scenes.push(...extra);
+  }
   return {version: 1, jobId: args.manifest.id, preset: preset.id, fps: args.ctx.fps, durationInFrames, media: args.media,
-    sourceSize: args.sourceSize, subjectAnchor: args.subjectAnchor, speakers: args.speakers, words: args.ctx.words,
+    sourceSize: args.sourceSize, subjectAnchor: args.subjectAnchor, headTrack: args.headTrack, speakers: args.speakers, words: args.ctx.words,
     beats: args.ctx.beats, downbeats: args.ctx.downbeats, track: args.track, scenes};
 }
 

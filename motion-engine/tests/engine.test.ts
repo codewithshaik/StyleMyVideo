@@ -105,3 +105,52 @@ test('framing keeps the head in a landscape crop of portrait footage', () => {
   const headY = framing(g, 1920, 1080).toFrameY(0.15);
   assert.ok(headY > 0 && headY < 0.15, `head at ${headY}`);
 });
+
+test('smoothTrack removes jitter without lag', async () => {
+  const {smoothTrack} = await import('../src/pipeline/analyze/audio');
+  const line = Array.from({length: 40}, (_, i) => [i / 100 + (i % 2 ? 0.004 : -0.004), 0.5] as [number, number]);
+  const s = smoothTrack(line);
+  const jitter = (a: ([number, number] | null)[]) => Math.max(...a.slice(8, 32).map((p, i) => Math.abs(p![0] - (i + 8) / 100)));
+  assert.ok(jitter(s) < 0.0015, `jitter ${jitter(s)}`);
+  assert.ok(Math.abs(s[20]![0] - 0.2) < 0.002, 'no lag in the middle');
+});
+
+test('sfx land their peak on the beat (risers end on it)', () => {
+  const g = buildSceneGraph({manifest: {id: 't', preset: 'beat-cut-vlog-lyrics'}, preset: 'beat-cut-vlog-lyrics',
+    ctx: ctx({sfx: {whoosh: 'w.wav', riser: 'r.wav', impact: 'i.wav', pop: 'p.wav'},
+      sfxTiming: {whoosh: {peak: 0.2, dur: 0.6}, riser: {peak: 2, dur: 2}, impact: {peak: 0.01, dur: 1}, pop: {peak: 0.005, dur: 0.2}}}),
+    duration: 6, media: {}});
+  const cues = g.scenes.filter((s) => s.layer === 'sfx');
+  assert.ok(cues.length > 0);
+  for (const c of cues) {
+    const kind = String(c.params.src)[0];
+    const lead = {w: 0.2, r: 2, i: 0.01, p: 0.005}[kind as 'w'] ?? 0;
+    const hit = Number(c.params.exactSec) + lead / Number(c.params.rate) - Number(c.params.trimSec) / Number(c.params.rate);
+    // every hit lands on a beat (0.5 s grid in the test ctx) or the start, to the millisecond
+    const nearest = Math.min(...[0, 0.5, 1, 1.5, 2, 2.5].map((b) => Math.abs(hit - b)));
+    assert.ok(nearest < 0.001 || hit > 2.6, `${c.id} hit at ${hit.toFixed(4)}`);
+  }
+});
+
+test('one prompt -> style, effects in order without overlap, grade, ratio', async () => {
+  const {planFromPrompt} = await import('../src/prompt');
+  const p = planFromPrompt('Text behind my head with a vertigo zoom, a shatter transition and a Blade Runner 2049 grade, square', {video: true}, 12);
+  assert.equal(p.preset, 'word-behind-head');
+  assert.deepEqual(p.effects.map((e) => e.effect), ['vertigo', 'shatter']);
+  assert.ok(p.effects[1].at! >= p.effects[0].at! + p.effects[0].duration!);
+  assert.equal(p.grade, 'blade-runner-2049');
+  assert.deepEqual(p.aspectRatios, ['1x1']);
+  assert.equal(planFromPrompt('podcast clip in the style of the matrix', {video: true}).preset, 'word-behind-head', 'falls back when speakers are missing');
+  assert.equal(planFromPrompt('the godfather look').grade, 'the-godfather');
+  assert.equal(planFromPrompt('amelie colours').grade, 'amelie');
+});
+
+test('every effect and grade builds valid scenes', async () => {
+  const {EFFECTS, effectScenes} = await import('../src/scene-graph/effects');
+  for (const id of Object.keys(EFFECTS)) {
+    const sc = effectScenes([{effect: id, at: 1, duration: 2}], {fps: 30, durationInFrames: 150, subjectZ: 20, preset: 'x'});
+    assert.ok(sc.length >= 1, id);
+    for (const s of sc) assert.ok(s.startFrame === 30 && s.endFrame === 90 || id.startsWith('grade:'), `${id} timing ${s.startFrame}-${s.endFrame}`);
+  }
+  assert.equal(Object.keys(EFFECTS).filter((k) => k.startsWith('grade:')).length, 20);
+});
