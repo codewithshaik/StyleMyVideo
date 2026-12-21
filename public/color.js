@@ -1,9 +1,10 @@
+import {curvesActive,curveTable,applyCurves} from './curves.js';
 const clamp = (value,min=0,max=1) => Math.min(max,Math.max(min,value));
 const colorWheelCenter=128/255;
 const neutral = {exposure:0,contrast:1,pivot:.435,saturation:1,vibrance:0,hue:0,temperature:0,tint:0,lift:0,gamma:1,gain:1,
   liftColor:'#808080',gammaColor:'#808080',gainColor:'#ffffff',liftTint:.35,gammaTint:.35,gainTint:.35,lutAmount:1};
 
-let gl, surface, program, sourceTexture, lutTextures=new Map(), uniforms={}, scopeScratch, lastScope=0;
+let gl, surface, program, sourceTexture, curveTexture, curveKey='', lutTextures=new Map(), uniforms={}, scopeScratch, lastScope=0;
 let gradeError;
 const cubes=new Map();
 
@@ -64,7 +65,9 @@ function setup(){
   in vec2 vUv;
   uniform sampler2D uImage;
   uniform sampler3D uLut;
+  uniform sampler2D uCurve;
   uniform bool uHasLut;
+  uniform bool uHasCurve;
   uniform int uFilm;
   uniform float uExposure,uContrast,uPivot,uSaturation,uVibrance,uHue,uTemperature,uTint,uLift,uGamma,uGain;
   uniform float uLiftTint,uGammaTint,uGainTint,uLutAmount;
@@ -97,6 +100,10 @@ function setup(){
     float saturation=uSaturation*(1.0+uVibrance*(1.0-clamp(chroma,0.0,1.0)));
     c=mix(vec3(luma),c,saturation);
     c=rotateHue(c,uHue);
+    if(uHasCurve){
+      vec3 k=clamp(c,0.0,1.0)*(255.0/256.0)+vec3(.5/256.0);
+      c=vec3(texture(uCurve,vec2(k.r,.5)).r,texture(uCurve,vec2(k.g,.5)).g,texture(uCurve,vec2(k.b,.5)).b);
+    }
     if(uHasLut){
       vec3 coordinate=clamp((c-uDomainMin)/max(uDomainMax-uDomainMin,vec3(.0001)),0.0,1.0);
       c=mix(c,texture(uLut,coordinate).rgb,uLutAmount);
@@ -119,7 +126,7 @@ function setup(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   uniforms={};
-  for(const name of ['uFilm','uImage','uLut','uHasLut','uExposure','uContrast','uPivot','uSaturation','uVibrance','uHue','uTemperature','uTint','uLift','uGamma','uGain','uLiftTint','uGammaTint','uGainTint','uLutAmount','uLiftColor','uGammaColor','uGainColor','uDomainMin','uDomainMax'])uniforms[name]=gl.getUniformLocation(program,name);
+  for(const name of ['uFilm','uImage','uLut','uHasLut','uCurve','uHasCurve','uExposure','uContrast','uPivot','uSaturation','uVibrance','uHue','uTemperature','uTint','uLift','uGamma','uGain','uLiftTint','uGammaTint','uGainTint','uLutAmount','uLiftColor','uGammaColor','uGainColor','uDomainMin','uDomainMax'])uniforms[name]=gl.getUniformLocation(program,name);
 }
 function rgb(hex,fallback){
   const value=String(hex||'').match(/^#?([\da-f]{6})$/i)?.[1];
@@ -142,7 +149,7 @@ function ensureLut(cube){
   return texture;
 }
 function gradeActive(grade,cube){
-  return Boolean(cube && grade.lutAmount>0) || ['exposure','vibrance','hue','temperature','tint','lift','liftTint','gammaTint','gainTint'].some(key=>Math.abs((grade[key]??neutral[key]??0)-(neutral[key]??0))>.0001)
+  return Boolean(cube && grade.lutAmount>0) || curvesActive(grade.curves) || ['exposure','vibrance','hue','temperature','tint','lift','liftTint','gammaTint','gainTint'].some(key=>Math.abs((grade[key]??neutral[key]??0)-(neutral[key]??0))>.0001)
     || ['contrast','saturation','gamma','gain','pivot'].some(key=>Math.abs((grade[key]??neutral[key])-(neutral[key]))>.0001)
     || [['liftColor','liftTint'],['gammaColor','gammaTint'],['gainColor','gainTint']].some(([color,strength])=>grade[color]!==neutral[color]&&(grade[strength]??neutral[strength])>0);
 }
@@ -162,12 +169,28 @@ export function paintColorGrade(ctx,grade){
     gl.activeTexture(gl.TEXTURE1);
     if(cube){gl.bindTexture(gl.TEXTURE_3D,ensureLut(cube));gl.uniform1i(uniforms.uLut,1);}
     gl.uniform1i(uniforms.uHasLut,cube?1:0);
+    const curves=curvesActive(grade.curves);
+    if(curves){
+      const key=JSON.stringify(grade.curves);
+      if(!curveTexture){curveTexture=gl.createTexture();}
+      gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,curveTexture);
+      if(key!==curveKey){
+        const table=curveTable(grade.curves),bytes=new Uint8Array(256*4);
+        for(let i=0;i<256;i++){for(let c=0;c<3;c++)bytes[i*4+c]=Math.round(255*table[i*3+c]);bytes[i*4+3]=255;}
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,256,1,0,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+        for(const [name,value] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,name,value);
+        curveKey=key;
+      }
+      gl.uniform1i(uniforms.uCurve,2);
+    }
+    gl.uniform1i(uniforms.uHasCurve,curves?1:0);
     const value=(key,fallback=neutral[key])=>Number.isFinite(grade[key])?grade[key]:fallback;
     for(const [key,uniform] of [['exposure','uExposure'],['contrast','uContrast'],['pivot','uPivot'],['saturation','uSaturation'],['vibrance','uVibrance'],['hue','uHue'],['temperature','uTemperature'],['tint','uTint'],['lift','uLift'],['gamma','uGamma'],['gain','uGain'],['liftTint','uLiftTint'],['gammaTint','uGammaTint'],['gainTint','uGainTint'],['lutAmount','uLutAmount']])gl.uniform1f(uniforms[uniform],value(key));
     for(const [key,uniform,fallback] of [['liftColor','uLiftColor',[.5,.5,.5]],['gammaColor','uGammaColor',[.5,.5,.5]],['gainColor','uGainColor',[1,1,1]]])gl.uniform3fv(uniforms[uniform],rgb(grade[key],fallback));
     gl.uniform3fv(uniforms.uDomainMin,cube?.domainMin||[0,0,0]);
     gl.uniform3fv(uniforms.uDomainMax,cube?.domainMax||[1,1,1]);
-    gl.uniform1i(uniforms.uFilm,grade.film==='Sin City'?1:grade.film==='Her'?2:0);
+    gl.uniform1i(uniforms.uFilm,grade.film==='Sin City'?1:(grade.film==='Her'||grade.film==='Saving Private Ryan')?2:0);
     gl.drawArrays(gl.TRIANGLES,0,3);
     ctx.clearRect(0,0,width,height);ctx.drawImage(surface,0,0,width,height);
     gradeError=undefined;
@@ -198,6 +221,7 @@ function transform(color,grade,cube){
   const y=.299*c[0]+.587*c[1]+.114*c[2],i=.596*c[0]-.274*c[1]-.322*c[2],q=.211*c[0]-.523*c[1]+.312*c[2];
   const angle=(grade.hue??0)*Math.PI/180,ii=i*Math.cos(angle)-q*Math.sin(angle),qq=i*Math.sin(angle)+q*Math.cos(angle);
   c=[y+.956*ii+.621*qq,y-.272*ii-.647*qq,y-1.106*ii+1.703*qq];
+  if(curvesActive(grade.curves))c=applyCurves(c,curveTable(grade.curves));
   if(cube&&grade.lutAmount>0){
     const coord=c.map((value,index)=>clamp((value-cube.domainMin[index])/(cube.domainMax[index]-cube.domainMin[index])));
     const n=cube.size,at=(r,g,b)=>{const index=((b*n+g)*n+r)*3;return [cube.data[index],cube.data[index+1],cube.data[index+2]];};
@@ -227,7 +251,7 @@ export function previewGradePixels(image,grade){
       mapped=transform([pixels[i]/255,pixels[i+1]/255,pixels[i+2]/255],grade,null);
       cache.set(key,mapped);
     }
-    const grain=grade.film==='Her'?((Math.sin(i*12.9898)*43758.5453)%1)*.021:0;
+    const grain=(grade.film==='Her'||grade.film==='Saving Private Ryan')?((Math.sin(i*12.9898)*43758.5453)%1)*.021:0;
     for(let j=0;j<3;j++)pixels[i+j]=Math.round(clamp(mapped[j]+grain)*255);
   }
   return image;
@@ -283,4 +307,9 @@ export const filmGrades=[
   ['The Lighthouse',0,1.54,0,'#808080','#808080'],
   ['Sin City',0,1.85,0,'#808080','#808080'],
   ['Chungking Express',.15,1.39,1.45,'#945212','#55ab53'],
+  ['The Revenant',-.32,1.12,.55,'#3d4a4c','#7f8f86'],
+  ['Traffic',.62,1.3,.85,'#2a4f86','#e0b043'],
+  ['The Wizard of Oz',.3,1.2,1.7,'#3a5fa8','#ffcf3a'],
+  ['Saving Private Ryan',-.1,1.42,.32,'#3f4440','#9a9888'],
+  ['Drive',-.12,1.45,1.35,'#1b2a6b','#ff3fa4'],
 ].map(([name,temperature,contrast,saturation,liftColor,gammaColor])=>[name,{...neutral,film:name,temperature,contrast,saturation,liftColor,gammaColor,liftTint:.42,gammaTint:.34}]);

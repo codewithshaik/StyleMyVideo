@@ -48,3 +48,40 @@ test('QA without fixes only reports', () => {
   const project = newProject();
   assert.equal(qaLoop(project, {fix:false}).status, 'blocked');
 });
+
+import {creatorEffects, creatorGrades, stylesFromPrompt} from '../mcp/creator-styles.js';
+import {effects} from '../public/effects.js';
+import {filmGrades} from '../public/color.js';
+
+test('every creator effect and film grade on the checklist maps to something the editor draws', () => {
+  const ids = new Set(effects.map(item => item.id)), films = new Set(filmGrades.map(([name]) => name));
+  assert.equal(creatorEffects.length, 32);
+  for (const item of creatorEffects) assert.ok(ids.has(item.id), item.name);
+  assert.equal(creatorGrades.length, 20);
+  for (const item of creatorGrades) assert.ok(films.has(item.id), item.name);
+});
+
+test('one showcase prompt places every effect on its own shot, cut on the beat, and passes QA', () => {
+  const onsets = Array.from({length:84}, (_, i) => .5 + i * .5);
+  const built = buildFromPrompt({prompt:'Showcase all effects, every film grade, whip and glitch transitions, cut on the beat with sound effects', onsets,
+    media:[{assetId:'a', kind:'video', duration:30}, {assetId:'b', kind:'video', duration:12}]});
+  const inv = built.report.inventory;
+  assert.equal(built.report.status, 'clean', JSON.stringify(built.report.remaining));
+  assert.equal(new Set(inv.effects.map(item => item.effect)).size, 32);
+  assert.equal(inv.grades.length, 20);
+  assert.ok(inv.cuts.every(cut => cut.onBeat));
+  assert.ok(inv.transitions.length >= 31 && inv.sfx.length > 0);
+});
+
+test('QA catches broken effects, transitions, grades, motion and sounds and repairs them', () => {
+  const project = newProject({ratio:'16:9'});
+  project.master = 'natural';
+  project.clips = [{id:'a', asset:'x', start:0, length:1, offset:0, effect:'nope'}, {id:'b', asset:'y', start:1, length:1, offset:0, transition:{type:'zoom-blur', duration:.9}, effect:'orbit', effectStart:.5, effectDuration:2, grade:{film:'Made Up'}}];
+  project.titles = [{id:'t', text:'hi', start:0, length:1, motion:'warp-drive'}];
+  project.sounds = [{id:'s', sound:'kazoo', start:.5, length:.4, gain:1}];
+  const found = new Set(inspect(project).issues.map(issue => issue.check));
+  for (const check of ['effect_valid', 'effect_fit', 'transition_fit', 'grade_valid', 'motion_valid', 'sfx_valid']) assert.ok(found.has(check), check);
+  assert.equal(qaLoop(project).status, 'clean');
+  assert.ok(project.clips[1].transition.duration <= .5 && !project.clips[0].effect && !project.sounds.length);
+  assert.ok(stylesFromPrompt('comment bubbles and a chip row').effects.length === 2);
+});

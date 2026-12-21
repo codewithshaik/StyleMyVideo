@@ -1,4 +1,4 @@
-export const matteEffects=new Set(['orbit','wall','headlines','break','green','paper','doodle','vertigo','rack','depth','clone','shatter']);
+export const matteEffects=new Set(['sticker','orbit','wall','headlines','break','green','paper','doodle','vertigo','rack','depth','clone','shatter']);
 export const faceEffects=new Set(['blackout','spotlight','sticky','through']);
 export const effects = [
   ['rack','Rack Focus','Pull focus to the subject with a slow push-in.',''],
@@ -40,6 +40,14 @@ export const effects = [
   // 3D engine required.
   ['plasma','Plasma Glow','An animated glowing color field behind the shot, in the spirit of a shader look.',''],
   ['parallax','Parallax Drift','Layered depth copies of the shot drift past each other for a pseudo-3D dolly look.',''],
+  // The rest of the creator effect list: stacked cards, editorial serif type, social overlays, comparisons and stickers.
+  ['stack','The Stack','The shot and copies cascade in as cards stacked in 3D perspective.','ONE | TWO | THREE'],
+  ['serif','Serif Flow','Editorial italic serif lines drift and settle across the shot.','a quiet | kind of | power'],
+  ['comments','Comment Bubble','Social comment bubbles pop up one after another.','this is insane 🔥 | how did you do this?? | saving this'],
+  ['chips','Chip Row','Pill tags pop in one at a time in a row.','FAST | SIMPLE | FREE'],
+  ['prompt','Prompt Box','An AI prompt box types the text, then sends it.','make my video look cinematic'],
+  ['before-after','Before + After','A wipe compares the flat original with the finished look.','BEFORE | AFTER'],
+  ['sticker','Freeze Sticker','Freeze the frame, cut the subject out as a sticker and add a callout label.','THIS IS ME'],
 ].map(([id,name,description,defaultText]) => ({id,name,description,defaultText}));
 
 const catalog = new Map(effects.map(effect => [effect.id,effect]));
@@ -513,6 +521,111 @@ export function paintEffect(ctx,source,{id,copy,secondary,elapsed,length,incomin
         ctx.restore();
       });
       text(ctx,title,center,h*.9,s*.07,accent,'center',w*.85);
+      break;
+    }
+    case 'stack': {
+      wash(ctx,w,h,['#0d0e16','#1d1730']);
+      const cards=Math.max(3,lines.length);
+      for(let i=cards-1;i>=0;i--){
+        const land=ease((elapsed-i*.14)/.45);
+        if(!land)continue;
+        ctx.save();ctx.globalAlpha=land;
+        ctx.translate(center+(i-(cards-1)/2)*w*.05,h*.48+i*h*.035-(1-land)*h*.35);
+        ctx.transform(1,0,-.18+i*.05,1,0,0);ctx.rotate((i-(cards-1)/2)*.05);
+        const cw=w*.7,ch=h*.5;
+        ctx.shadowColor='#0009';ctx.shadowBlur=s*.04;
+        box(ctx,-cw/2,-ch/2,cw,ch,s*.03,'#e9eaf0');ctx.shadowBlur=0;
+        shot(ctx,source,-cw/2+s*.012,-ch/2+s*.012,cw-s*.024,ch*.82,1+i*.08,s*.024);
+        if(lines[i])text(ctx,lines[i],0,ch*.41,s*.045,'#17151f','center',cw*.9);
+        ctx.restore();
+      }
+      break;
+    }
+    case 'serif': {
+      full(1.03);
+      const veil=ctx.createLinearGradient(0,h*.45,0,h);veil.addColorStop(0,'#0000');veil.addColorStop(1,'#000c');ctx.fillStyle=veil;ctx.fillRect(0,0,w,h);
+      lines.forEach((line,i)=>{
+        const p=ease((elapsed-.15-i*.32)/.7);
+        if(!p)return;
+        ctx.save();ctx.globalAlpha=p;ctx.filter='blur('+(s*.012*(1-p)).toFixed(2)+'px)';
+        ctx.font='italic 400 '+Math.round(s*.085)+'px "Instrument Serif", "Playfair Display", Georgia, serif';
+        ctx.textAlign=i%2?'right':'left';ctx.textBaseline='middle';ctx.fillStyle=i===1?accent:'#fff7ea';
+        ctx.fillText(line,i%2?w*.9-(1-p)*s*.06:w*.1+(1-p)*s*.06,h*(.62+i*.095)+(1-p)*s*.03);
+        ctx.restore();
+      });
+      break;
+    }
+    case 'comments': {
+      full();
+      lines.forEach((line,i)=>{
+        const pop=clamp((elapsed-.2-i*.55)/.22);
+        if(!pop)return;
+        const scale=pop<1?.6+.5*Math.sin(pop*Math.PI*.75):1;
+        const bw=Math.min(w*.8,s*.08+line.length*s*.026),bh=s*.1,x=i%2?w*.92-bw:w*.08,y=h*(.52+i*.13);
+        ctx.save();ctx.translate(x+bw/2,y+bh/2);ctx.scale(scale,scale);ctx.translate(-bw/2,-bh/2);
+        ctx.shadowColor='#0008';ctx.shadowBlur=s*.025;box(ctx,0,0,bw,bh,s*.05,'#ffffff');ctx.shadowBlur=0;
+        ctx.fillStyle=['#ff5c8a','#5cc8ff','#ffc94d'][i%3];ctx.beginPath();ctx.arc(bh*.5,bh*.5,bh*.3,0,7);ctx.fill();
+        text(ctx,line,bh*.95,bh*.5,s*.036,'#111','left',bw-bh*1.1);
+        ctx.restore();
+      });
+      break;
+    }
+    case 'chips': {
+      full();
+      const gap=s*.02,sizes=lines.map(line=>s*.07+line.length*s*.028),total=sizes.reduce((a,b)=>a+b,0)+gap*(lines.length-1);
+      let x=(w-Math.min(total,w*.94))/2;
+      lines.forEach((line,i)=>{
+        const pop=clamp((elapsed-.15-i*.16)/.2),cw=sizes[i]*Math.min(1,w*.94/total);
+        if(pop){
+          const k=pop<1?.5+.6*Math.sin(pop*Math.PI*.8):1;
+          ctx.save();ctx.translate(x+cw/2,h*.74);ctx.scale(k,k);
+          box(ctx,-cw/2,-s*.035,cw,s*.07,s*.035,i===0?accent:'#ffffffe6');
+          text(ctx,line,0,0,s*.034,'#111','center',cw*.86);ctx.restore();
+        }
+        x+=cw+gap;
+      });
+      break;
+    }
+    case 'prompt': {
+      full();ctx.fillStyle='#0006';ctx.fillRect(0,0,w,h);
+      const bw=w*.84,bh=s*.16,x=(w-bw)/2,y=h*.62,sent=clamp((elapsed-(.4+title.length*.045))/.3);
+      ctx.globalAlpha=1-sent*.85;
+      ctx.shadowColor='#000a';ctx.shadowBlur=s*.04;box(ctx,x,y-sent*h*.08,bw,bh,s*.035,'#1b1c24f2','#ffffff30',s*.003);ctx.shadowBlur=0;
+      const typed=title.slice(0,Math.max(0,Math.floor((elapsed-.3)/.045)));
+      text(ctx,typed+(Math.floor(elapsed*2)%2&&!sent?'▍':''),x+s*.04,y-sent*h*.08+bh*.42,s*.04,'#f2f2f5','left',bw-s*.2);
+      ctx.fillStyle=typed.length>=title.length?accent:'#555';ctx.beginPath();ctx.arc(x+bw-s*.06,y-sent*h*.08+bh*.5,s*.032,0,7);ctx.fill();
+      text(ctx,'↑',x+bw-s*.06,y-sent*h*.08+bh*.5,s*.035,'#111');
+      break;
+    }
+    case 'before-after': {
+      const edge=w*(.12+.76*(.5+.5*Math.sin(Math.min(1,elapsed/Math.max(.8,length))*Math.PI*2-Math.PI/2)));
+      ctx.filter='saturate(.25) contrast(.82) brightness(1.06)';full();ctx.filter='none';
+      ctx.save();ctx.beginPath();ctx.rect(edge,0,w-edge,h);ctx.clip();full();ctx.restore();
+      ctx.fillStyle='#fff';ctx.fillRect(edge-s*.003,0,s*.006,h);
+      ctx.beginPath();ctx.arc(edge,h/2,s*.035,0,7);ctx.fill();text(ctx,'⇆',edge,h/2,s*.04,'#111');
+      text(ctx,lines[0]||'BEFORE',w*.06,h*.08,s*.04,'#fff','left');text(ctx,lines[1]||'AFTER',w*.94,h*.08,s*.04,accent,'right');
+      break;
+    }
+    case 'sticker': {
+      const p=ease(elapsed/.35);
+      ctx.filter='blur('+(s*.012*p).toFixed(2)+'px) brightness('+(1-.35*p).toFixed(2)+')';full(1.05);ctx.filter='none';
+      const tilt=-.05*p,lift=1+.04*p;
+      ctx.save();ctx.translate(center,h/2);ctx.rotate(tilt);ctx.scale(lift,lift);ctx.translate(-center,-h/2);
+      if(subject){
+        for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]]){ctx.save();ctx.filter='brightness(0) invert(1)';ctx.drawImage(subject,dx*s*.012,dy*s*.012);ctx.restore();}
+        ctx.shadowColor='#0009';ctx.shadowBlur=s*.03;ctx.drawImage(subject,0,0);ctx.shadowBlur=0;
+      }else{
+        box(ctx,w*.14,h*.18,w*.72,h*.56,s*.01,'#fff');shot(ctx,source,w*.16,h*.195,w*.68,h*.46);
+      }
+      ctx.restore();
+      const label=clamp((elapsed-.35)/.25);
+      if(label){
+        ctx.globalAlpha=label;
+        const lx=Math.min(w*.62,hx+s*.18),ly=Math.max(h*.1,hy-s*.22);
+        ctx.strokeStyle=accent;ctx.lineWidth=s*.008;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(lx,ly+s*.05);ctx.quadraticCurveTo(lx-s*.04,hy-s*.06,hx+s*.06,hy-s*.03);ctx.stroke();
+        box(ctx,lx-s*.02,ly-s*.035,Math.min(w*.4,s*.06+title.length*s*.028),s*.075,s*.02,accent);
+        text(ctx,title,lx+s*.02,ly+s*.003,s*.036,'#111','left',w*.36);
+      }
       break;
     }
     default:

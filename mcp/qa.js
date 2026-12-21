@@ -6,6 +6,13 @@
 // Pixel checks (exposure, contrast of text on the actual footage) need the rendered frames: the
 // motion engine's `npm run review` and the editor's scopes cover those.
 import {safeZones} from '../public/safezones.js';
+import {effects as clipEffects} from '../public/effects.js';
+import {filmGrades} from '../public/color.js';
+import {transitionKinds} from '../public/transitions.js';
+import {motionStyles, soundStyles} from '../public/motion.js';
+
+const effectIds = new Set(clipEffects.map(item => item.id)), filmNames = new Set(filmGrades.map(([name]) => name));
+const transitionIds = new Set(transitionKinds.map(([id]) => id)), motionIds = new Set(motionStyles.map(([id]) => id)), soundIds = new Set([...soundStyles.map(([id]) => id), 'file']);
 
 export const FPS = 30;
 const toFrame = seconds => Math.round(seconds * FPS);
@@ -35,6 +42,13 @@ export const checks = [
   {id:'hit_on_beat', label:'Text pops and hit sounds land exactly on a beat', severity:'warning'},
   {id:'sfx_stack', label:'No more than 2 sound effects start on one frame', severity:'warning'},
   {id:'flash_stack', label:'No stacked flashes', severity:'warning'},
+  {id:'effect_valid', label:'Every clip effect exists and draws', severity:'error'},
+  {id:'effect_fit', label:'Every effect fits inside its clip', severity:'warning'},
+  {id:'transition_valid', label:'Every transition exists', severity:'error'},
+  {id:'transition_fit', label:'Transitions are shorter than the clips they join', severity:'warning'},
+  {id:'grade_valid', label:'Every film grade is a known look', severity:'warning'},
+  {id:'motion_valid', label:'Every motion graphic exists', severity:'error'},
+  {id:'sfx_valid', label:'Every sound effect exists', severity:'error'},
   {id:'loudness', label:'Master loudness set for the platform', severity:'info'},
   {id:'no_picture', label:'The edit has picture', severity:'error'},
 ];
@@ -121,6 +135,30 @@ export function inspect(project, {beatWindow = .25} = {}) {
       });
     }
   }
+
+  // --- Every effect, transition, grade, motion graphic and sound effect is real and fits.
+  clips.forEach((clip, index) => {
+    if (clip.effect && !effectIds.has(clip.effect)) add('effect_valid', `Clip ${index + 1} uses an effect "${clip.effect}" the editor cannot draw.`, clip.start, clip.length, () => { delete clip.effect; delete clip.effectText; });
+    if (clip.effect && effectIds.has(clip.effect)) {
+      const start = clip.effectStart || 0, length = clip.effectDuration || clip.length - start;
+      if (start >= clip.length || start + length > clip.length + 1e-6) add('effect_fit', `The ${clip.effect} effect on clip ${index + 1} runs past the clip.`, clip.start + start, length, () => {
+        clip.effectStart = Math.min(start, Math.max(0, clip.length - .5)); clip.effectDuration = Math.max(.3, clip.length - clip.effectStart); });
+      else if (length < .45) add('effect_fit', `The ${clip.effect} effect on clip ${index + 1} is on for only ${toFrame(length)} frames.`, clip.start + start, length,
+        clip.length - start >= .45 ? () => { clip.effectDuration = Math.min(clip.length - start, .8); } : undefined);
+    }
+    const type = clip.transition?.type;
+    if (type && type !== 'none') {
+      if (!transitionIds.has(type)) add('transition_valid', `Transition "${type}" into clip ${index + 1} does not exist.`, clip.start, .1, () => { delete clip.transition; });
+      else if (index === 0) add('transition_fit', 'The first clip has a transition with nothing before it.', 0, .1, () => { delete clip.transition; });
+      else {
+        const limit = Math.min(clips[index - 1].length, clip.length) / 2, duration = clip.transition.duration ?? .4;
+        if (duration > limit + 1e-6) add('transition_fit', `The ${type} transition (${duration.toFixed(2)} s) is longer than half the clips it joins.`, clip.start, duration, () => { clip.transition.duration = Math.max(1 / FPS, toSeconds(Math.floor(limit * FPS))); });
+      }
+    }
+    if (clip.grade?.film && !filmNames.has(clip.grade.film)) add('grade_valid', `Clip ${index + 1} names an unknown film grade "${clip.grade.film}".`, clip.start, clip.length, () => { delete clip.grade.film; });
+  });
+  for (const cue of project.titles) if (cue.motion && !motionIds.has(cue.motion)) add('motion_valid', `Motion graphic "${cue.motion}" does not exist.`, cue.start, cue.length, () => { delete cue.motion; });
+  for (const cue of project.sounds || []) if (!cue.asset && cue.sound && !soundIds.has(cue.sound)) add('sfx_valid', `Sound effect "${cue.sound}" does not exist.`, cue.start, cue.length, () => { removeItem(project, cue); });
 
   // --- Beat timing: every cut and every hit within the window of a beat must sit exactly on it.
   const beats = beatFrames(project), windowFrames = Math.round(beatWindow * FPS);
@@ -226,13 +264,31 @@ export function qaLoop(project, {maxPasses = 5, fix = true, beatWindow = .25} = 
     fps:FPS, framesChecked:result.frames, duration:toSeconds(result.frames), passes, fixed, remaining,
     checks:checks.map(check => ({...check, passed:!remaining.some(issue => issue.check === check.id)})),
     beats:{count:(project.onsets || []).length, tempo:project.tempo || null},
+    inventory:inventory(project),
     notPixelChecked:'Exposure, colour and text contrast on the real footage are checked on rendered frames: the editor scopes, or the motion engine review sheet (npm run review).',
+  };
+}
+
+// What the edit uses, so the report can show every effect, transition, grade, motion graphic and sound it checked.
+export function inventory(project) {
+  const clips = [...project.clips].sort((a, b) => a.start - b.start);
+  const at = item => ({at:toSeconds(toFrame(item.start)), timecode:timecode(item.start)});
+  return {
+    cuts:clips.slice(1).map(clip => ({...at(clip), onBeat:(project.onsets || []).some(beat => toFrame(beat) === toFrame(clip.start))})),
+    effects:clips.filter(clip => clip.effect).map(clip => ({...at({start:clip.start + (clip.effectStart || 0)}), effect:clip.effect, text:clip.effectText || null})),
+    transitions:clips.filter(clip => clip.transition?.type && clip.transition.type !== 'none').map(clip => ({...at(clip), type:clip.transition.type, duration:clip.transition.duration ?? .4})),
+    grades:[...new Set(clips.map(clip => clip.grade?.film).filter(Boolean))],
+    motion:project.titles.filter(cue => cue.motion).map(cue => ({...at(cue), motion:cue.motion})),
+    sfx:(project.sounds || []).filter(cue => !cue.asset).map(cue => ({...at(cue), sound:cue.sound})),
+    captions:project.titles.filter(cue => cue.caption).length,
   };
 }
 
 // A short readable report for chat.
 export function reportText(report) {
   const lines = [`QA ${report.status.toUpperCase()} · score ${report.score}/100 · ${report.framesChecked} frames checked at ${report.fps} fps in ${report.passes.length} pass${report.passes.length === 1 ? '' : 'es'}.`];
+  const inv = report.inventory;
+  if (inv) lines.push(`Checked ${inv.cuts.length} cuts, ${inv.effects.length} effects, ${inv.transitions.length} transitions, ${inv.grades.length} film grades, ${inv.motion.length} motion graphics, ${inv.sfx.length} sound effects, ${inv.captions} captions.`);
   if (report.fixed.length) lines.push(`Fixed ${report.fixed.length}: ${[...new Set(report.fixed.map(item => item.check))].join(', ')}.`);
   if (report.remaining.length) lines.push('Still to review:', ...report.remaining.slice(0, 12).map(issue => `- ${issue.timecode} ${issue.severity}: ${issue.message}`));
   else lines.push('Every check passed.');

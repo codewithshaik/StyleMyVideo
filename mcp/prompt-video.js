@@ -5,6 +5,9 @@
 // motion-engine job for the effects the browser editor does not draw itself.
 import {newProject, loadProject, editTimeline, editText, editPerson, editAudio, applyStyle, editSettings, editLayers, editClipLook, summarize} from './project-ops.js';
 import {qaLoop, snapCuts, reportText, FPS} from './qa.js';
+import {stylesFromPrompt, textEffects} from './creator-styles.js';
+import {effects as clipEffects} from '../public/effects.js';
+import {gradePresets} from './project-ops.js';
 
 // Motion-engine presets (motion-engine/src/presets) and when to pick each one.
 export const enginePresets = [
@@ -65,6 +68,8 @@ export function planFromPrompt(prompt, {media = [], script = '', onsets = [], ra
     media:{videos:videos.length + existingClips, photos:photos.length, music:music.length}, script:script || '',
     onsets:[...onsets].filter(Number.isFinite).sort((a, b) => a - b),
   };
+  plan.creator = stylesFromPrompt(prompt);
+  if (plan.creator.grades.length && !plan.grade) plan.grade = null;
   if (plan.textBehindPerson || plan.isolatePerson) plan.isolatePerson = true;
   if (plan.textBehindPerson && !plan.headTracking) plan.headTracking = 'captions';
   plan.enginePreset = chooseEnginePreset(text, plan);
@@ -143,7 +148,8 @@ export function buildFromPrompt(input) {
   } else if (project.clips.length && plan.floatingText) {
     run('Person & tracking', editPerson, {clipId:'all', headTracking:'captions', subtitleAnimation:'halo'});
   }
-  if (plan.grade && project.clips.length) run('Color', editClipLook, {clipId:'all', gradePreset:plan.grade});
+  if (plan.grade && !plan.creator.grades.length && project.clips.length) run('Color', editClipLook, {clipId:'all', gradePreset:plan.grade});
+  if (project.clips.length) applyCreatorStyles(project, plan, steps, run);
   if (brand) run('Brand kit', applyStyle, {action:'brand', brand});
 
   if (plan.onsets.length) {
@@ -164,3 +170,44 @@ export function buildFromPrompt(input) {
   ];
   return {plan, project, steps, report, engine, editorOnly, summary:summarize(project)};
 }
+
+// Split clips (on a beat when there are beats) until every requested effect has its own shot.
+function ensureShots(project, count, onsets, minLength = .9) {
+  const beats = onsets.map(time => Math.round(time * FPS) / FPS);
+  while (project.clips.length < count) {
+    const clip = [...project.clips].sort((a, b) => b.length - a.length)[0];
+    if (!clip || clip.length < minLength * 2) break;
+    const middle = clip.start + clip.length / 2;
+    const inside = beats.filter(beat => beat >= clip.start + minLength && beat <= clip.start + clip.length - minLength);
+    const at = inside.length ? inside.reduce((best, beat) => Math.abs(beat - middle) < Math.abs(best - middle) ? beat : best) : Math.round(middle * FPS) / FPS;
+    editTimeline(project, {action:'split', clipId:clip.id, at});
+  }
+  return project.clips.length;
+}
+
+function applyCreatorStyles(project, plan, steps, run) {
+  const {effects, grades, transitions} = plan.creator;
+  if (effects.length) {
+    const shots = ensureShots(project, effects.length, plan.onsets, plan.creator.all ? .6 : .9);
+    steps.push({panel:'Timeline', action:'split for effects', result:`${shots} shots for ${effects.length} effect${effects.length === 1 ? '' : 's'}.`});
+    const clips = [...project.clips].sort((a, b) => a.start - b.start);
+    const used = effects.slice(0, clips.length);
+    used.forEach((item, index) => {
+      const clip = clips[index], effect = clipEffects.find(entry => entry.id === item.id);
+      const text = textEffects.has(item.id) ? (plan.title && ['sticky', 'scene', 'glass', 'cover', 'doodle', 'sticker', 'prompt'].includes(item.id) ? plan.title : effect?.defaultText) : undefined;
+      run(`Effects · ${item.name}`, editClipLook, {clipId:clip.id, effect:item.id, ...(text ? {effectText:text} : {}), effectStart:0, effectDuration:Math.max(.45, Math.min(clip.length, 3.5))});
+    });
+    const skipped = effects.slice(clips.length);
+    if (skipped.length) steps.push({panel:'Effects', action:'not placed', skipped:`Not enough footage for ${skipped.map(item => item.name).join(', ')}: add more media or make the video longer.`});
+  }
+  if (grades.length) {
+    const clips = [...project.clips].sort((a, b) => a.start - b.start);
+    clips.forEach((clip, index) => run(`Color · ${grades[index % grades.length].name}`, editClipLook, {clipId:clip.id, gradePreset:grades[index % grades.length].id}));
+  }
+  if (transitions.length) {
+    const clips = [...project.clips].sort((a, b) => a.start - b.start).slice(1);
+    clips.forEach((clip, index) => run(`Transition · ${transitions[index % transitions.length].id}`, editClipLook, {clipId:clip.id, transition:{type:transitions[index % transitions.length].id, duration:.3}}));
+    if (plan.soundDesign) for (const clip of clips) run('Audio · transition whoosh', editAudio, {action:'add_sfx', sound:'whoosh', start:clip.start, gain:.35});
+  }
+}
+export const creatorGradePresets = Object.keys(gradePresets);
