@@ -96,7 +96,9 @@ ${presetGalleryCss}${signalWidgetCss}</style></head><body><div class="app">
  <div style="display:grid;gap:6px"><textarea id="prompt" placeholder='e.g. Hype TikTok cut exactly on the beat, head tracking, text behind my head, floating title "Big news", warm grade, outro'></textarea>
   <textarea id="prompt-script" placeholder="Optional: script or voice-over text for the captions" style="min-height:40px"></textarea>
   <div class="row"><input id="prompt-beats" placeholder="Optional: beat times in seconds, e.g. 0.5 1 1.5 2" style="flex:1;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;color:var(--text);padding:4px 6px;font:11px var(--mono)">
-  <button class="btn primary" id="make">Make video</button><button class="btn" id="qa-run" disabled>Check &amp; fix</button></div></div>
+  <button class="btn primary" id="make">Make video</button><button class="btn" id="qa-run" disabled>Check &amp; fix</button></div>
+  <div class="row"><input id="engine-video" placeholder="Motion engine: footage file on this Mac, e.g. /Users/me/clip.mov" style="flex:1;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;color:var(--text);padding:4px 6px;font:11px var(--mono)">
+  <button class="btn" id="engine-render" disabled title="Render this edit in the motion engine and measure the video">Render &amp; verify</button></div></div>
  <div class="qa" id="qa"><div style="color:var(--dim)">The QA report appears here: every frame at 30 fps, with what was fixed and what still needs you.</div></div></div></section>
 <section class="timeline"><div class="transport"><span class="tc" id="tc">00:00:00:00</span><span id="dur">/ 00:00:00:00</span><button class="btn" id="play">▶ Play</button><button class="btn" id="split" disabled>✂ Split at playhead</button><span class="spacer"></span><span>SNAP ● RIPPLE ●</span><span id="res">1080×1920 · 30p</span><button class="btn" id="undo" disabled>Undo</button></div>
  <div class="tracks" id="tracks"><div class="empty" style="grid-column:1/3">Ask Claude to create or edit a project. Its tracks appear here.</div></div></section>

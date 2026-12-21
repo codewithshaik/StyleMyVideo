@@ -3,6 +3,7 @@
 // edit, builds it with the same operations the editor panels use, runs the frame-by-frame QA loop
 // until it is clean, and returns the project, a step log, the QA report and a ready-to-render
 // motion-engine job for the effects the browser editor does not draw itself.
+import {manifestFromProject, engineCommand} from './motion-engine.js';
 import {newProject, loadProject, editTimeline, editText, editPerson, editAudio, applyStyle, editSettings, editLayers, editClipLook, summarize} from './project-ops.js';
 import {qaLoop, snapCuts, reportText, FPS} from './qa.js';
 import {stylesFromPrompt, textEffects} from './creator-styles.js';
@@ -86,26 +87,13 @@ export function chooseEnginePreset(text, plan) {
   return plan.media.photos ? 'vox-style-collage' : 'ai-ad-reels-pro';
 }
 
-// Make a motion-engine manifest (motion-engine/README.md "Manifest fields") from the plan.
+// Make a motion-engine job (motion-engine/src/pipeline/build-scene-graph.ts Manifest) from the plan and the built
+// project: the engine style, every placed effect at its clip time, and the film grade, in the engine's own ids.
 export function engineManifest(plan, project, media = []) {
-  const path = item => item.path || item.assetName || item.assetId;
-  const videos = media.filter(item => (item.kind || 'video') === 'video'), photos = media.filter(item => item.kind === 'image'), music = media.find(item => item.kind === 'audio');
-  const slug = String(project.name || 'prompt-video').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'prompt-video';
-  const ratio = plan.ratio.replace(':', 'x');
-  return {
-    id:slug, preset:plan.enginePreset,
-    ...(videos[0] ? {video:path(videos[0])} : {}),
-    ...(videos.length > 1 && plan.enginePreset === 'podcast-editorial-16x9' ? {speakers:videos.map((item, index) => ({id:`s${index + 1}`, name:item.speaker || `Speaker ${index + 1}`, video:path(item)}))} : {}),
-    ...(videos.length > 1 && plan.enginePreset === 'beat-cut-vlog-lyrics' ? {clips:videos.map(path)} : {}),
-    ...(photos.length ? {photos:photos.map(path)} : {}),
-    ...(music ? {music:path(music), musicVolume:.8} : {}),
-    ...(plan.script ? {script:plan.script} : {}),
-    ...(plan.title ? {title:plan.title} : {}),
-    aspectRatios:[ratio, ...(ratio === '9x16' ? [] : ['9x16'])], fps:FPS,
-    sfx:plan.soundDesign,
-    params:{subtitleStyle:plan.captionStyle, beatSync:plan.beatSync, headTracking:Boolean(plan.headTracking), floatingText:plan.floatingText},
-    run:`cd motion-engine && mkdir -p jobs/${slug} && (save this manifest as jobs/${slug}/manifest.json) && npm run build-job -- --job=${slug}`,
-  };
+  const manifest = manifestFromProject(project, {preset:plan.enginePreset, media, script:plan.script || undefined, title:plan.title || undefined, ratio:plan.ratio});
+  manifest.sfx = plan.soundDesign;
+  manifest.params = {prompt:plan.prompt, subtitleStyle:plan.captionStyle, beatSync:plan.beatSync, headTracking:Boolean(plan.headTracking), floatingText:plan.floatingText};
+  return manifest;
 }
 
 // Build the edit. Every step is logged with the editor panel it stands for.
@@ -162,13 +150,14 @@ export function buildFromPrompt(input) {
   const report = qaLoop(project, {maxPasses});
   steps.push({panel:'QA', action:'frame-by-frame check', result:reportText(report).split('\n')[0]});
   const engine = engineManifest(plan, project, media);
+  const engineRun = engineCommand(engine);
   const editorOnly = [
     ...(project.clips.some(clip => clip.person) ? ['The person cut-out is computed from the footage when the project opens in the editor.'] : []),
     ...(project.clips.some(clip => clip.headMode && clip.headMode !== 'off') ? ['Head tracking finds the face in the footage in the editor, or in the motion engine (MediaPipe).'] : []),
     ...(plan.beatSync && !plan.onsets.length ? ['No beat times were passed: run Detect audio onsets in the editor (or the motion engine analysis), then call qa_project to snap every cut and hit onto the beat.'] : []),
     ...(plan.captions && !plan.script && !(captions || []).length ? ['No script or word timings: run Transcribe in the editor for word-exact captions.'] : []),
   ];
-  return {plan, project, steps, report, engine, editorOnly, summary:summarize(project)};
+  return {plan, project, steps, report, engine, engineRun, editorOnly, summary:summarize(project)};
 }
 
 // Split clips (on a beat when there are beats) until every requested effect has its own shot.

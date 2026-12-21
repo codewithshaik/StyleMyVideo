@@ -265,7 +265,7 @@ export function qaLoop(project, {maxPasses = 5, fix = true, beatWindow = .25} = 
     checks:checks.map(check => ({...check, passed:!remaining.some(issue => issue.check === check.id)})),
     beats:{count:(project.onsets || []).length, tempo:project.tempo || null},
     inventory:inventory(project),
-    notPixelChecked:'Exposure, colour and text contrast on the real footage are checked on rendered frames: the editor scopes, or the motion engine review sheet (npm run review).',
+    notPixelChecked:'Exposure, colour and text contrast on the real footage are checked on rendered frames: the editor scopes, or render_with_motion_engine, which measures beat sync per frame and loudness on the rendered MP4.',
   };
 }
 

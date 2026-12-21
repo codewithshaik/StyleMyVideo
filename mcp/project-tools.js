@@ -21,6 +21,7 @@ import {fontOptions} from '../public/fonts.js';
 import {easingNames} from '../public/keyframes.js';
 import {builtInTemplates} from '../public/templates.js';
 import {buildFromPrompt, enginePresets} from './prompt-video.js';
+import {manifestFromProject, renderWithEngine, mergeEngineCheck, findEngine} from './motion-engine.js';
 import {qaLoop, reportText, checks as qaChecks} from './qa.js';
 import {newProject, loadProject, projectFile, summarize, editTimeline, editClipLook, editPerson, editText, editLayers, editAudio, applyStyle, editSettings, gradePresets, quickLooks} from './project-ops.js';
 
@@ -200,7 +201,7 @@ function registerPromptTools(server) {
     try {
       const built = buildFromPrompt(args);
       return respond('make_video_from_prompt', `${built.steps.filter(step => !step.skipped).length} edit steps done. ${reportText(built.report)}`, built.project,
-        {plan:built.plan, steps:built.steps, qa:built.report, engineJob:built.engine, editorOnly:built.editorOnly});
+        {plan:built.plan, steps:built.steps, qa:built.report, engineJob:built.engine, engineRun:built.engineRun, editorOnly:built.editorOnly});
     } catch (error) { return {isError:true, content:[{type:'text', text:error.message || String(error)}]}; }
   });
   registerAppTool(server, 'qa_project', {
@@ -217,8 +218,29 @@ function registerPromptTools(server) {
       return respond('qa_project', reportText(report), project, {qa:report});
     } catch (error) { return {isError:true, content:[{type:'text', text:error.message || String(error)}]}; }
   });
+  // Only where the engine is installed (a local MCP): it renders and writes files, and the hosted MCP stays read-only.
+  if (findEngine()) registerAppTool(server, 'render_with_motion_engine', {
+    title:'Render with the motion engine and check the video',
+    description:'Checks and fixes the edit (qa_project), turns it into a motion-engine job (style, every placed effect at its clip time and the film grade, in the engine ids), then on a machine with the engine installed runs it: transcribe, beats, head tracking and person matte, render, and measures the rendered MP4 (each cut within one frame of its beat, each sound cue within 25 ms, -14 LUFS, true peak). Those measurements join the QA report. Where the engine is not installed (the hosted MCP) it returns the job and the command to run it locally. Media need absolute file paths on that machine. Use previewFrames for a quick render of part of the video.',
+    inputSchema:z.object({project:projectInput, media:mediaInput, preset:z.enum(['auto', ...enginePresets.map(item => item.id)]).default('auto').describe('Motion-engine style; auto picks from the inputs.'),
+      script:z.string().max(20000).optional(), title:z.string().max(120).optional(), cta:z.string().max(120).optional(), ratio:z.enum(['9:16', '1:1', '16:9', '4:5']).optional(),
+      previewFrames:z.tuple([z.number().int().min(0), z.number().int().min(1)]).optional().describe('Render only these frames, e.g. [0, 119].'), fix:z.boolean().default(true)}),
+    annotations:{readOnlyHint:false, destructiveHint:false, idempotentHint:false, openWorldHint:false}, _meta:meta,
+  }, async args => {
+    try {
+      const project = loadProject(args.project);
+      const report = qaLoop(project, {fix:args.fix});
+      const manifest = manifestFromProject(project, {preset:args.preset, media:args.media, script:args.script, title:args.title, cta:args.cta, ratio:args.ratio});
+      const run = await renderWithEngine(manifest, {frames:args.previewFrames});
+      if (!run.ran) return respond('render_with_motion_engine', `${reportText(report)}\n\n${run.reason}\n${run.command}`, project, {qa:report, engineJob:manifest, engineRun:run.command, rendered:false});
+      const qa = mergeEngineCheck(report, run.check, {output:run.outputs[0]});
+      const rows = qa.rendered.rows.map(row => `${row.passed ? '✓' : '✕'} ${row.label} (${row.detail})`).join('\n');
+      return respond('render_with_motion_engine', `Rendered ${run.outputs.join(', ')}\n${reportText(qa).split('\n')[0]}\n${rows}`, project,
+        {qa, engineJob:manifest, rendered:true, outputs:run.outputs, check:run.check, timeline:run.timeline});
+    } catch (error) { return {isError:true, content:[{type:'text', text:error.message || String(error)}]}; }
+  });
 }
-export const promptToolNames = ['make_video_from_prompt', 'qa_project'];
+export const promptToolNames = ['make_video_from_prompt', 'qa_project', ...(findEngine() ? ['render_with_motion_engine'] : [])];
 export const motionEnginePresets = enginePresets.map(({id, needs}) => ({id, needs}));
 
 export function registerProjectTools(server) {

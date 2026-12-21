@@ -122,7 +122,7 @@ function applyResult(data, tool) {
 }
 function load(data) {
   if (!data?.project) return;
-  file = data.project; summary = data.summary; $('qa-run').disabled = false;
+  file = data.project; summary = data.summary; $('qa-run').disabled = false; $('engine-render').disabled = false;
   if (selected && !findSelected()) selected = undefined;
   position = Math.min(position, total());
   render();
@@ -474,8 +474,10 @@ new ResizeObserver(() => summary && placePlayhead()).observe($('tracks'));
 
 
 // ---------- one prompt and QA ----------
+let lastQa, lastEngineJob;
 function renderQa(qa, engine) {
   if (!qa) return;
+  lastQa = qa; if (engine) lastEngineJob = engine;
   const cls = {clean:'clean', 'needs review':'review', blocked:'blocked'}[qa.status];
   const rows = [el('div', {className:'head'}, el('span', {className:'badge ' + cls, textContent:qa.status.toUpperCase()}), el('b', {textContent:`${qa.score}/100`}),
     el('span', {style:'color:var(--dim)', textContent:`${qa.framesChecked} frames · ${qa.passes.length} pass${qa.passes.length === 1 ? '' : 'es'} · ${qa.fixed.length} fixed`})),
@@ -484,7 +486,8 @@ function renderQa(qa, engine) {
   const fixedByCheck = {};
   for (const item of qa.fixed) fixedByCheck[item.check] = (fixedByCheck[item.check] || 0) + 1;
   for (const [check, count] of Object.entries(fixedByCheck)) rows.push(el('div', {className:'issue fixed'}, el('span', {textContent:'fixed'}), el('span', {textContent:`${check.replace(/_/g, ' ')} × ${count}`})));
-  if (engine) rows.push(el('div', {className:'issue'}, el('span', {textContent:'engine'}), el('span', {textContent:`motion-engine preset ${engine.preset} · ${engine.aspectRatios.join(', ')} · job ${engine.id}`})));
+  if (engine) rows.push(el('div', {className:'issue'}, el('span', {textContent:'engine'}), el('span', {textContent:`motion-engine ${engine.preset} · ${(engine.effects || []).length} effects${engine.grade ? ' · ' + engine.grade : ''} · ${engine.aspectRatios.join(', ')} · job ${engine.id}`})));
+  if (qa.rendered) rows.push(el('div', {className:'issue' + (qa.rendered.ok ? ' fixed' : '')}, el('span', {textContent:'render'}), el('span', {textContent:`${qa.rendered.output || ''}${qa.rendered.sheet ? ' · contact sheet ' + qa.rendered.sheet : ''}`})));
   $('qa').replaceChildren(...rows);
   for (const issue of qa.remaining) if (issue.at !== undefined) { position = Math.min(total(), issue.at); placePlayhead?.(); break; }
 }
@@ -513,9 +516,27 @@ $('qa-run').onclick = async () => {
     const data = readResult(result); applyResult(data, 'qa_project'); renderQa(data.qa);
   } catch (error) { status(error.message || String(error), true); }
 };
+// Render in the motion engine (local MCP only) and show the measured beat sync and loudness; elsewhere show the job to run.
+$('engine-render').onclick = async () => {
+  if (!file) return;
+  const video = $('engine-video').value.trim();
+  const args = {project:file, ...(video ? {media:[{assetId:'footage', path:video, kind:'video'}]} : {})};
+  status('working · render_with_motion_engine (analyse, render, measure: this takes a few minutes)'); $('engine-render').disabled = true;
+  try {
+    const result = await app.callServerTool({name:'render_with_motion_engine', arguments:args});
+    if (result?.isError) {
+      const text = result.content?.[0]?.text || '';
+      if (/not found|unknown tool/i.test(text) && lastEngineJob) { renderQa(lastQa, lastEngineJob); return status(`The motion engine runs on your Mac only. Job ${lastEngineJob.id}: cd motion-engine && npm run build-job -- --job=${lastEngineJob.id}`, true); }
+      throw new Error(text || 'The tool failed.');
+    }
+    const data = readResult(result); applyResult(data, 'render_with_motion_engine'); renderQa(data.qa, data.engineJob);
+    if (data.rendered) logActivity('render_with_motion_engine', `Rendered ${data.outputs.join(', ')}`);
+  } catch (error) { status(error.message || String(error), true); }
+  finally { $('engine-render').disabled = false; }
+};
 const stepTool = panel => /caption|title|subtitle/i.test(panel) ? 'edit_text_and_captions' : /audio|beat/i.test(panel) ? 'edit_audio' : /person/i.test(panel) ? 'edit_person_tracking'
   : /color/i.test(panel) ? 'edit_clip_look' : /graphic/i.test(panel) ? 'edit_layers' : /timeline|media/i.test(panel) ? 'edit_timeline' : 'apply_project_style';
-Object.assign(area, {make_video_from_prompt:['accent', 'agent'], qa_project:['ok', 'qa']});
+Object.assign(area, {make_video_from_prompt:['accent', 'agent'], qa_project:['ok', 'qa'], render_with_motion_engine:['accent', 'render']});
 
 // ---------- host wiring ----------
 let pending;
