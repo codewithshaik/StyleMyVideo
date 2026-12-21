@@ -8,7 +8,7 @@ import {qaLoop, snapCuts, reportText, FPS} from './qa.js';
 
 // Motion-engine presets (motion-engine/src/presets) and when to pick each one.
 export const enginePresets = [
-  {id:'word-behind-head', needs:'video', words:['behind the head', 'behind head', 'behind me', 'text behind', 'word behind']},
+  {id:'word-behind-head', needs:'video', words:['behind the head', 'behind my head', 'behind head', 'behind me', 'text behind', 'word behind']},
   {id:'3d-text-around-speaker', needs:'video', words:['3d text', 'orbit', 'around me', 'around the speaker', 'ring of text']},
   {id:'real-estate-tracked-3d-text', needs:'video', words:['tracked text', 'text on the wall', 'pinned text', 'stuck to', 'floating text', 'float']},
   {id:'ribbon-talking-head', needs:'video', words:['ribbon', 'lower third', 'talking head', 'name tag']},
@@ -42,7 +42,7 @@ const has = (text, words) => words.some(word => text.includes(word));
 const pick = (text, table, fallback) => (table.find(([, words]) => has(text, words)) || [fallback])[0];
 
 // Turn the prompt into a plan: every decision with the words that caused it.
-export function planFromPrompt(prompt, {media = [], script = '', onsets = [], ratio, platform} = {}) {
+export function planFromPrompt(prompt, {media = [], script = '', onsets = [], ratio, platform, existingClips = 0} = {}) {
   const text = ` ${String(prompt || '').toLowerCase()} `;
   const videos = media.filter(item => (item.kind || 'video') === 'video'), photos = media.filter(item => item.kind === 'image'), music = media.filter(item => item.kind === 'audio');
   const chosenPlatform = platform || pick(text, platformWords, 'reels');
@@ -54,7 +54,7 @@ export function planFromPrompt(prompt, {media = [], script = '', onsets = [], ra
     grade:pick(text, gradeWords, null),
     beatSync:onsets.length > 0 || has(text, ['beat', 'sync', 'music', 'rhythm', 'on the drop', 'drop']),
     headTracking:has(text, ['head track', 'track my head', 'follow my face', 'face track', 'head lock', 'keep my face', 'tracking']) ? 'both' : null,
-    textBehindPerson:has(text, ['behind the head', 'behind head', 'behind me', 'text behind', 'word behind']),
+    textBehindPerson:has(text, ['behind the head', 'behind my head', 'behind head', 'behind me', 'text behind', 'word behind']),
     floatingText:has(text, ['floating text', 'float', 'floating']),
     isolatePerson:has(text, ['cut out', 'cutout', 'remove background', 'background removed', 'green screen', 'isolate']),
     captions:!has(text, ['no captions', 'no subtitles', 'without captions']),
@@ -62,7 +62,7 @@ export function planFromPrompt(prompt, {media = [], script = '', onsets = [], ra
     flashes:has(text, ['flash', 'hype', 'energetic', 'drop']),
     outro:has(text, ['outro', 'end card', 'subscribe', 'follow']),
     title:(String(prompt).match(/["“]([^"”]{2,60})["”]/) || [])[1] || null,
-    media:{videos:videos.length, photos:photos.length, music:music.length}, script:script || '',
+    media:{videos:videos.length + existingClips, photos:photos.length, music:music.length}, script:script || '',
     onsets:[...onsets].filter(Number.isFinite).sort((a, b) => a - b),
   };
   if (plan.textBehindPerson || plan.isolatePerson) plan.isolatePerson = true;
@@ -106,8 +106,9 @@ export function engineManifest(plan, project, media = []) {
 // Build the edit. Every step is logged with the editor panel it stands for.
 export function buildFromPrompt(input) {
   const {prompt, media = [], script = '', onsets = [], tempo, captions, brand, maxPasses = 5} = input;
-  const plan = planFromPrompt(prompt, {media, script, onsets, ratio:input.ratio, platform:input.platform});
-  const project = input.project ? loadProject(input.project) : newProject({name:input.name || plan.title || 'Prompt video', ratio:plan.ratio});
+  const existing = input.project ? loadProject(input.project) : null;
+  const plan = planFromPrompt(prompt, {media, script, onsets, ratio:input.ratio, platform:input.platform, existingClips:existing?.clips.length || 0});
+  const project = existing || newProject({name:input.name || plan.title || 'Prompt video', ratio:plan.ratio});
   const steps = [];
   const run = (panel, op, args) => { try { steps.push({panel, action:args.action || Object.keys(args).join(', '), result:op(project, args)}); } catch (error) { steps.push({panel, action:args.action || '', skipped:error.message}); } };
 

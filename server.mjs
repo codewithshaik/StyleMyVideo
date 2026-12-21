@@ -42,7 +42,7 @@ await build({
   bundle:true,format:'esm',platform:'browser',target:'es2022',
 });
 
-const mcpWidgets={'/mcp-widget.js':'widget','/mcp-project-widget.js':'project-widget'};
+const mcpWidgets={'/mcp-widget.js':'widget','/mcp-project-widget.js':'project-widget','/mcp-host.js':'host'};
 for(const name of Object.values(mcpWidgets))await build({
   entryPoints:[new URL(`./mcp/${name}.js`,import.meta.url).pathname],
   outfile:new URL(`./.runtime/mcp-${name}.js`,import.meta.url).pathname,

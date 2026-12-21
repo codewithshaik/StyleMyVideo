@@ -122,7 +122,7 @@ function applyResult(data, tool) {
 }
 function load(data) {
   if (!data?.project) return;
-  file = data.project; summary = data.summary;
+  file = data.project; summary = data.summary; $('qa-run').disabled = false;
   if (selected && !findSelected()) selected = undefined;
   position = Math.min(position, total());
   render();
@@ -472,6 +472,51 @@ document.addEventListener('keydown', event => {
 });
 new ResizeObserver(() => summary && placePlayhead()).observe($('tracks'));
 
+
+// ---------- one prompt and QA ----------
+function renderQa(qa, engine) {
+  if (!qa) return;
+  const cls = {clean:'clean', 'needs review':'review', blocked:'blocked'}[qa.status];
+  const rows = [el('div', {className:'head'}, el('span', {className:'badge ' + cls, textContent:qa.status.toUpperCase()}), el('b', {textContent:`${qa.score}/100`}),
+    el('span', {style:'color:var(--dim)', textContent:`${qa.framesChecked} frames · ${qa.passes.length} pass${qa.passes.length === 1 ? '' : 'es'} · ${qa.fixed.length} fixed`})),
+    el('div', {className:'checks'}, ...qa.checks.map(check => el('span', {className:check.passed ? 'ok' : 'bad', textContent:(check.passed ? '✓ ' : '✕ ') + check.label})))];
+  for (const issue of qa.remaining) rows.push(el('div', {className:'issue'}, el('span', {textContent:issue.timecode}), el('b', {textContent:`${issue.severity}: ${issue.message}`})));
+  const fixedByCheck = {};
+  for (const item of qa.fixed) fixedByCheck[item.check] = (fixedByCheck[item.check] || 0) + 1;
+  for (const [check, count] of Object.entries(fixedByCheck)) rows.push(el('div', {className:'issue fixed'}, el('span', {textContent:'fixed'}), el('span', {textContent:`${check.replace(/_/g, ' ')} × ${count}`})));
+  if (engine) rows.push(el('div', {className:'issue'}, el('span', {textContent:'engine'}), el('span', {textContent:`motion-engine preset ${engine.preset} · ${engine.aspectRatios.join(', ')} · job ${engine.id}`})));
+  $('qa').replaceChildren(...rows);
+  for (const issue of qa.remaining) if (issue.at !== undefined) { position = Math.min(total(), issue.at); placePlayhead?.(); break; }
+}
+$('make').onclick = async () => {
+  const prompt = $('prompt').value.trim();
+  if (prompt.length < 3) return status('Type what you want first.', true);
+  const onsets = $('prompt-beats').value.split(/[\s,]+/).map(Number).filter(Number.isFinite);
+  const args = {prompt, ...(file ? {project:file} : {}), ...($('prompt-script').value.trim() ? {script:$('prompt-script').value.trim()} : {}), ...(onsets.length ? {onsets} : {})};
+  status('working · make_video_from_prompt'); $('make').disabled = true;
+  try {
+    const result = await app.callServerTool({name:'make_video_from_prompt', arguments:args});
+    if (result?.isError) throw new Error(result.content?.[0]?.text || 'The tool failed.');
+    const data = readResult(result);
+    applyResult(data, 'make_video_from_prompt');
+    for (const step of data.steps || []) logActivity(stepTool(step.panel), `${step.panel}: ${step.skipped ? 'skipped · ' + step.skipped : step.result}`);
+    renderQa(data.qa, data.engineJob);
+  } catch (error) { status(error.message || String(error), true); }
+  finally { $('make').disabled = false; }
+};
+$('qa-run').onclick = async () => {
+  if (!file) return;
+  status('working · qa_project');
+  try {
+    const result = await app.callServerTool({name:'qa_project', arguments:{project:file}});
+    if (result?.isError) throw new Error(result.content?.[0]?.text || 'The tool failed.');
+    const data = readResult(result); applyResult(data, 'qa_project'); renderQa(data.qa);
+  } catch (error) { status(error.message || String(error), true); }
+};
+const stepTool = panel => /caption|title|subtitle/i.test(panel) ? 'edit_text_and_captions' : /audio|beat/i.test(panel) ? 'edit_audio' : /person/i.test(panel) ? 'edit_person_tracking'
+  : /color/i.test(panel) ? 'edit_clip_look' : /graphic/i.test(panel) ? 'edit_layers' : /timeline|media/i.test(panel) ? 'edit_timeline' : 'apply_project_style';
+Object.assign(area, {make_video_from_prompt:['accent', 'agent'], qa_project:['ok', 'qa']});
+
 // ---------- host wiring ----------
 let pending;
 app.ontoolresult = result => {
@@ -480,6 +525,7 @@ app.ontoolresult = result => {
   if (data?.format !== 'style-my-video-tool-result') return;
   if (!catalog) { pending = data; return; }
   load(data); logActivity(data.tool, data.message);
+  if (data.qa) renderQa(data.qa, data.engineJob);
   if (dock?.current() === 'create_project') dock.open('edit_timeline');
 };
 app.onhostcontextchanged = context => { if (context?.theme) document.documentElement.dataset.theme = context.theme; };
@@ -492,5 +538,5 @@ catch (error) { status('Could not load the style lists: ' + (error.message || er
 dock = installDock({app, el, readResult, apply:applyResult, log:logActivity, status,
   state:{file:() => file, summary:() => summary, selected:() => selected, position:() => position, catalog:() => catalog}});
 try { await dock.load(); } catch (error) { status('Could not load the tool list: ' + (error.message || error), true); }
-if (pending) { load(pending); logActivity(pending.tool, pending.message); pending = undefined; }
+if (pending) { load(pending); logActivity(pending.tool, pending.message); if (pending.qa) renderQa(pending.qa, pending.engineJob); pending = undefined; }
 if (file) dock.open('edit_timeline');

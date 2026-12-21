@@ -63,6 +63,11 @@ select{width:100%;background:var(--panel2);border:1px solid var(--line2);color:v
 .field .with{display:flex;gap:4px}.field .with button{border:1px solid var(--line2);background:var(--panel3);border-radius:6px;padding:0 6px;font-size:11px}
 fieldset{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:6px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 8px;margin:0}legend{font:700 9px var(--mono);color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
 .run-row{grid-column:1/-1;display:flex;gap:6px;align-items:center}.result{background:#0d0d10;border:1px solid var(--line);border-radius:8px;padding:8px;font:10.5px/1.5 var(--mono);color:#cfd3c4;white-space:pre-wrap;overflow:auto;max-height:300px;margin:0}.result-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.prompt{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px}.prompt textarea{width:100%;min-height:62px;resize:vertical;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--text);font:12px/1.4 inherit;padding:8px}
+.qa{display:grid;gap:4px;font:10.5px/1.45 var(--mono);max-height:170px;overflow:auto}.qa .head{display:flex;gap:8px;align-items:center}.qa .badge{font:800 10px var(--mono);padding:2px 7px;border-radius:99px;color:#111}
+.qa .clean{background:var(--ok)}.qa .review{background:var(--sfx)}.qa .blocked{background:#ff6b6b}.qa .issue{display:grid;grid-template-columns:72px 1fr;gap:6px;color:var(--dim)}.qa .issue b{color:var(--text);font-weight:600}.qa .fixed{color:var(--ok)}
+.qa .checks{display:flex;flex-wrap:wrap;gap:3px}.qa .checks span{border:1px solid var(--line2);border-radius:99px;padding:0 6px;font-size:9px}.qa .checks span.ok{border-color:rgba(92,224,138,.5);color:var(--ok)}.qa .checks span.bad{border-color:rgba(255,107,107,.6);color:#ff8b8b}
+@media(max-width:900px){.prompt{grid-template-columns:1fr}}
 @media(max-width:900px){.dock-body{grid-template-columns:1fr}}
 @media(max-width:900px){.main{grid-template-columns:1fr 1fr}.main .col:nth-child(3){grid-row:1/3;grid-column:2}}
 ${presetGalleryCss}${signalWidgetCss}</style></head><body><div class="app">
@@ -87,9 +92,15 @@ ${presetGalleryCss}${signalWidgetCss}</style></head><body><div class="app">
    <div class="row" id="cap-modes"></div><div class="fonts" id="fonts"></div><div class="row"><span style="color:var(--dim);font-size:10px">Colors</span><div class="swatches" id="swatches"></div></div></div>
   <div class="panel"><div class="ph"><b>Swarm</b><small id="swarm-count">tools by area</small></div><div class="swarm" id="swarm"></div></div></section>
 </main>
+<section class="panel" id="prompt-panel"><div class="ph"><b>One prompt</b><small>plan · build · check every frame · fix · report</small></div><div class="prompt">
+ <div style="display:grid;gap:6px"><textarea id="prompt" placeholder='e.g. Hype TikTok cut exactly on the beat, head tracking, text behind my head, floating title "Big news", warm grade, outro'></textarea>
+  <textarea id="prompt-script" placeholder="Optional: script or voice-over text for the captions" style="min-height:40px"></textarea>
+  <div class="row"><input id="prompt-beats" placeholder="Optional: beat times in seconds, e.g. 0.5 1 1.5 2" style="flex:1;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;color:var(--text);padding:4px 6px;font:11px var(--mono)">
+  <button class="btn primary" id="make">Make video</button><button class="btn" id="qa-run" disabled>Check &amp; fix</button></div></div>
+ <div class="qa" id="qa"><div style="color:var(--dim)">The QA report appears here: every frame at 30 fps, with what was fixed and what still needs you.</div></div></div></section>
 <section class="timeline"><div class="transport"><span class="tc" id="tc">00:00:00:00</span><span id="dur">/ 00:00:00:00</span><button class="btn" id="play">▶ Play</button><button class="btn" id="split" disabled>✂ Split at playhead</button><span class="spacer"></span><span>SNAP ● RIPPLE ●</span><span id="res">1080×1920 · 30p</span><button class="btn" id="undo" disabled>Undo</button></div>
  <div class="tracks" id="tracks"><div class="empty" style="grid-column:1/3">Ask Claude to create or edit a project. Its tracks appear here.</div></div></section>
 <section class="panel" id="animated-presets"><div class="ph"><b>Animated presets</b><small id="preset-target">Select a clip or apply to all clips</small></div><div style="padding:8px"><details class="preset-section"><summary>Clip effects</summary><div id="project-effect-gallery"></div></details><details class="preset-section"><summary>Film grades</summary><div id="project-grade-gallery"></div></details></div></section><section class="dock" id="dock"><div class="ph"><b>Tool dock · every MCP tool</b><small id="dock-count">loading tools…</small></div><div class="tabs" id="tabs"></div>
  <div class="dock-body"><form class="form" id="form" autocomplete="off"></form><div><pre class="result" id="result">Pick a tool above. Each one has a form for all of its options.</pre><div class="result-actions" id="result-actions"></div></div></div></section>
 <footer class="status"><span id="status">ready</span><span>style my video · mcp studio</span></footer>
-</div><script type="module" src="${siteUrl}/mcp-project-widget.js?v=4"></script></body></html>`;
+</div><script type="module" src="${siteUrl}/mcp-project-widget.js?v=5"></script></body></html>`;
