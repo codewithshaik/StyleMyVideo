@@ -12,6 +12,7 @@ import {Text3D, type Text3DProps} from '../primitives/Text3D';
 import {BeatCut, type Clip, type Shot} from '../primitives/BeatCut';
 import {CollagePaper, MarkerText, type CollageItem, type PaperPack} from '../primitives/CollagePaper';
 import {Overlay, type OverlayKind} from '../primitives/Overlay';
+import {Studio, type StudioProps} from '../primitives/Studio';
 import {Fx, type FxProps} from '../primitives/Fx';
 import {GRADES, GradeDefs} from '../primitives/grades';
 import {CameraDecor, CameraWrap, type Role} from './camera';
@@ -128,6 +129,12 @@ const RENDERERS: Record<Scene['layer'], Renderer> = {
     return <Fx {...(s.params as unknown as FxProps)} sceneStart={s.startFrame + num(s.params.offsetFrames, 0)} head={headFn(s, ctx)}
       video={str(s.params.video, sp?.video ?? ctx.graph.media.video ?? '') || undefined} subject={str(s.params.subject, sp?.subject ?? ctx.graph.media.subject ?? '') || undefined}
       objectPosition={fr.objectPosition} photos={(s.params.photos as string[]) ?? ctx.graph.media.photos} clips={(s.params.clips as string[]) ?? ctx.graph.media.clips} />;
+  },
+  studio: (s, ctx) => {
+    const fr = sceneFrame(s, ctx);
+    return <Studio {...(s.params as unknown as StudioProps)} sceneStart={s.startFrame + num(s.params.offsetFrames, 0)} head={headFn(s, ctx)}
+      subject={str(s.params.subject, ctx.graph.media.subject ?? '') || undefined} video={str(s.params.video, ctx.graph.media.video ?? '') || undefined}
+      objectPosition={fr.objectPosition} />;
   },
   text: (s, ctx) => <Caption {...captionProps(s, ctx)} />,
   caption: (s, ctx) => <Caption {...captionProps(s, ctx)} />,

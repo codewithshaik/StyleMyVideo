@@ -15,6 +15,8 @@ const SETS = {
   archive: {q: 'street scene 1920s', n: 6},
   christmas: {q: 'christmas decorations', n: 6},
   product: {q: 'headphones product', n: 3},
+  space: {q: 'astronaut spacewalk earth', n: 4},
+  social: {q: 'portrait smiling woman studio', n: 4},
 };
 const okLicense = (l = '') => /^(cc0|public domain|pd|pdm)/i.test(l.trim());
 const only = process.argv[2]?.split(',');
@@ -47,6 +49,9 @@ for (const [name, s] of Object.entries(SETS)) {
   console.log(`${name}: ${credits.length}`);
 }
 if (!only || only.includes('music')) {
+  // studio-kinetic bed: original 144 BPM loop (the reference reels use 143.6 BPM)
+  execFileSync(process.env.MEDIAPIPE_PYTHON ?? path.join(process.env.HOME, 'AIVideoTools/mediapipe-env/bin/python'),
+    ['-I', path.join(ROOT, 'scripts/py/synth_beat.py'), path.join(ROOT, 'jobs/_media/music/beat-144.wav'), '144', '24']);
   const dir = path.join(ROOT, 'jobs/_media/music');
   await mkdir(dir, {recursive: true});
   const py = process.env.MEDIAPIPE_PYTHON ?? path.join(process.env.HOME, 'AIVideoTools/mediapipe-env/bin/python');
