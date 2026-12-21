@@ -207,4 +207,5 @@ document.addEventListener('keydown', event => {
 }, true);
 
 installScopes();
+import('./panels.js').catch(error => console.warn('Signal panels unavailable:', error));
 setWorkspace(new URLSearchParams(location.search).get('ws') || localStorage.getItem('smv-signal-ws') || 'edit', {save:false});

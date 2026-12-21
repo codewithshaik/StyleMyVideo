@@ -1954,6 +1954,7 @@ window.styleMyVideo=Object.freeze({
   loadProject:input=>{const next=parseProject(input);replaceProject(next);return true;},
   edit:fn=>{change(()=>fn(project));return structuredClone(project);},
   seek:time=>{seek(Number(time)||0);return position;},
+  position:()=>position,
   templates:()=>builtInTemplates.map(({id,name,description})=>({id,name,description})),
   applyTemplate:id=>{const template=builtInTemplates.find(item=>item.id===id);if(!template)throw new Error('Unknown template '+id);change(()=>applyTemplate(project,template));return true;},
   applyBrand:brand=>{let n=0;change(()=>{n=applyBrand(project,brand);});return n;},

@@ -17,7 +17,7 @@ test('every editor tab has a home in a Signal workspace', () => {
 test('tokens define every colour the Signal layer uses', async () => {
   const tokens = await readFile(new URL('../public/ui/tokens.css', import.meta.url), 'utf8');
   const signal = await readFile(new URL('../public/ui/signal.css', import.meta.url), 'utf8');
-  const used = new Set([...signal.matchAll(/var\((--[a-z0-9-]+)/g)].map(match => match[1]).filter(name => !['--lib-w', '--insp-w', '--tl-h', '--lane', '--seg', '--scope-h', '--scope-cols'].includes(name)));
+  const used = new Set([...signal.matchAll(/var\((--[a-z0-9-]+)/g)].map(match => match[1]).filter(name => !['--lib-w', '--insp-w', '--tl-h', '--lane', '--seg', '--scope-h', '--scope-cols', '--dot', '--lv'].includes(name)));
   for (const name of used) assert.match(tokens, new RegExp(`${name}:`), `${name} is not a token`);
   assert.doesNotMatch(signal.replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-f]{3,6}\b/i, 'signal.css must not hard-code colours');
 });
