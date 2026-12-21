@@ -20,6 +20,8 @@ import {safeZoneOptions} from '../public/safezones.js';
 import {fontOptions} from '../public/fonts.js';
 import {easingNames} from '../public/keyframes.js';
 import {builtInTemplates} from '../public/templates.js';
+import {buildFromPrompt, enginePresets} from './prompt-video.js';
+import {qaLoop, reportText, checks as qaChecks} from './qa.js';
 import {newProject, loadProject, projectFile, summarize, editTimeline, editClipLook, editPerson, editText, editLayers, editAudio, applyStyle, editSettings, gradePresets, quickLooks} from './project-ops.js';
 
 const ids = list => list.map(item => Array.isArray(item) ? item[0] : item.id);
@@ -175,7 +177,52 @@ for(const [key,label] of [['isolatePerson','Isolate person'],['background','Repl
 }
 export const granularProjectToolNames=aliases.map(item=>item[0]);
 
+const mediaInput = z.array(z.object({assetId:z.string().describe('Media id in the editor, or a new id you will import under assetName.'), assetName:z.string().optional(), path:z.string().optional().describe('File path for the motion engine job.'),
+  kind:z.enum(['video', 'image', 'audio']).default('video'), duration:z.number().min(.1).max(3600).optional(), speaker:z.string().optional()})).default([]);
+const captionsInput = z.array(z.object({text:z.string(), start:seconds, length:z.number().min(.02).max(60), words:z.array(z.object({text:z.string(), start:z.number()})).optional()}));
+
+// One prompt in, a built and checked edit out; and the QA loop on its own.
+function registerPromptTools(server) {
+  const meta = {ui:{resourceUri:projectUri, visibility:['model', 'app']}, 'openai/outputTemplate':projectUri, 'openai/widgetAccessible':true};
+  const respond = (tool, message, project, extra) => {
+    const file = projectFile(project), result = {format:'style-my-video-tool-result', tool, message, summary:summarize(project), project:file, ...extra};
+    return {content:[{type:'text', text:`${message}\n\n${JSON.stringify({...extra, summary:result.summary})}\n\nProject file (pass as "project" to the next call; the user opens it in the editor):\n${JSON.stringify(file)}`}], structuredContent:result};
+  };
+  registerAppTool(server, 'make_video_from_prompt', {
+    title:'Make a video from one prompt',
+    description:'Plans and builds a whole edit from one sentence, then checks every frame and re-edits until clean. Reads style, platform, beat sync, head tracking, text behind the head, floating text, captions, grade, flashes and outro from the prompt. With beat times (onsets, from Detect audio onsets or the motion engine) every cut, text pop, flash and hit sound lands exactly on a beat frame. Returns the project, a step log, a QA report and a motion-engine job (manifest) for the 3D, collage and tracked-text presets. Pass media, script or captions (word timings) when you have them; pass project to restyle an existing edit.',
+    inputSchema:z.object({prompt:z.string().min(3).max(2000), project:projectInput.optional(), name:z.string().max(80).optional(), media:mediaInput, script:z.string().max(20000).optional(),
+      captions:captionsInput.optional(), onsets:z.array(z.number().min(0)).optional().describe('Beat times in seconds.'), tempo:z.number().min(30).max(300).optional(),
+      ratio:z.enum(['9:16', '1:1', '16:9', '4:5']).optional(), platform:z.enum(['reels', 'shorts', 'tiktok', 'youtube']).optional(),
+      brand:z.object({name:z.string().optional(), primary:color.optional(), accent:color.optional(), font:z.string().optional()}).optional(), maxPasses:z.number().int().min(1).max(10).default(5)}),
+    annotations:{readOnlyHint:true, destructiveHint:false, idempotentHint:false, openWorldHint:false}, _meta:meta,
+  }, async args => {
+    try {
+      const built = buildFromPrompt(args);
+      return respond('make_video_from_prompt', `${built.steps.filter(step => !step.skipped).length} edit steps done. ${reportText(built.report)}`, built.project,
+        {plan:built.plan, steps:built.steps, qa:built.report, engineJob:built.engine, editorOnly:built.editorOnly});
+    } catch (error) { return {isError:true, content:[{type:'text', text:error.message || String(error)}]}; }
+  });
+  registerAppTool(server, 'qa_project', {
+    title:'Check every frame and fix',
+    description:`Walks every frame of the edit at 30 fps and checks: ${qaChecks.map(check => check.label.toLowerCase()).join('; ')}. With fix on, it re-edits what it can (closes black gaps, snaps cuts and hits onto the exact beat frame, separates captions, lengthens unreadable captions, keeps text in safe zones and graphics on screen, thins stacked SFX and flashes, sets loudness) and checks again until clean. Returns a QA report with timecodes.`,
+    inputSchema:z.object({project:projectInput, fix:z.boolean().default(true), maxPasses:z.number().int().min(1).max(10).default(5), beatWindow:z.number().min(.02).max(1).default(.25).describe('How far (seconds) from a beat a cut or hit may be and still be pulled onto it.'),
+      onsets:z.array(z.number().min(0)).optional().describe('Beat times in seconds; replaces the stored ones.')}),
+    annotations:{readOnlyHint:true, destructiveHint:false, idempotentHint:true, openWorldHint:false}, _meta:meta,
+  }, async args => {
+    try {
+      const project = loadProject(args.project);
+      if (args.onsets) project.onsets = [...args.onsets].sort((a, b) => a - b);
+      const report = qaLoop(project, {fix:args.fix, maxPasses:args.maxPasses, beatWindow:args.beatWindow});
+      return respond('qa_project', reportText(report), project, {qa:report});
+    } catch (error) { return {isError:true, content:[{type:'text', text:error.message || String(error)}]}; }
+  });
+}
+export const promptToolNames = ['make_video_from_prompt', 'qa_project'];
+export const motionEnginePresets = enginePresets.map(({id, needs}) => ({id, needs}));
+
 export function registerProjectTools(server) {
+  registerPromptTools(server);
   for (const [name, title, description, shape, run, creates] of [...tools,...aliases]) {
     registerAppTool(server, name, {
       title, description:description + ' Returns the updated project: pass it as "project" to the next Style My Video tool, and have the user open it in the editor (Graphics → Open project file).',

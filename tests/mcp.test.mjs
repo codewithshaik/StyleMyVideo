@@ -32,7 +32,7 @@ test('remote MCP initializes and lists the read-only tool set',async()=>{
   const tools=await rpc('tools/list');
   assert.equal(tools.response.status,200);
   const list=tools.message.result.tools;
-  assert.deepEqual(list.map(tool=>tool.name).sort(),['analyze_audio_samples','apply_project_style','build_edit_recipe','build_reel_from_script','create_project','create_sample_project','describe_tools','edit_audio','edit_clip_look','edit_layers','edit_person_tracking','edit_project_settings','edit_text_and_captions','edit_timeline','export_grade_lut','get_editor_guide','inspect_project','list_style_catalog','open_editor_action',...granularProjectToolNames,...Object.keys(editorActions).map(id=>'device_'+id)].sort());
+  assert.deepEqual(list.map(tool=>tool.name).sort(),['analyze_audio_samples','apply_project_style','build_edit_recipe','build_reel_from_script','create_project','create_sample_project','describe_tools','edit_audio','edit_clip_look','edit_layers','edit_person_tracking','edit_project_settings','edit_text_and_captions','edit_timeline','export_grade_lut','get_editor_guide','inspect_project','list_style_catalog','make_video_from_prompt','open_editor_action','qa_project',...granularProjectToolNames,...Object.keys(editorActions).map(id=>'device_'+id)].sort());
   assert.ok(list.every(tool=>tool.annotations?.readOnlyHint===true));
   const appTool=list.find(tool=>tool.name==='build_edit_recipe');
   assert.equal(appTool._meta.ui.resourceUri,'ui://style-my-video/edit-builder-v2.html');
@@ -172,4 +172,16 @@ test('MCP project resources include both animated galleries and project tool sch
   const tool=toolData(message.result).tools.find(tool=>tool.name==='edit_clip_look');
   assert.ok(tool.inputSchema.properties.effectWord);
   assert.ok(tool.inputSchema.properties.gradePreset.enum.includes('Blade Runner 2049'));
+});
+
+test('make_video_from_prompt builds, checks and returns a QA report and an engine job over MCP',async()=>{
+  const {message}=await rpc('tools/call',{name:'make_video_from_prompt',arguments:{prompt:'Podcast clip with captions, head tracking and an outro',
+    media:[{assetId:'a',assetName:'host.mp4',kind:'video',duration:6}],script:'Today we talk about how small teams ship fast without burning out'}});
+  assert.ok(!message.result.isError,JSON.stringify(message.result.content));
+  const data=message.result.structuredContent;
+  assert.equal(data.qa.format,'style-my-video-qa-report');
+  assert.ok(['clean','needs review'].includes(data.qa.status));
+  assert.ok(data.engineJob.preset);
+  const qa=await rpc('tools/call',{name:'qa_project',arguments:{project:data.project}});
+  assert.equal(qa.message.result.structuredContent.qa.format,'style-my-video-qa-report');
 });
