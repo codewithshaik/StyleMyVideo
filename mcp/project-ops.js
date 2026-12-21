@@ -12,7 +12,8 @@ import {defaultColorGrade,filmGrades} from '../public/color.js';
 import {lookDefaults} from '../public/clipfx.js';
 import {builtInTemplates, applyTemplate} from '../public/templates.js';
 import {planAutoCut, frameLooks} from '../public/autocut.js';
-import {soundCue, editorialSequence, planReel} from '../public/motion.js';
+import {soundCue, hitCue, cueHit, placeCueHit, editorialSequence, planReel} from '../public/motion.js';
+import {syncSounds} from '../public/qa.js';
 import {snapItems} from '../public/audio-analysis.js';
 import {cutSilences,remapItems} from '../public/silence.js';
 import {setTransformKeyframe, interpolateTransform, normalizeTransform} from '../public/compositing.js';
@@ -93,7 +94,8 @@ export function summarize(project) {
       text:cue.text, ...(cue.motion ? {motion:cue.motion} : {}), ...(cue.frame ? {frame:cue.frame} : {}), ...(cue.captionStyle ? {captionStyle:cue.captionStyle} : {}), ...(cue.kit ? {ownStyle:true} : {})})),
     layers:(project.layers || []).map(layer => ({id:layer.id, type:layer.type, name:layer.name, ...span(layer), z:layer.z,
       ...(layer.text ? {text:layer.text} : {}), ...(layer.fx ? {fx:layer.fx} : {}), ...(layer.shape ? {shape:layer.shape} : {}), ...(layer.asset ? {asset:layer.asset} : {})})),
-    sounds:(project.sounds || []).map(cue => ({id:cue.id, sound:cue.sound, ...span(cue), gain:cue.gain, ...(cue.asset ? {asset:cue.asset, assetName:cue.assetName || null} : {}), ...(cue.muted ? {muted:true} : {})})),
+    sounds:(project.sounds || []).map(cue => ({id:cue.id, sound:cue.sound, ...span(cue), ...(cue.asset ? {} : {heardAt:Math.round(cueHit(cue) * 1000) / 1000}), gain:cue.gain, ...(cue.asset ? {asset:cue.asset, assetName:cue.assetName || null} : {}), ...(cue.muted ? {muted:true} : {})})),
+    ...((project.effectSkills || []).length ? {effectSkills:project.effectSkills.map(item => ({id:item.id, effect:item.effect, at:item.at, duration:item.duration, sounds:(item.hits || []).length}))} : {}),
     media:[...media].map(([id, name]) => ({id, name})),
   };
 }
@@ -452,15 +454,20 @@ export function editAudio(project, args) {
   const {action} = args;
   switch (action) {
     case 'add_sfx': {
-      const cue = soundCue(args.sound || 'whoosh', frame(args.start ?? 0));
+      // `start` is when the sound is HEARD: its attack (or a whoosh's peak) lands there, so it plays on the frame you see.
+      const sound = args.sound || 'whoosh';
+      const anchor = args.anchorId ? {anchor:{id:args.anchorId, ...(Number.isInteger(args.word) ? {word:args.word} : {})}} : {};
+      const cue = hitCue(sound, frame(args.start ?? 0), anchor);
       if (args.gain !== undefined) cue.gain = args.gain;
-      project.sounds.push(cue); return `Added ${cue.sound} sound cue ${cue.id}.`;
+      project.sounds.push(cue);
+      if (args.anchorId) syncSounds(project);
+      return `Added ${cue.sound} sound cue ${cue.id}, heard at ${round(cueHit(cue))}s.`;
     }
     case 'update_sound': {
       const cue = findSound(project, args.soundId);
       for (const key of ['gain', 'pan', 'fadeIn', 'fadeOut', 'duck', 'duckLevel', 'muted', 'length']) if (args[key] !== undefined) cue[key] = args[key];
-      if (args.start !== undefined) cue.start = frame(args.start);
       if (args.sound) cue.sound = args.sound;
+      if (args.start !== undefined) { if (cue.asset) cue.start = frame(args.start); else placeCueHit(cue, frame(args.start)); }
       return `Updated sound ${cue.id}.`;
     }
     case 'remove_sound': findSound(project, args.soundId); project.sounds = project.sounds.filter(cue => cue.id !== args.soundId); return 'Sound removed.';
@@ -476,7 +483,7 @@ export function editAudio(project, args) {
       const outro = project.layers.find(layer => layer.type === 'outro');
       const at = Math.max(0, outro ? outro.start : end - 1.6);
       for (const cue of project.sounds) if (cue.asset && cue.start < at && cue.start + cue.length > at - .35) { cue.length = Math.max(.2, at - .35 - cue.start); cue.fadeOut = Math.max(cue.fadeOut || 0, .3); }
-      project.sounds = [...project.sounds.filter(cue => !cue.outroSting), {...soundCue('sting', at), outroSting:true}];
+      project.sounds = [...project.sounds.filter(cue => !cue.outroSting), hitCue('sting', at, {outroSting:true})];
       return `Outro sting at ${round(at)}s; music fades out before it.`;
     }
     case 'set_onsets': {
@@ -486,13 +493,29 @@ export function editAudio(project, args) {
     }
     case 'snap_to_onsets': {
       if (!project.onsets?.length) fail('No onsets yet: run Detect audio onsets in the editor, or pass them with set_onsets.');
-      const moved = snapItems([...project.titles, ...project.layers, ...project.sounds.filter(cue => !cue.asset)], project.onsets, args.window ?? .18);
+      let moved = snapItems([...project.titles, ...project.layers], project.onsets, args.window ?? .18);
+      // sounds snap by when they are heard, not by where their file starts
+      for (const cue of project.sounds.filter(item => !item.asset)) {
+        const hit = cueHit(cue), onset = project.onsets.reduce((best, x) => Math.abs(x - hit) < Math.abs(best - hit) ? x : best, Infinity);
+        if (Math.abs(onset - hit) <= (args.window ?? .18) && Math.abs(onset - hit) > 1e-3) { placeCueHit(cue, onset); moved++; }
+      }
       return `${moved} items snapped to the nearest onset.`;
     }
     case 'sfx_on_onsets': {
       if (!project.onsets?.length) fail('No onsets yet.');
-      project.sounds = [...project.sounds.filter(cue => !cue.onset), ...project.onsets.map(time => ({...soundCue(args.sound || 'pop', time), onset:true, gain:.18}))];
+      project.sounds = [...project.sounds.filter(cue => !cue.onset), ...project.onsets.map(time => ({...hitCue(args.sound || 'pop', time), onset:true, gain:.18}))];
       return `Added a ${args.sound || 'pop'} on ${project.onsets.length} onsets.`;
+    }
+    case 'sync_sounds': {
+      const moved = syncSounds(project, {window:args.window ?? .25});
+      return moved ? `${moved} sound${moved === 1 ? '' : 's'} moved so ${moved === 1 ? 'it is' : 'they are'} heard on the frame of ${moved === 1 ? 'its' : 'their'} caption, title, effect or cut.` : 'Every sound is already heard on its picture event.';
+    }
+    case 'sfx_on_captions': {
+      // a tap (or any sound) on every caption as it lands, tied to that caption so it follows it when moved
+      const sound = args.sound || 'tick';
+      const captions = project.titles.filter(cue => cue.caption || cue.motion);
+      project.sounds = [...project.sounds.filter(cue => !cue.captionSound), ...captions.map(cue => hitCue(sound, cue.start, {anchor:{id:cue.id}, captionSound:true, gain:args.gain ?? .16}))];
+      return `A ${sound} on each of ${captions.length} captions and titles, heard on the frame each one lands.`;
     }
     case 'flash_on_onsets': {
       if (!project.onsets?.length) fail('No onsets yet.');

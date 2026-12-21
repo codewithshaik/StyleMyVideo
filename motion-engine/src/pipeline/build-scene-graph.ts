@@ -88,7 +88,8 @@ export function buildSceneGraph(args: {
   const reqs = [...(args.manifest.effects ?? []), ...(args.manifest.grade ? [{effect: `grade:${args.manifest.grade}`}] : [])];
   if (reqs.length) {
     const subjectZ = scenes.find((x) => x.layer === 'cutout')?.z ?? 20;
-    const extra = effectScenes(reqs, {fps: args.ctx.fps, durationInFrames, subjectZ, preset: preset.id});
+    const extra = effectScenes(reqs, {fps: args.ctx.fps, durationInFrames, subjectZ, preset: preset.id,
+      sound: args.manifest.sfx === false ? null : {sfx: args.ctx.sfx, sfxTiming: args.ctx.sfxTiming}});
     // Effects that composite behind the subject need a cut-out layer even if the style has none.
     if (effectsNeedSubject(reqs) && args.media.subject && !scenes.some((x) => x.layer === 'cutout'))
       scenes.push({id: 'fx-subject', layer: 'cutout', z: subjectZ, preset: preset.id, startFrame: 0, endFrame: durationInFrames, params: {}});

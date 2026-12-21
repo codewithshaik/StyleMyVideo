@@ -3,6 +3,7 @@ import {AbsoluteFill, Easing, Freeze, Img, interpolate, OffthreadVideo, spring, 
 import {fontFor} from './fonts';
 import {SubjectLayer} from './SubjectLayer';
 import {seeded} from './util';
+import {SKILL_FX, SKILL_KINDS, type SkillKind} from './SkillFx';
 
 /**
  * Effect overlays and compositing pieces, one `fx` layer each. Text effects follow the motion
@@ -10,10 +11,10 @@ import {seeded} from './util';
  */
 export type FxKind = 'spotlight' | 'depth-scatter' | 'video-wall' | 'ui-world' | 'clone' | 'shatter' | 'before-after' | 'freeze-sticker'
   | 'headline-wall' | 'sticky' | 'doodle' | 'glass-type' | 'stack' | 'scene-text' | 'serif-flow' | 'cover-story' | 'comments'
-  | 'chips' | 'prompt-box' | 'checklist' | 'chart' | 'bokeh' | 'solid' | 'green-screen-bg' | 'paper';
+  | 'chips' | 'prompt-box' | 'checklist' | 'chart' | 'bokeh' | 'solid' | 'green-screen-bg' | 'paper' | SkillKind;
 export const FX_KINDS: FxKind[] = ['spotlight', 'depth-scatter', 'video-wall', 'ui-world', 'clone', 'shatter', 'before-after', 'freeze-sticker',
   'headline-wall', 'sticky', 'doodle', 'glass-type', 'stack', 'scene-text', 'serif-flow', 'cover-story', 'comments', 'chips', 'prompt-box',
-  'checklist', 'chart', 'bokeh', 'solid', 'green-screen-bg', 'paper'];
+  'checklist', 'chart', 'bokeh', 'solid', 'green-screen-bg', 'paper', ...SKILL_KINDS];
 
 export type Head = {x: number; y: number; h: number};
 export type FxProps = {kind: FxKind; head?: (frame: number) => Head | null; video?: string; subject?: string; objectPosition?: string;
@@ -149,9 +150,11 @@ const Shatter: React.FC<FxProps> = ({video, objectPosition, sceneStart}) => {
   })}</AbsoluteFill>;
 };
 
-const BeforeAfter: React.FC<FxProps> = ({video, objectPosition, sceneStart, label = 'BEFORE', text = 'AFTER'}) => {
-  const {f, fps, W, H} = useT();
+const BeforeAfter: React.FC<FxProps> = ({video, objectPosition, sceneStart, label = 'BEFORE', text = 'AFTER', delay = 0}) => {
+  const {f: f0, fps, W, H} = useT();
   if (!video) return null;
+  // delay (s): hold the flat shot before the slider moves, e.g. while a reveal plays over the start
+  const f = f0 - Number(delay) * fps;
   const x = interpolate(f, [0, fps * 0.5, fps * 1.3, fps * 1.9], [1, 0.5, 0.5, 0.35], {...clamp, easing: Easing.inOut(Easing.cubic)});
   const tag = (s: string, left: boolean): React.CSSProperties => ({position: 'absolute', top: H * 0.06, [left ? 'left' : 'right']: W * 0.05, padding: `${W * 0.01}px ${W * 0.022}px`,
     borderRadius: 999, background: 'rgba(0,0,0,.55)', color: '#fff', fontFamily: fontFor('sans'), fontWeight: 800, fontSize: W * 0.032, letterSpacing: '.08em'});
@@ -392,6 +395,7 @@ const FX: Record<FxKind, React.FC<FxProps>> = {
   'before-after': BeforeAfter, 'freeze-sticker': FreezeSticker, 'headline-wall': HeadlineWall, sticky: Sticky, doodle: Doodle, 'glass-type': GlassType,
   stack: Stack, 'scene-text': SceneText, 'serif-flow': SerifFlow, 'cover-story': CoverStory, comments: Comments, chips: Chips, 'prompt-box': PromptBox,
   checklist: Checklist, chart: Chart, solid: Solid, 'green-screen-bg': Solid,
+  ...(SKILL_FX as unknown as Record<SkillKind, React.FC<FxProps>>),
 };
 
 export const Fx: React.FC<FxProps> = (p) => {

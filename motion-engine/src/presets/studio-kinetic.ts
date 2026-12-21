@@ -56,9 +56,20 @@ export const studioKinetic: Preset = {
       add('studio', 0, f(a), f(b), {kind: 'stage', ...T, ...extra});
       if (ctx.hasSubject) add('studio', 20, f(a), f(b), {kind: 'subject', ...T, ...subj, ...extra});
     };
+    // Where each transition's picture changes most (measured on renders): the drain and halftone open on a hard cut,
+    // the pixel cut peaks as its blocks cover the frame, the streak half way across. The whoosh peaks there.
+    const PEAK: Record<string, number> = {drain: 0, halftone: 0, pixelcut: 0.23, streak: 0.17};
+    const covers: number[] = [];
     const transition = (kind: string, at: number) => {
       add('studio', 90, f(at), f(at + 0.45), {kind, ...T});
-      if (p.sfx) sfx('whoosh', at, 0.45);
+      covers.push(at);
+      if (p.sfx) sfx('whoosh', at + (PEAK[kind] ?? 0), 0.45, `${kind} transition`);
+    };
+    /** A word's pop: on the frame it shows, unless a transition still covers it (then when it clears) or it is gone too soon to hear. */
+    const wordPop = (at: number, until: number, kind: 'pop' | 'click' = 'pop', vol = 0.3) => {
+      const cover = covers.find((c) => at >= c && at < c + 0.41);
+      const when = cover === undefined ? at : cover + 0.41;
+      if (p.sfx && until - when >= 0.25) sfx(kind, when, vol, 'word appears');
     };
 
     // ---- hook
@@ -116,7 +127,8 @@ export const studioKinetic: Preset = {
         } else if (layout === 'insert') {
           if (line) add('studio', 30, A, B, {kind: 'select', ...T, text: line, x: 0.5, y: 0.2, size: 0.05});
           add('studio', 30, f(a + 0.15), B, {kind: 'big', ...T, text: big.toUpperCase(), font: 'display', x: 0.5, y: 0.3, size: 0.3, delay: 0});
-          if (p.sfx) { sfx('click', a, 0.3); sfx('pop', a + 0.15, 0.35); }
+          if (p.sfx) wordPop(a, b, 'click', 0.3);
+          wordPop(a + 0.15, b, 'pop', 0.35);
           add('studio', 31, A, f(a + 0.8), {kind: 'pixels', ...T, points: [[0.1, 0.12], [0.88, 0.82]], life: 22});
         } else {
           // studio and pip: light line on top, heavy word behind the head (pip: above the card)
@@ -127,16 +139,18 @@ export const studioKinetic: Preset = {
           if (outlined || (layout === 'studioB' && sec.phrases.length === 1)) add('studio', 31, f(a + 0.12), B, {kind: 'brackets', ...T, x: 0.5, y: bigY, w: 0.86, h: 0.12});
           if (layout === 'studioA' && pi === 0 && line) add('studio', 29, A, B, {kind: 'ring', ...T, x: 0.5, y: lineY, w: Math.min(0.45, 0.04 + line.length * 0.014), h: 0.03});
           if (theme === 'burgundy' && layout === 'studioA' && pi === 1) add('studio', 30, A, B, {kind: 'arc', ...T, text: line || big, x: 0.5, y: 0.56, size: 0.06, radius: 0.3});
-          if (p.sfx) sfx('pop', a + 0.12, 0.3);
+          wordPop(a + 0.12, b);
         }
       });
     });
 
     // ---- outro
     const endWord = String(p.endWord || (phrases.length ? split(phrases[phrases.length - 1]).big : 'Watch'));
-    transition(theme === 'studio-red' ? 'halftone' : 'pixelcut', outroStart);
+    const outroKind = theme === 'studio-red' ? 'halftone' : 'pixelcut';
+    transition(outroKind, outroStart);
     add('studio', 0, f(outroStart), end, {kind: 'endcard', ...T, text: endWord, small: p.endSmall});
-    if (p.sfx) sfx('riser', outroStart, 0.35);
+    // the riser climbs into the end card and peaks with the transition into it
+    if (p.sfx) sfx('riser', outroStart + (PEAK[outroKind] ?? 0), 0.35, 'end card');
     return out;
   },
 };

@@ -165,7 +165,8 @@ const RENDERERS: Record<Scene['layer'], Renderer> = {
   ),
   overlay: (s) => <Overlay kind={str(s.params.kind, 'grain') as OverlayKind} color={str(s.params.color, '#ffb347')}
     intensity={num(s.params.intensity, 1)} count={num(s.params.count, 60)} sprites={s.params.sprites as string[] | undefined} />,
-  sfx: (s) => <Audio src={staticFile(str(s.params.src))} volume={num(s.params.volume, 0.6)} playbackRate={num(s.params.rate, 1)} trimBefore={Math.round(num(s.params.trimSec, 0) * 30)} />,
+  sfx: (s) => <Audio src={staticFile(str(s.params.src))} volume={num(s.params.volume, 0.6)} playbackRate={num(s.params.rate, 1)} trimBefore={Math.round(num(s.params.trimSec, 0) * 30)}
+    trimAfter={s.params.endSec === undefined ? undefined : Math.max(Math.round(num(s.params.trimSec, 0) * 30) + 1, Math.round(num(s.params.endSec, 0) * 30))} />,
 };
 
 export const SceneGraphPlayer: React.FC<{timeline: SceneGraph}> = ({timeline}) => {

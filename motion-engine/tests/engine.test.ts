@@ -72,8 +72,8 @@ test('tone, emphasis and auto style pick', () => {
   assert.equal(pickPreset({id: 'x', preset: 'auto'}, {...has, photos: 5}, 'festive'), 'christmas-paper-collage');
 });
 
-test('all 15 presets are ready and build valid scene graphs', () => {
-  assert.equal(Object.keys(PRESETS).length, 15);
+test('all 16 presets are ready and build valid scene graphs', () => {
+  assert.equal(Object.keys(PRESETS).length, 16);
   for (const p of Object.values(PRESETS)) {
     assert.equal(p.status, 'ready', p.id);
     const g = buildSceneGraph({manifest: {id: 't', preset: p.id}, preset: p.id, ctx: ctx(), duration: 6, media: {video: 'v.mp4', subject: 's.webm'}});
@@ -153,6 +153,51 @@ test('every effect and grade builds valid scenes', async () => {
     for (const s of sc) assert.ok(s.startFrame === 30 && s.endFrame === 90 || id.startsWith('grade:'), `${id} timing ${s.startFrame}-${s.endFrame}`);
   }
   assert.equal(Object.keys(EFFECTS).filter((k) => k.startsWith('grade:')).length, 20);
+});
+
+test('every effect skill plays its sounds on its own picture events, from the frame it starts', async () => {
+  const {EFFECTS, effectScenes, effectHits} = await import('../src/scene-graph/effects');
+  const sound = {sfx: {whoosh: 'lib/sfx-whoosh.mp3', pop: 'lib/sfx-pop.mp3', click: 'lib/sfx-click.mp3', impact: 'lib/sfx-impact.mp3', shutter: 'lib/sfx-shutter.mp3', riser: 'lib/sfx-riser.mp3'},
+    sfxTiming: {whoosh: {peak: 0.3, attack: 0.2, start: 0.1, end: 0.7, dur: 1}, pop: {peak: 0.05, attack: 0.04, start: 0.03, end: 0.15, dur: 1},
+      click: {peak: 0.01, attack: 0.008, start: 0.005, end: 0.05, dur: 1}, impact: {peak: 0.05, attack: 0.02, start: 0, end: 1, dur: 2},
+      shutter: {peak: 0.1, attack: 0.07, start: 0.03, end: 0.3, dur: 1}}};
+  const skills = Object.entries(EFFECTS).filter(([, d]) => d.group === 'skill' || d.group === 'transition').map(([id]) => id);
+  assert.ok(skills.length >= 23, `${skills.length} skills`);
+  for (const id of skills) {
+    const hits = effectHits(id);
+    // a caption label and a frame sit under other effects' sounds; everything else makes its own
+    if (!['label-caption', 'card-frame'].includes(id)) assert.ok(hits.length >= 1, `${id} has sounds`);
+    const sc = effectScenes([{effect: id, at: 1.01}], {fps: 30, durationInFrames: 300, subjectZ: 20, preset: 'x', sound});
+    const sfx = sc.filter((s) => s.layer === 'sfx');
+    const d = EFFECTS[id].duration ?? 2.5;
+    assert.equal(sfx.length, hits.filter((h) => h.at <= d).length, id);
+    for (const s of sfx) {
+      // the sound is heard on the frame the effect's clock says (the effect starts on frame 30, not at 1.01 s)
+      const want = 30 / 30 + hits.find((h) => `${id}: ${h.event}` === s.params.event)!.at;
+      assert.ok(Math.abs(Number(s.params.eventSec) - want) < 1e-6, `${id} ${s.params.event}`);
+    }
+  }
+  // the reel format: a composer per skill, a reveal, the skill, its label, then the end grid
+  const g = buildSceneGraph({manifest: {id: 't', preset: 'effect-reel', params: {skills: ['toggles', 'tier-list']}}, preset: 'effect-reel', ctx: ctx(), duration: 10, media: {video: 'v.mp4', subject: 's.webm'}});
+  const kinds = g.scenes.filter((s) => s.layer === 'fx').map((s) => s.params.kind);
+  for (const k of ['slash-command', 'dot-reveal', 'toggles', 'tier-list', 'label-caption', 'end-grid']) assert.ok(kinds.includes(k), k);
+  assert.ok(g.scenes.some((s) => s.layer === 'sfx' && String(s.params.event).startsWith('toggles:')));
+});
+
+test('effect-reel themes match the template', async () => {
+  const {EFFECT_REEL_THEMES} = await import('../src/presets/effect-reel');
+  const {readFileSync} = await import('node:fs');
+  const t = JSON.parse(readFileSync(new URL('../templates/effect-skills/template.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.fromEntries(t.themes.map((x: {id: string; skills: string[]; word: string}) => [x.id, {skills: x.skills, word: x.word}])), EFFECT_REEL_THEMES);
+  const {EFFECTS} = await import('../src/scene-graph/effects');
+  for (const th of Object.values(EFFECT_REEL_THEMES)) for (const id of th.skills) assert.ok(EFFECTS[id], id);
+});
+
+test('the MCP skill catalog is in step with the engine (npm run skills)', async () => {
+  const {skillCatalog} = await import('../src/scene-graph/effects');
+  const {readFileSync} = await import('node:fs');
+  const file = JSON.parse(readFileSync(new URL('../../mcp/engine-effects.json', import.meta.url), 'utf8'));
+  assert.deepEqual(file, JSON.parse(JSON.stringify(skillCatalog())));
 });
 
 test('studio-kinetic: hook first, speaker over the big word, a transition at every section, end card last', () => {

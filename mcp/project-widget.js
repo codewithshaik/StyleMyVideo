@@ -125,7 +125,7 @@ function load(data) {
   file = data.project; summary = data.summary; $('qa-run').disabled = false; $('engine-render').disabled = false;
   if (selected && !findSelected()) selected = undefined;
   position = Math.min(position, total());
-  render();
+  render(); if (skills.length) renderSkills();
   dock?.refresh();
 }
 function findSelected() {
@@ -535,6 +535,47 @@ function renderMotionTemplates(list = []) {
   box.replaceChildren(...cards);
   $('mtpl-picked').textContent = pickedTemplate ? `picked: ${pickedTemplate.name}` : 'none picked: the engine chooses a style';
 }
+// ---------- skills: "/" menu ----------
+// Every skill by name (list_skills); typing "/tier" filters, Enter or a click adds the highlighted one at the
+// playhead (or "at 2.5s" typed after it). Engine skills render in the motion engine with their own sounds;
+// editor skills run their editor tool on the selected clip.
+let skills = [], skillPick = 0;
+const skillQuery = () => { const raw = $('skill-q').value.trim(); const at = raw.match(/\bat\s+(\d+(?:\.\d+)?)\s*s?\b/i); return {q:raw.replace(/\bat\s+\d+(?:\.\d+)?\s*s?\b/i, '').trim(), at:at ? Number(at[1]) : null}; };
+function skillMatches() {
+  const {q} = skillQuery(), words = q.toLowerCase().replace(/^\//, '').split(/[\s-]+/).filter(Boolean);
+  if (!q) return [];
+  return skills.filter(item => words.every(word => `${item.slash} ${item.label} ${item.group}`.toLowerCase().includes(word))).slice(0, 40);
+}
+function renderSkills() {
+  const list = skillMatches(), box = $('skill-list');
+  skillPick = Math.min(skillPick, Math.max(0, list.length - 1));
+  box.replaceChildren(...list.map((item, index) => el('div', {role:'option', ariaSelected:String(index === skillPick), className:'skill-row' + (index === skillPick ? ' on' : ''),
+    title:`${item.desc || ''}${item.params ? `\nparams: ${item.params}` : ''}${item.sounds?.length ? `\nsounds: ${item.sounds.join('; ')}` : ''}`,
+    onclick:() => { skillPick = index; addSkill(); }},
+    el('b', {textContent:item.slash}), el('span', {}, item.label, el('small', {textContent:item.desc ? ' · ' + item.desc : ''})), el('em', {textContent:item.runs === 'engine' ? 'engine' : item.group}))));
+  $('skill-add').disabled = !list.length || !file;
+  const on = summary?.effectSkills || [];
+  $('skill-on').replaceChildren(...on.map(item => el('div', {role:'button', tabIndex:0, className:'pill on', title:'Remove', textContent:`/${item.effect} ${item.at}s ✕`,
+    onclick:() => run('apply_skill', {skill:item.effect, remove:item.id})})));
+}
+async function addSkill() {
+  const item = skillMatches()[skillPick];
+  if (!item || !file) return;
+  const {at} = skillQuery(), when = at ?? Math.round(position * 100) / 100;
+  await run('apply_skill', {skill:item.slash, ...(item.runs === 'engine' ? {at:when} : {start:when, ...(selected?.kind === 'clip' ? {clipId:selected.id} : {})})});
+  $('skill-q').value = ''; renderSkills();
+}
+$('skill-q').oninput = () => { skillPick = 0; renderSkills(); };
+$('skill-q').onkeydown = event => {
+  const n = skillMatches().length;
+  if (event.key === 'ArrowDown' && n) { event.preventDefault(); skillPick = (skillPick + 1) % n; renderSkills(); }
+  else if (event.key === 'ArrowUp' && n) { event.preventDefault(); skillPick = (skillPick - 1 + n) % n; renderSkills(); }
+  else if (event.key === 'Enter') { event.preventDefault(); addSkill(); }
+  else if (event.key === 'Escape') { $('skill-q').value = ''; renderSkills(); }
+};
+$('skill-add').onclick = addSkill;
+function loadSkills(list = []) { skills = list; $('skills-count').textContent = `${list.length} skills · type / to search`; renderSkills(); }
+
 $('engine-render').onclick = async () => {
   if (!file) return;
   const video = $('engine-video').value.trim();
@@ -572,7 +613,7 @@ app.onteardown = async () => {clearInterval(demoRefresh);stopButtonIcons();unmou
 
 const demoRefresh=setInterval(()=>{if(file&&!playing&&!demoCanvas.hidden)renderProgram();},500);
 await app.connect();
-try { catalog = readResult(await app.callServerTool({name:'list_style_catalog', arguments:{category:'all'}})); renderGfx(); shell.loadDevices(catalog.editor.deviceActions); shell.loadSounds(catalog.soundEffects, async id=>{try{const audio=new AudioContext();await audio.resume();const source=audio.createBufferSource();source.buffer=soundBuffer(audio,id);source.connect(audio.destination);source.onended=()=>audio.close();source.start();}catch(e){status(e.message,true)}},id=>run('edit_audio',{action:'add_sfx',sound:id,start:position})); for(const item of catalog.colorGrades||[])$('grade-preset').append(new Option(item.name,item.id)); renderMotionTemplates(catalog.motionTemplates); }
+try { catalog = readResult(await app.callServerTool({name:'list_style_catalog', arguments:{category:'all'}})); renderGfx(); shell.loadDevices(catalog.editor.deviceActions); shell.loadSounds(catalog.soundEffects, async id=>{try{const audio=new AudioContext();await audio.resume();const source=audio.createBufferSource();source.buffer=soundBuffer(audio,id);source.connect(audio.destination);source.onended=()=>audio.close();source.start();}catch(e){status(e.message,true)}},id=>run('edit_audio',{action:'add_sfx',sound:id,start:position})); for(const item of catalog.colorGrades||[])$('grade-preset').append(new Option(item.name,item.id)); renderMotionTemplates(catalog.motionTemplates); loadSkills(catalog.skills); }
 catch (error) { status('Could not load the style lists: ' + (error.message || error), true); }
 dock = installDock({app, el, readResult, apply:applyResult, log:logActivity, status,
   state:{file:() => file, summary:() => summary, selected:() => selected, position:() => position, catalog:() => catalog}});

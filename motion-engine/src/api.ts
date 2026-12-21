@@ -10,7 +10,7 @@
  *   checkJob(id, ratio)                -> objective QA: cut/SFX sync vs beats, loudness, contact sheet
  */
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
-import {existsSync} from 'node:fs';
+import {existsSync, readdirSync} from 'node:fs';
 import path from 'node:path';
 import {PRESETS} from './presets';
 import {SUBTITLE_STYLES} from './presets/subtitle-styles';
@@ -19,6 +19,8 @@ import {runJob} from './pipeline/run-job';
 import {renderTimeline} from './pipeline/render';
 import {ENGINE_ROOT, TOOLS, jobDir, run} from './pipeline/util';
 import type {Manifest} from './pipeline/build-scene-graph';
+import type {SfxKit} from './presets/types';
+import {sfxTiming} from './pipeline/library';
 import {effectScenes, listEffects, type EffectRequest} from './scene-graph/effects';
 import {planFromPrompt} from './prompt';
 
@@ -88,24 +90,40 @@ export async function checkJob(id: string, ratio?: string) {
   const r = ratio ?? PRESETS[g.preset]?.aspectRatios[0] ?? '9x16';
   const video = path.join(jobDir(id), 'out', `${id}-${r}.mp4`);
   if (!existsSync(video)) throw new Error(`render ${r} first`);
-  const sync = JSON.parse(await run(TOOLS.python, ['-I', path.join(ENGINE_ROOT, 'scripts/py/verify_sync.py'), video, path.join(jobDir(id), 'timeline.json')], {quiet: true}));
+  const sync = JSON.parse(await run(TOOLS.python, ['-I', path.join(ENGINE_ROOT, 'scripts/py/verify_sync.py'), video, path.join(jobDir(id), 'timeline.json'), video.replace(/\.mp4$/, '.sfx.wav')], {quiet: true}));
   const sheet = video.replace(/\.mp4$/, '.sheet.jpg');
   const review = JSON.parse(await run('node', [path.join(ENGINE_ROOT, 'scripts/review.mjs'), video, sheet], {quiet: true}));
   const frameMs = 1000 / g.fps;
   const issues: string[] = [];
   if (sync.picture_max_ms !== null && sync.picture_max_ms > frameMs) issues.push(`a cut is ${sync.picture_max_ms} ms off its beat (more than one frame)`);
   if (sync.audio_max_ms !== null && sync.audio_max_ms > 25) issues.push(`a sound cue is ${sync.audio_max_ms} ms off its beat`);
+  // Every SFX against its own event: heard where it was placed, and on the frame its picture event lands.
+  const heardOff = (sync.cue_heard_off ?? []) as string[];
+  if (heardOff.length) issues.push(`${heardOff.length} sound effect${heardOff.length === 1 ? ' is' : 's are'} heard off their placement (over 25 ms for a hit, 40 ms for a whoosh or riser): ${heardOff.slice(0, 5).join(', ')}`);
+  // a picture event is only known to the frame (33 ms at 30 fps), so one frame plus 5 ms of measuring slack
+  const tol = frameMs + 5;
+  if (sync.cue_vs_picture_max_ms !== null && sync.cue_vs_picture_max_ms > tol) {
+    const worst = (sync.cue_rows as {id: string; sound_vs_picture_ms: number | null}[]).filter((r) => r.sound_vs_picture_ms !== null && Math.abs(r.sound_vs_picture_ms) > tol);
+    issues.push(`${worst.length} sound effect${worst.length === 1 ? '' : 's'} more than one frame from ${worst.length === 1 ? 'its' : 'their'} picture event (worst ${sync.cue_vs_picture_max_ms} ms: ${worst.slice(0, 3).map((r) => r.id).join(', ')})`);
+  }
   const lufs = Number(review.lufs);
   if (Number.isFinite(lufs) && Math.abs(lufs + 14) > 1.5) issues.push(`loudness ${lufs} LUFS (target -14)`);
   if (Number(review.truePeak) > -1) issues.push(`true peak ${review.truePeak} dBTP (limit -1)`);
-  return {ok: issues.length === 0, issues, sync: {...sync, rows: undefined}, loudness: {lufs: review.lufs, truePeak: review.truePeak}, sheet};
+  return {ok: issues.length === 0, issues, sync: {...sync, rows: undefined, cue_rows: undefined}, cues: sync.cue_rows, loudness: {lufs: review.lufs, truePeak: review.truePeak}, sheet};
 }
 
 /** Add effects / a grade to an existing timeline (times in seconds). */
 export async function addEffects(id: string, effects: EffectRequest[]) {
   const g = await getTimeline(id);
   const subjectZ = g.scenes.find((x) => x.layer === 'cutout')?.z ?? 20;
-  const extra = effectScenes(effects, {fps: g.fps, durationInFrames: g.durationInFrames, subjectZ, preset: g.preset});
+  // the job's SFX kit (copied into analysis/lib when it ran) so each effect's hits are heard on its frames
+  const analysis = path.join(jobDir(id), 'analysis');
+  const files = existsSync(path.join(analysis, 'lib')) ? readdirSync(path.join(analysis, 'lib')).sort() : [];
+  const kit = {...Object.fromEntries(files.map((f) => [f.match(/^sfx-(\w+)\./)?.[1], `lib/${f}`]).filter(([k]) => k)),
+    // the files this job already plays win over stale copies with another extension
+    ...Object.fromEntries(g.scenes.filter((x) => x.layer === 'sfx' && x.params.role).map((x) => [String(x.params.role), String(x.params.src)]))} as SfxKit;
+  const sfxTimingNow = await sfxTiming(analysis, kit).catch(() => ({}));
+  const extra = effectScenes(effects, {fps: g.fps, durationInFrames: g.durationInFrames, subjectZ, preset: g.preset, sound: {sfx: kit, sfxTiming: sfxTimingNow}});
   const taken = new Set(g.scenes.map((x) => x.id));
   for (const x of extra) { let n = 0, sid = x.id; while (taken.has(sid)) sid = `${x.id}-${++n}`; taken.add(sid); x.id = sid; }
   if (extra.some((x) => x.z < subjectZ) && !g.scenes.some((x) => x.layer === 'cutout') && g.media.subject)

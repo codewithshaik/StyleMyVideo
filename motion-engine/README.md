@@ -8,7 +8,7 @@ manifest.json ─► analyse ─► choose style ─► search asset library ─
                  scene cuts (ffmpeg scdet), tracked point (OpenCV), tone + loud moments
 ```
 
-## The 15 presets (all `ready`)
+## The 16 presets (all `ready`)
 
 | Preset | Needs | Primitives |
 |---|---|---|
@@ -27,6 +27,7 @@ manifest.json ─► analyse ─► choose style ─► search asset library ─
 | vox-style-collage | photos + voice-over | CollagePaper newsprint, MarkerText |
 | christmas-paper-collage | photos + music | CollagePaper christmas, snow, MarkerText |
 | studio-kinetic (`theme`: neon-blue, studio-red, burgundy) | video (+ photos, music) | Studio: stage, glow word behind the head, select box, inserts, cards, drain/halftone/pixel transitions, end card. Style sheet: [templates/studio-kinetic/style-sheet.md](templates/studio-kinetic/style-sheet.md), skill: [templates/studio-kinetic/SKILL.md](templates/studio-kinetic/SKILL.md) |
+| effect-reel (`skills`: list of effect ids) | video | The one-prompt effect reel: per skill a chat composer types `/skill` (a tap per key), a dot reveal, the skill with a two-line label, then a "Comment WORD" end grid. Skill guide: [templates/effect-skills/SKILL.md](templates/effect-skills/SKILL.md) |
 
 `"preset": "auto"` picks one from the inputs and the transcript's tone. SFX (whoosh, impact, pop, riser…) are pulled from the CC0 part of the asset library and synced to cuts and emphasis words.
 
@@ -39,6 +40,9 @@ manifest.json ─► analyse ─► choose style ─► search asset library ─
   Camera moves change how footage is drawn per role, so the background and the cut-out subject move differently (parallax, dolly zoom, focus).
 - **Compositing:** green-screen (`"chromaKey": "#00ff00"` keys with ffmpeg; otherwise AI matte), frame-break, phone, video-wall, ui-world, clone, shatter, before-after, freeze-sticker.
 - **Typography:** headline-wall, sticky (follows the head), doodle (line boil), paper-cut, glass-type, stack, scene-text, serif-flow, cover-story, comments, chips, prompt-box, checklist, chart-grow.
+- **One-prompt skills:** glass-widgets, glass-graph, toggles, tier-list, split-headline, led-words, match-cut, carousel-ring, stat-cards, proof-cards-behind,
+  over-the-shoulder-zoom, episode-timeline, neon-word, spotlight-word, slash-command, label-caption, card-frame, end-grid, freeze-frame, text-behind, color-grade-wipe;
+  transitions dot-reveal and scan-reveal. Each has `hits`: the sounds it makes, timed from the same table its animation uses (`src/primitives/SkillFx.tsx`).
 - **20 film grades** (`grade:<id>`): blade-runner-2049, la-la-land, the-godfather, the-revenant, the-matrix, dune, traffic, joker, mad-max-fury-road, amelie, her,
   moonlight, barbie, grand-budapest-hotel, wizard-of-oz, saving-private-ryan, drive, the-lighthouse, sin-city, chungking-express.
   Each is an original colour recipe (curves, split-tone, saturation, grain, vignette) in `src/primitives/grades.tsx`; no film frames or LUTs are copied.
@@ -53,7 +57,14 @@ manifest.json ─► analyse ─► choose style ─► search asset library ─
 
 - **Beat sync:** beats are tracked on the low band and snapped to the real transient (`scripts/py/beats.py`); on a known 120 BPM grid the mean error is 3.5 ms.
 - **Sound effects** are mixed after render with ffmpeg at millisecond precision; hits land on their attack, whooshes and risers on their peak.
-- **Check:** `motion_check_job` measures each cut's picture change and the nearest sound onset (must be within 1 frame and 25 ms), and loudness (−14 ±1.5 LUFS, peak under −1 dBTP), and makes a contact sheet.
+  Every sound belongs to an event (a caption word, an effect's card landing, a key press): `placeSfx` places it so it is *heard* on that event,
+  plays only the first sound in the file (`scripts/py/sfx_timing.py`: packs of 6 clicks or 4 pops no longer leak), and after the render each cue
+  is moved onto the frame its picture actually changes (`scripts/py/picture_events.py`, up to 0.22 s). The cues are written to `<video>.sfx.json`
+  and an SFX-only stem `<video>.sfx.wav`.
+- **Check:** `motion_check_job` measures each cut's picture change and the nearest sound onset (must be within 1 frame and 25 ms), and every sound
+  cue twice: where it is heard in the stem (within 25 ms of where it was placed) and how far it is from its picture event (within one frame).
+  It also checks loudness (−14 ±1.5 LUFS, peak under −1 dBTP), and makes a contact sheet.
+- **Skills catalog:** `npm run skills` writes `../mcp/engine-effects.json`, which the Style My Video MCP reads for `list_skills`, `apply_skill`, the `skill_*` tools and the studio's "/" menu.
 - **Head tracking:** BlazeFace face track per frame with forward+backward One-Euro smoothing; text and graphics with `anchor: head` follow it.
 
 ## Run a job

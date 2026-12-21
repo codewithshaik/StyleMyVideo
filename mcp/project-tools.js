@@ -24,6 +24,7 @@ import {buildFromPrompt, enginePresets} from './prompt-video.js';
 import {motionTemplates, templateJob, motionTemplateDocs, motionTemplateCatalog} from './motion-templates.js';
 import {manifestFromProject, renderWithEngine, mergeEngineCheck, findEngine} from './motion-engine.js';
 import {qaLoop, reportText, checks as qaChecks} from './qa.js';
+import {buildSkillCatalog, findSkill, searchSkills, addEngineSkill, removeEngineSkill, engineEffects} from './skills.js';
 import {newProject, loadProject, projectFile, summarize, editTimeline, editClipLook, editPerson, editText, editLayers, editAudio, applyStyle, editSettings, gradePresets, quickLooks} from './project-ops.js';
 
 const ids = list => list.map(item => Array.isArray(item) ? item[0] : item.id);
@@ -123,9 +124,9 @@ const tools = [
       props:anyObject.optional().describe(`Layer fields. Common: name, text, x, y (0–1), scale, rotation, opacity, blur, z (${ids(layerBands).join('/')}), attach (face/none), blend, enter/exit {preset, duration, ease} (enter: ${ids(enterPresets).join(', ')}; exit: ${ids(exitPresets).join(', ')}), mask {shape,w,h,x,y}. text: style {…}. shape: shape (${ids(shapeKinds).join(', ')}), w, h, fill, stroke, strokeWidth, points, radius. image/video: asset, frame (${ids(deviceFrames).join(', ')}), w, h, radius, shadow, border, borderColor, greyscale, offset, loop. hud: style (${ids(hudStyles).join(', ')}), color, size, readout, label. list: items (| separated), step, columns, color, highlightColor, font, size. card: displayName, handle, comment, avatar, accent. outro: handle, cta, logo, dim, colors. fx: fx (${ids(fxKinds).join(', ')}), amount, color.`)},
     (project, args) => editLayers(project, args)],
   ['edit_audio', 'Sound effects, mix and beat sync',
-    'Audio panel: add_sfx, update_sound (gain, pan, fades, ducking under speech, mute), remove_sound, clip_audio (volume, pan, mute for clips), set_master loudness, outro_sting, silence_settings, and beat sync: set_onsets, snap_to_onsets, sfx_on_onsets, flash_on_onsets, clear_onsets.',
-    {action:z.enum(['add_sfx', 'update_sound', 'remove_sound', 'clip_audio', 'set_master', 'outro_sting', 'set_onsets', 'snap_to_onsets', 'sfx_on_onsets', 'flash_on_onsets', 'clear_onsets', 'silence_settings','cut_silences']),
-      soundId:z.string().optional(), clipId:clipTarget, sound:oneOf(soundStyles).optional(), start:seconds.optional(), length:z.number().min(.05).optional(),
+    'Audio panel: add_sfx, update_sound (gain, pan, fades, ducking under speech, mute), remove_sound, clip_audio (volume, pan, mute for clips), set_master loudness, outro_sting, silence_settings, beat sync (set_onsets, snap_to_onsets, sfx_on_onsets, flash_on_onsets, clear_onsets) and picture sync: sync_sounds moves every sound so it is HEARD on the frame of the caption, title, effect or cut it belongs to; sfx_on_captions puts a tap on every caption as it lands. add_sfx start is when the sound is heard (its attack, or a whoosh\'s peak); pass anchorId (a caption, title, layer or clip id) to tie it to that item.',
+    {action:z.enum(['add_sfx', 'update_sound', 'remove_sound', 'clip_audio', 'set_master', 'outro_sting', 'set_onsets', 'snap_to_onsets', 'sfx_on_onsets', 'flash_on_onsets', 'clear_onsets', 'silence_settings','cut_silences', 'sync_sounds', 'sfx_on_captions']),
+      soundId:z.string().optional(), anchorId:z.string().optional(), word:z.number().int().min(0).optional(), clipId:clipTarget, sound:oneOf(soundStyles).optional(), start:seconds.optional(), length:z.number().min(.05).optional(),
       gain:z.number().min(0).max(1).optional(), volume:z.number().min(0).max(2).optional(), pan:z.number().min(-1).max(1).optional(), fadeIn:z.number().min(0).max(5).optional(), fadeOut:z.number().min(0).max(5).optional(),
       duck:z.boolean().optional(), duckLevel:z.number().min(0).max(1).optional(), muted:z.boolean().optional(), master:z.enum(['natural', 'punchy', 'hot', 'off']).optional(),
       onsets:z.array(seconds).max(5000).optional(), tempo:z.number().optional(), window:z.number().min(.02).max(1).optional(),
@@ -177,7 +178,33 @@ for(const [id,label] of layerTypes)alias('add_'+slug(id)+'_layer',label+' layer'
 for(const [key,label] of [['isolatePerson','Isolate person'],['background','Replace background'],['headTracking','Head tracking'],['lockZoom','Head lock zoom'],['subtitleAnimation','Subtitle animation'],['textBehindPerson','Text behind person'],['circleBehindPerson','Circle behind person'],['silhouette','Subject silhouette']]){
  const base=tools.find(item=>item[0]==='edit_person_tracking');aliases.push(['person_'+slug(key.replace(/([a-z])([A-Z])/g,'$1_$2')),label,label+' on selected clips.',Object.fromEntries(Object.entries(base[3]).filter(([key2])=>key2==='clipId'||key2===key||(['backgroundColor','backgroundBlur'].includes(key2)&&key==='background'))),(project,args)=>editPerson(project,args)]);
 }
+// One tool per engine skill (skill_glass_graph ...): adds it to the project at a time, with its sounds.
+const skillShape = {at:seconds.optional().describe('When it starts, in seconds. Defaults to 0.'), duration:z.number().min(.2).max(30).optional(),
+  params:anyObject.optional()};
+for (const item of engineEffects.filter(effect => effect.group !== 'grade')) {
+  aliases.push(['skill_' + slug(item.id), `${item.label} (/${item.id})`, `${item.desc}. Rendered by the motion engine${item.needsSubject ? ' (uses the cut-out speaker)' : ''}; ${item.hits.length ? `sounds: ${item.hits.map(hit => `${hit.role} at ${hit.at}s`).join(', ')}, each on its own frame` : 'silent'}.${item.params ? ` params: ${item.params}.` : ''}`,
+    skillShape, (project, args) => addEngineSkill(project, item, args)]);
+}
 export const granularProjectToolNames=aliases.map(item=>item[0]);
+/** The slash-skill catalog: every engine skill and every editor effect, graphic, style, look, transition and sound. */
+export const skillCatalog = buildSkillCatalog(aliases);
+
+// list_skills and apply_skill: any skill by its "/name", from the studio's "/" menu or from Claude.
+tools.push(['apply_skill', 'Apply a skill by its /name',
+  'Applies any skill by name: "/glass-graph", "/tier-list", "/effect-orbit", "/motion-slam", "/caption-neon", "/transition-whip-left", "/sfx-pop" (list_skills lists them). Engine skills are added at `at` for `duration` with their own sound hits and render in the motion engine; editor skills run their editor tool with the other arguments (clipId, text, start, length ...). remove takes the effect skill id from the summary.',
+  {skill:z.string().min(1).max(80).describe('The skill: "/glass-graph", "glass graph", "skill_glass_graph" or "effect_orbit".'), at:seconds.optional(), duration:z.number().min(.2).max(30).optional(),
+    params:anyObject.optional().describe('Engine skill params (see list_skills), or the editor tool\'s own arguments.'), clipId:clipTarget, text:z.string().max(200).optional(),
+    start:seconds.optional(), length:z.number().min(.05).max(3600).optional(), remove:z.string().optional().describe('Remove this effect skill (id or effect name) instead.')},
+  (project, args) => {
+    if (args.remove) return removeEngineSkill(project, args.remove);
+    const skill = findSkill(skillCatalog, args.skill);
+    if (!skill) throw new Error(`No skill "${args.skill}". list_skills shows them all.`);
+    if (skill.runs === 'engine') return addEngineSkill(project, skill, {at:args.at ?? args.start ?? 0, duration:args.duration ?? args.length, params:{...(args.text ? {text:args.text} : {}), ...(args.params || {})}});
+    const tool = aliases.find(item => item[0] === skill.tool);
+    const {skill:_, remove:__, at, duration, params, ...rest} = args;
+    return tool[4](project, {...(params || {}), ...rest, ...(at !== undefined && rest.start === undefined ? {start:at} : {}), ...(duration !== undefined && rest.length === undefined ? {length:duration} : {}),
+      ...(args.text && skill.tool.startsWith('effect_') ? {effectText:args.text} : {})});
+  }]);
 
 const mediaInput = z.array(z.object({assetId:z.string().describe('Media id in the editor, or a new id you will import under assetName.'), assetName:z.string().optional(), path:z.string().optional().describe('File path for the motion engine job.'),
   kind:z.enum(['video', 'image', 'audio']).default('video'), duration:z.number().min(.1).max(3600).optional(), speaker:z.string().optional()})).default([]);
@@ -218,6 +245,16 @@ function registerPromptTools(server) {
       return {content:[{type:'text', text}], structuredContent:{format:'style-my-video-motion-template', ...docs}};
     } catch (error) { return {isError:true, content:[{type:'text', text:error.message || String(error)}]}; }
   });
+  registerAppTool(server, 'list_skills', {
+    title:'List skills (/commands)',
+    description:`Every skill by its /name: ${engineEffects.filter(item => item.group !== 'grade').length} motion-engine skills (glass widgets and graphs, toggles, tier list, split headline, LED words, match cut, 3D carousel, proof cards, over-the-shoulder zoom, episode timeline, neon word, slash-command typing, end grid, dot and scan reveals, orbit, clone, shatter, comment bubbles, checklist ...) and every editor clip effect, motion graphic, subtitle style, template, transition, look, graphic, person effect and sound. Each has what it does, where it runs (editor or engine), its tool, params and sound hits. Apply one with apply_skill or its own tool.`,
+    inputSchema:z.object({query:z.string().max(80).optional().describe('Words to match, e.g. "glass" or "tier".'), group:z.string().max(40).optional(), runs:z.enum(['editor', 'engine']).optional()}),
+    annotations:{readOnlyHint:true, destructiveHint:false, idempotentHint:true, openWorldHint:false}, _meta:meta,
+  }, async args => {
+    const list = searchSkills(skillCatalog, args);
+    const text = list.map(item => `${item.slash}  ${item.label} [${item.runs}${item.group ? ', ' + item.group : ''}]${item.desc ? ': ' + item.desc : ''}${item.sounds?.length ? ` · ${item.sounds.length} sound${item.sounds.length === 1 ? '' : 's'}` : ''}`).join('\n');
+    return {content:[{type:'text', text:`${list.length} skills\n${text}`}], structuredContent:{format:'style-my-video-skills', count:list.length, skills:list}};
+  });
   registerAppTool(server, 'qa_project', {
     title:'Check every frame and fix',
     description:`Walks every frame of the edit at 30 fps and checks: ${qaChecks.map(check => check.label.toLowerCase()).join('; ')}. With fix on, it re-edits what it can (closes black gaps, snaps cuts and hits onto the exact beat frame, separates captions, lengthens unreadable captions, keeps text in safe zones and graphics on screen, thins stacked SFX and flashes, sets loudness) and checks again until clean. Returns a QA report with timecodes.`,
@@ -257,7 +294,7 @@ function registerPromptTools(server) {
     } catch (error) { return {isError:true, content:[{type:'text', text:error.message || String(error)}]}; }
   });
 }
-export const promptToolNames = ['make_video_from_prompt', 'get_motion_template', 'qa_project', ...(findEngine() ? ['render_with_motion_engine'] : [])];
+export const promptToolNames = ['make_video_from_prompt', 'get_motion_template', 'qa_project', 'list_skills', ...(findEngine() ? ['render_with_motion_engine'] : [])];
 export const motionEnginePresets = enginePresets.map(({id, needs}) => ({id, needs}));
 
 export function registerProjectTools(server) {

@@ -218,20 +218,22 @@ function syncSounds() {
     const buffer=cue.asset?decodedAudio.get(cue.asset):soundBuffer(audioContext,cue.sound);
     if(!buffer){const asset=assets.get(cue.asset);if(asset)void decodeAudioAsset(asset).then(()=>{if(animation)syncSounds();}).catch(()=>{});continue;}
     source.buffer=buffer;
-    const skip=Math.max(0,position-cue.start);
-    const remaining=Math.min(cue.length,source.buffer.duration)-skip;
+    // offset: seconds into the sound the cue starts at (a whoosh heard on frame 0 skips its lead-in)
+    const into=cue.asset?0:Math.max(0,Number(cue.offset)||0);
+    const skip=into+Math.max(0,position-cue.start);
+    const remaining=Math.min(cue.length+into,source.buffer.duration)-skip;
     if (remaining<=0) continue;
     const level=clamp(Number(cue.gain??1),0,1),startAt=now+Math.max(0,cue.start-position);
     gain.gain.value=level;
     const fadeIn=Math.max(0,Number(cue.fadeIn)||0),fadeOut=Math.max(0,Number(cue.fadeOut)||0);
-    const end=Math.min(cue.length,source.buffer.duration);
+    const end=Math.min(cue.length+into,source.buffer.duration);
     const at=time=>startAt+time-skip;
     gain.gain.setValueAtTime(fadeIn>skip?level*(skip/fadeIn):level,now);
     if(fadeIn>skip)gain.gain.linearRampToValueAtTime(level,at(fadeIn));
     if(cue.duck){
       const duckLevel=level*clamp(Number(cue.duckLevel??.35),0,1);
       for(const title of project.titles.filter(t=>t.caption||t.duckSource)){
-        const s0=title.start-cue.start,s1=title.start+title.length-cue.start;
+        const s0=title.start-cue.start+into,s1=title.start+title.length-cue.start+into;
         if(s1<=skip||s0>=end)continue;
         gain.gain.setTargetAtTime(duckLevel,at(Math.max(skip,s0-.1)),.06);
         gain.gain.setTargetAtTime(level,at(Math.min(end,s1+.05)),.15);

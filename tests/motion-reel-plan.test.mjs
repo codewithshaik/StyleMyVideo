@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planReel,motionStyles} from '../public/motion.js';
+import {planReel,motionStyles, cueHit} from '../public/motion.js';
 
 const styleIds=new Set(motionStyles.map(([id])=>id));
 styleIds.add('outro');
@@ -34,11 +34,14 @@ test('planReel never leaves a beat blank, even for an empty script',()=>{
   assert.ok(plan.titles[0].text.length>0);
 });
 
-test('planReel only adds sound cues when asked, timed to each beat\'s start',()=>{
+test('planReel only adds sound cues when asked, each heard on its beat\'s first frame',()=>{
   const script='First beat here. Second beat here. Third beat here.';
   const withSound=planReel(script,{addSoundCues:true});
   const silent=planReel(script,{addSoundCues:false});
   assert.equal(withSound.sounds.length,withSound.beatCount);
   assert.deepEqual(silent.sounds,[]);
-  withSound.sounds.forEach((cue,i)=>assert.ok(Math.abs(cue.start-withSound.titles[i].start)<1e-6));
+  withSound.sounds.forEach((cue,i)=>{
+    assert.ok(Math.abs(cueHit(cue)-withSound.titles[i].start)<1e-3);
+    assert.equal(cue.anchor.id,withSound.titles[i].id);
+  });
 });
