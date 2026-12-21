@@ -29,6 +29,8 @@ export async function renderTimeline(opts: {timeline: SceneGraph; publicDir: str
   let last = -1;
   await renderMedia({composition, serveUrl, codec: 'h264', outputLocation: opts.out, inputProps, browserExecutable, chromiumOptions,
     frameRange: opts.frames, crf: 18, concurrency: opts.concurrency ?? null,
+    // Scenes with many clips on screen fill the frame cache (by default half the memory) and can take the compositor down with it.
+    offthreadVideoCacheSizeInBytes: 1.5 * 1024 ** 3, timeoutInMilliseconds: 120_000,
     onProgress: ({progress}) => { const p = Math.floor(progress * 4); if (!opts.quiet && p !== last) { last = p; log(`${opts.timeline.jobId} ${opts.ratio} ${p * 25}%`); } }});
   if (sfxScenes.length) {
     // Sound follows picture: find the frame each cue's visual event really lands on and move the sound there.
