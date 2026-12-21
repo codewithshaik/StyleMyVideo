@@ -1,0 +1,1533 @@
+[
+ {
+  "id": "orbit",
+  "slash": "/orbit",
+  "label": "Orbit",
+  "group": "camera",
+  "desc": "The camera circles the speaker in 3D",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "zoom-through",
+  "slash": "/zoom-through",
+  "label": "Zoom-through cut",
+  "group": "camera",
+  "desc": "Punch through the frame into the next shot",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "digital-zoom",
+  "slash": "/digital-zoom",
+  "label": "Digital zoom",
+  "group": "camera",
+  "desc": "Smooth push-in on the speaker",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "vertigo",
+  "slash": "/vertigo",
+  "label": "Vertigo (dolly zoom)",
+  "group": "camera",
+  "desc": "Background stretches while the speaker holds",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "pull-back",
+  "slash": "/pull-back",
+  "label": "Pull-back reveal",
+  "group": "camera",
+  "desc": "Start tight, pull back to reveal the scene",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "rack-focus",
+  "slash": "/rack-focus",
+  "label": "Rack focus",
+  "group": "camera",
+  "desc": "Focus pulls from the background to the speaker",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "depth-scatter",
+  "slash": "/depth-scatter",
+  "label": "Depth scatter",
+  "group": "camera",
+  "desc": "Words float around the speaker in depth",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "blackout",
+  "slash": "/blackout",
+  "label": "Blackout",
+  "group": "camera",
+  "desc": "Everything but the speaker drops to black",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "",
+  "hits": [
+   {
+    "at": 0,
+    "role": "impact",
+    "event": "lights out"
+   }
+  ]
+ },
+ {
+  "id": "spotlight",
+  "slash": "/spotlight",
+  "label": "Spotlight",
+  "group": "camera",
+  "desc": "A pool of light on the speaker, the rest dark",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "shake",
+  "slash": "/shake",
+  "label": "Impact shake",
+  "group": "camera",
+  "desc": "A punchy camera shake",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": [
+   {
+    "at": 0,
+    "role": "impact",
+    "event": "shake"
+   }
+  ]
+ },
+ {
+  "id": "green-screen",
+  "slash": "/green-screen",
+  "label": "Green screen (background replace)",
+  "group": "composite",
+  "desc": "Replace the background behind the speaker",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "frame-break",
+  "slash": "/frame-break",
+  "label": "Frame break",
+  "group": "composite",
+  "desc": "The speaker steps out of a framed picture",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "phone",
+  "slash": "/phone",
+  "label": "Phone mockup",
+  "group": "composite",
+  "desc": "The video plays inside a phone",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "video-wall",
+  "slash": "/video-wall",
+  "label": "Couch wall / video wall",
+  "group": "composite",
+  "desc": "A wall of screens behind the speaker",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "ui-world",
+  "slash": "/ui-world",
+  "label": "UI world",
+  "group": "composite",
+  "desc": "App screens fill the world behind the speaker",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "clone",
+  "slash": "/clone",
+  "label": "Clone",
+  "group": "composite",
+  "desc": "Copies of the speaker step out to the sides",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "",
+  "hits": [
+   {
+    "at": 0,
+    "role": "whoosh",
+    "event": "clones slide out"
+   }
+  ]
+ },
+ {
+  "id": "shatter",
+  "slash": "/shatter",
+  "label": "Shatter 3D",
+  "group": "composite",
+  "desc": "The shot breaks into 3D shards",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": [
+   {
+    "at": 0.25,
+    "role": "impact",
+    "event": "shot shatters"
+   }
+  ]
+ },
+ {
+  "id": "before-after",
+  "slash": "/before-after",
+  "label": "Before + after",
+  "group": "composite",
+  "desc": "A slider wipes from before to after",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "label, text",
+  "hits": [
+   {
+    "at": 0.25,
+    "role": "whoosh",
+    "event": "slider sweeps"
+   }
+  ]
+ },
+ {
+  "id": "freeze-sticker",
+  "slash": "/freeze-sticker",
+  "label": "Freeze sticker + label",
+  "group": "composite",
+  "desc": "Freeze, cut the speaker out as a sticker, add a name tag",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "label",
+  "hits": [
+   {
+    "at": 0,
+    "role": "shutter",
+    "event": "freeze"
+   },
+   {
+    "at": 0.35,
+    "role": "pop",
+    "event": "name tag in"
+   }
+  ]
+ },
+ {
+  "id": "headline-wall",
+  "slash": "/headline-wall",
+  "label": "Headline wall",
+  "group": "type",
+  "desc": "A wall of headlines behind the speaker",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "items (list)",
+  "hits": []
+ },
+ {
+  "id": "sticky",
+  "slash": "/sticky",
+  "label": "Sticky text",
+  "group": "type",
+  "desc": "A label pinned to the speaker's head",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "text",
+  "hits": [
+   {
+    "at": 0,
+    "role": "pop",
+    "event": "label pins on"
+   }
+  ]
+ },
+ {
+  "id": "doodle",
+  "slash": "/doodle",
+  "label": "Doodle boil",
+  "group": "type",
+  "desc": "Hand-drawn marks that wobble around the speaker",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "paper-cut",
+  "slash": "/paper-cut",
+  "label": "Paper cut",
+  "group": "type",
+  "desc": "The speaker on torn paper shapes",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "glass-type",
+  "slash": "/glass-type",
+  "label": "Spatial glass type",
+  "group": "type",
+  "desc": "A word on a floating glass pane",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "text",
+  "hits": []
+ },
+ {
+  "id": "stack",
+  "slash": "/stack",
+  "label": "The stack",
+  "group": "type",
+  "desc": "Cards stack up and the top one shuffles",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "photos or items",
+  "hits": [
+   {
+    "at": 0,
+    "role": "pop",
+    "event": "card 1"
+   },
+   {
+    "at": 0.167,
+    "role": "pop",
+    "event": "card 2"
+   },
+   {
+    "at": 0.333,
+    "role": "pop",
+    "event": "card 3"
+   },
+   {
+    "at": 0.5,
+    "role": "pop",
+    "event": "card 4"
+   },
+   {
+    "at": 1.45,
+    "role": "whoosh",
+    "event": "top card shuffles"
+   }
+  ]
+ },
+ {
+  "id": "scene-text",
+  "slash": "/scene-text",
+  "label": "Scene text",
+  "group": "type",
+  "desc": "Huge text behind the speaker (text behind you)",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "text",
+  "hits": [
+   {
+    "at": 0,
+    "role": "impact",
+    "event": "text lands"
+   }
+  ]
+ },
+ {
+  "id": "serif-flow",
+  "slash": "/serif-flow",
+  "label": "Serif flow",
+  "group": "type",
+  "desc": "An elegant serif line flows in",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "text",
+  "hits": []
+ },
+ {
+  "id": "cover-story",
+  "slash": "/cover-story",
+  "label": "Cover story",
+  "group": "type",
+  "desc": "A magazine cover built around the speaker",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "text",
+  "hits": []
+ },
+ {
+  "id": "comments",
+  "slash": "/comments",
+  "label": "Comment bubbles",
+  "group": "type",
+  "desc": "Viewer comments pop up one by one",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "items (list)",
+  "hits": [
+   {
+    "at": 0,
+    "role": "pop",
+    "event": "comment 1"
+   },
+   {
+    "at": 0.45,
+    "role": "pop",
+    "event": "comment 2"
+   },
+   {
+    "at": 0.9,
+    "role": "pop",
+    "event": "comment 3"
+   }
+  ]
+ },
+ {
+  "id": "chips",
+  "slash": "/chips",
+  "label": "Chip row",
+  "group": "type",
+  "desc": "A row of tag chips springs in",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "items (list)",
+  "hits": [
+   {
+    "at": 0,
+    "role": "pop",
+    "event": "chip 1"
+   },
+   {
+    "at": 0.133,
+    "role": "pop",
+    "event": "chip 2"
+   },
+   {
+    "at": 0.267,
+    "role": "pop",
+    "event": "chip 3"
+   },
+   {
+    "at": 0.4,
+    "role": "pop",
+    "event": "chip 4"
+   }
+  ]
+ },
+ {
+  "id": "prompt-box",
+  "slash": "/prompt-box",
+  "label": "Prompt box",
+  "group": "type",
+  "desc": "A prompt types itself into a chat box and sends",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "text",
+  "hits": [
+   {
+    "at": 0.347,
+    "role": "click",
+    "event": "key 1"
+   },
+   {
+    "at": 0.393,
+    "role": "click",
+    "event": "key 2"
+   },
+   {
+    "at": 0.44,
+    "role": "click",
+    "event": "key 3"
+   },
+   {
+    "at": 0.487,
+    "role": "click",
+    "event": "key 4"
+   },
+   {
+    "at": 0.533,
+    "role": "click",
+    "event": "key 5"
+   },
+   {
+    "at": 0.58,
+    "role": "click",
+    "event": "key 6"
+   },
+   {
+    "at": 0.627,
+    "role": "click",
+    "event": "key 7"
+   },
+   {
+    "at": 0.673,
+    "role": "click",
+    "event": "key 8"
+   },
+   {
+    "at": 0.72,
+    "role": "click",
+    "event": "key 9"
+   },
+   {
+    "at": 0.767,
+    "role": "click",
+    "event": "key 10"
+   },
+   {
+    "at": 0.813,
+    "role": "click",
+    "event": "key 11"
+   },
+   {
+    "at": 0.86,
+    "role": "click",
+    "event": "key 12"
+   },
+   {
+    "at": 0.907,
+    "role": "click",
+    "event": "key 13"
+   },
+   {
+    "at": 0.953,
+    "role": "click",
+    "event": "key 14"
+   },
+   {
+    "at": 1,
+    "role": "click",
+    "event": "key 15"
+   },
+   {
+    "at": 1.047,
+    "role": "click",
+    "event": "key 16"
+   },
+   {
+    "at": 1.093,
+    "role": "click",
+    "event": "key 17"
+   },
+   {
+    "at": 1.14,
+    "role": "click",
+    "event": "key 18"
+   },
+   {
+    "at": 1.187,
+    "role": "click",
+    "event": "key 19"
+   },
+   {
+    "at": 1.233,
+    "role": "click",
+    "event": "key 20"
+   },
+   {
+    "at": 1.28,
+    "role": "click",
+    "event": "key 21"
+   },
+   {
+    "at": 1.327,
+    "role": "click",
+    "event": "key 22"
+   },
+   {
+    "at": 1.373,
+    "role": "click",
+    "event": "key 23"
+   },
+   {
+    "at": 1.42,
+    "role": "click",
+    "event": "key 24"
+   },
+   {
+    "at": 1.467,
+    "role": "click",
+    "event": "key 25"
+   },
+   {
+    "at": 1.513,
+    "role": "click",
+    "event": "key 26"
+   },
+   {
+    "at": 1.56,
+    "role": "click",
+    "event": "key 27"
+   },
+   {
+    "at": 1.607,
+    "role": "click",
+    "event": "key 28"
+   },
+   {
+    "at": 1.653,
+    "role": "click",
+    "event": "key 29"
+   },
+   {
+    "at": 1.7,
+    "role": "click",
+    "event": "key 30"
+   },
+   {
+    "at": 1.747,
+    "role": "click",
+    "event": "key 31"
+   },
+   {
+    "at": 1.793,
+    "role": "click",
+    "event": "key 32"
+   },
+   {
+    "at": 1.84,
+    "role": "click",
+    "event": "key 33"
+   },
+   {
+    "at": 1.887,
+    "role": "click",
+    "event": "key 34"
+   },
+   {
+    "at": 1.933,
+    "role": "click",
+    "event": "key 35"
+   },
+   {
+    "at": 1.98,
+    "role": "click",
+    "event": "key 36"
+   },
+   {
+    "at": 2.027,
+    "role": "click",
+    "event": "key 37"
+   },
+   {
+    "at": 2.227,
+    "role": "pop",
+    "event": "sent"
+   }
+  ]
+ },
+ {
+  "id": "checklist",
+  "slash": "/checklist",
+  "label": "Checklist",
+  "group": "type",
+  "desc": "Items appear and get ticked one by one",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "items (list)",
+  "hits": [
+   {
+    "at": 0.4,
+    "role": "click",
+    "event": "tick 1"
+   },
+   {
+    "at": 0.85,
+    "role": "click",
+    "event": "tick 2"
+   },
+   {
+    "at": 1.3,
+    "role": "click",
+    "event": "tick 3"
+   },
+   {
+    "at": 1.75,
+    "role": "click",
+    "event": "tick 4"
+   }
+  ]
+ },
+ {
+  "id": "chart-grow",
+  "slash": "/chart-grow",
+  "label": "Chart grow",
+  "group": "type",
+  "desc": "A bar or line chart grows in",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "items",
+  "hits": [
+   {
+    "at": 0,
+    "role": "pop",
+    "event": "chart card in"
+   }
+  ]
+ },
+ {
+  "id": "glass-widgets",
+  "slash": "/glass-widgets",
+  "label": "Glass widgets",
+  "group": "skill",
+  "desc": "Frosted stat, progress and profile cards around you",
+  "duration": 3,
+  "needsSubject": false,
+  "params": "stat, statLabel, name, handle, pill, pillAccent",
+  "hits": [
+   {
+    "at": 0,
+    "role": "pop",
+    "event": "widget 1 in"
+   },
+   {
+    "at": 0.24,
+    "role": "pop",
+    "event": "widget 2 in"
+   },
+   {
+    "at": 0.48,
+    "role": "pop",
+    "event": "widget 3 in"
+   },
+   {
+    "at": 0.72,
+    "role": "pop",
+    "event": "widget 4 in"
+   }
+  ]
+ },
+ {
+  "id": "glass-graph",
+  "slash": "/glass-graph",
+  "label": "Liquid glass graph",
+  "group": "skill",
+  "desc": "A glass card with a number that counts up and a line that climbs",
+  "duration": 3,
+  "needsSubject": false,
+  "params": "label, value, suffix, from",
+  "hits": [
+   {
+    "at": 0,
+    "role": "pop",
+    "event": "glass card in"
+   },
+   {
+    "at": 1.65,
+    "role": "click",
+    "event": "count lands"
+   }
+  ]
+ },
+ {
+  "id": "toggles",
+  "slash": "/toggles",
+  "label": "UI toggles",
+  "group": "skill",
+  "desc": "iOS-style switches flip on one by one",
+  "duration": 2.6,
+  "needsSubject": false,
+  "params": "items (list of labels)",
+  "hits": [
+   {
+    "at": 0,
+    "role": "pop",
+    "event": "card in"
+   },
+   {
+    "at": 0.45,
+    "role": "click",
+    "event": "toggle 1 on"
+   },
+   {
+    "at": 0.95,
+    "role": "click",
+    "event": "toggle 2 on"
+   },
+   {
+    "at": 1.45,
+    "role": "click",
+    "event": "toggle 3 on"
+   }
+  ]
+ },
+ {
+  "id": "tier-list",
+  "slash": "/tier-list",
+  "label": "Tier list",
+  "group": "skill",
+  "desc": "Rank anything: items drop into S to D rows",
+  "duration": 3.2,
+  "needsSubject": false,
+  "params": "label, items [{text, tier S-D}]",
+  "hits": [
+   {
+    "at": 0,
+    "role": "pop",
+    "event": "board in"
+   },
+   {
+    "at": 0.5,
+    "role": "pop",
+    "event": "item 1 drops"
+   },
+   {
+    "at": 0.84,
+    "role": "pop",
+    "event": "item 2 drops"
+   },
+   {
+    "at": 1.18,
+    "role": "pop",
+    "event": "item 3 drops"
+   },
+   {
+    "at": 1.52,
+    "role": "pop",
+    "event": "item 4 drops"
+   },
+   {
+    "at": 1.86,
+    "role": "pop",
+    "event": "item 5 drops"
+   },
+   {
+    "at": 2.2,
+    "role": "pop",
+    "event": "item 6 drops"
+   }
+  ]
+ },
+ {
+  "id": "split-headline",
+  "slash": "/split-headline",
+  "label": "Split headline",
+  "group": "skill",
+  "desc": "A headline panel slides over half the frame, one word highlighted",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "lines (list), mark (word to highlight), handle",
+  "hits": [
+   {
+    "at": 0.2,
+    "role": "whoosh",
+    "event": "panel slides in"
+   },
+   {
+    "at": 0.55,
+    "role": "click",
+    "event": "word highlighted"
+   }
+  ]
+ },
+ {
+  "id": "led-words",
+  "slash": "/led-words",
+  "label": "LED screen words",
+  "group": "skill",
+  "desc": "Pixel words pushed through an LED screen, one at a time",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "words (list) or text",
+  "hits": [
+   {
+    "at": 0,
+    "role": "click",
+    "event": "word 1"
+   },
+   {
+    "at": 0.5,
+    "role": "click",
+    "event": "word 2"
+   },
+   {
+    "at": 1,
+    "role": "click",
+    "event": "word 3"
+   },
+   {
+    "at": 1.5,
+    "role": "click",
+    "event": "word 4"
+   },
+   {
+    "at": 2,
+    "role": "click",
+    "event": "word 5"
+   },
+   {
+    "at": 2.5,
+    "role": "click",
+    "event": "word 6"
+   }
+  ]
+ },
+ {
+  "id": "match-cut",
+  "slash": "/match-cut",
+  "label": "Text match cut",
+  "group": "skill",
+  "desc": "One highlighted word holds still while the page behind it cuts",
+  "duration": 2.2,
+  "needsSubject": false,
+  "params": "word, count",
+  "hits": [
+   {
+    "at": 0,
+    "role": "shutter",
+    "event": "page 1"
+   },
+   {
+    "at": 0.36,
+    "role": "shutter",
+    "event": "page 2"
+   },
+   {
+    "at": 0.72,
+    "role": "shutter",
+    "event": "page 3"
+   },
+   {
+    "at": 1.08,
+    "role": "shutter",
+    "event": "page 4"
+   },
+   {
+    "at": 1.44,
+    "role": "shutter",
+    "event": "page 5"
+   },
+   {
+    "at": 1.8,
+    "role": "shutter",
+    "event": "page 6"
+   }
+  ]
+ },
+ {
+  "id": "carousel-ring",
+  "slash": "/carousel-ring",
+  "label": "3D carousel ring",
+  "group": "skill",
+  "desc": "Your clips on a 3D ring that spins",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "clips or photos",
+  "hits": [
+   {
+    "at": 0.35,
+    "role": "whoosh",
+    "event": "ring spins up"
+   }
+  ]
+ },
+ {
+  "id": "stat-cards",
+  "slash": "/stat-cards",
+  "label": "Proof cards",
+  "group": "skill",
+  "desc": "Before/after or proof cards pop up beside your head",
+  "duration": 2.6,
+  "needsSubject": false,
+  "params": "items [{label, text, sub}]",
+  "hits": [
+   {
+    "at": 0.15,
+    "role": "pop",
+    "event": "card 1 in"
+   },
+   {
+    "at": 0.85,
+    "role": "pop",
+    "event": "card 2 in"
+   }
+  ]
+ },
+ {
+  "id": "proof-cards-behind",
+  "slash": "/proof-cards-behind",
+  "label": "Proof cards behind you",
+  "group": "skill",
+  "desc": "Stat cards sit behind you, cut out in front of them",
+  "duration": 2.6,
+  "needsSubject": true,
+  "params": "items [{label, text, sub}]",
+  "hits": [
+   {
+    "at": 0.15,
+    "role": "pop",
+    "event": "card 1 in"
+   },
+   {
+    "at": 0.85,
+    "role": "pop",
+    "event": "card 2 in"
+   }
+  ]
+ },
+ {
+  "id": "over-the-shoulder-zoom",
+  "slash": "/over-the-shoulder-zoom",
+  "label": "Over-the-shoulder zoom",
+  "group": "skill",
+  "desc": "Push in while a before and an after card appear",
+  "duration": 2.6,
+  "needsSubject": false,
+  "params": "items [{label, text, sub}]",
+  "hits": [
+   {
+    "at": 0.15,
+    "role": "pop",
+    "event": "card 1 in"
+   },
+   {
+    "at": 0.85,
+    "role": "pop",
+    "event": "card 2 in"
+   }
+  ]
+ },
+ {
+  "id": "episode-timeline",
+  "slash": "/episode-timeline",
+  "label": "Episode timeline",
+  "group": "skill",
+  "desc": "Red grade, EP title, REC timecode and an editor timeline",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "text (episode title), sub",
+  "hits": [
+   {
+    "at": 0,
+    "role": "impact",
+    "event": "title slams in"
+   },
+   {
+    "at": 0.3,
+    "role": "click",
+    "event": "REC on"
+   }
+  ]
+ },
+ {
+  "id": "neon-word",
+  "slash": "/neon-word",
+  "label": "Neon word",
+  "group": "skill",
+  "desc": "An outlined neon word glows behind you",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "text, color",
+  "hits": [
+   {
+    "at": 0,
+    "role": "impact",
+    "event": "neon word on"
+   }
+  ]
+ },
+ {
+  "id": "spotlight-word",
+  "slash": "/spotlight-word",
+  "label": "Spotlight + neon word",
+  "group": "skill",
+  "desc": "The room goes dark and a neon word lights up behind you",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "text, color",
+  "hits": [
+   {
+    "at": 0,
+    "role": "impact",
+    "event": "neon word on"
+   }
+  ]
+ },
+ {
+  "id": "slash-command",
+  "slash": "/slash-command",
+  "label": "Slash command typing",
+  "group": "skill",
+  "desc": "A /command types in key by key, with a tap on every key",
+  "duration": 2.2,
+  "needsSubject": false,
+  "params": "text (the /command typed)",
+  "hits": [
+   {
+    "at": 0,
+    "role": "pop",
+    "event": "composer opens"
+   },
+   {
+    "at": 0.2,
+    "role": "click",
+    "event": "key 1"
+   },
+   {
+    "at": 0.275,
+    "role": "click",
+    "event": "key 2"
+   },
+   {
+    "at": 0.35,
+    "role": "click",
+    "event": "key 3"
+   },
+   {
+    "at": 0.425,
+    "role": "click",
+    "event": "key 4"
+   },
+   {
+    "at": 0.5,
+    "role": "click",
+    "event": "key 5"
+   },
+   {
+    "at": 0.575,
+    "role": "click",
+    "event": "key 6"
+   },
+   {
+    "at": 0.65,
+    "role": "click",
+    "event": "key 7"
+   },
+   {
+    "at": 0.725,
+    "role": "click",
+    "event": "key 8"
+   },
+   {
+    "at": 0.8,
+    "role": "click",
+    "event": "key 9"
+   },
+   {
+    "at": 0.875,
+    "role": "click",
+    "event": "key 10"
+   },
+   {
+    "at": 0.95,
+    "role": "click",
+    "event": "key 11"
+   },
+   {
+    "at": 1.025,
+    "role": "click",
+    "event": "key 12"
+   }
+  ]
+ },
+ {
+  "id": "label-caption",
+  "slash": "/label-caption",
+  "label": "Two-line label",
+  "group": "skill",
+  "desc": "A bold line with an italic serif line under it",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "text, sub (italic serif line)",
+  "hits": []
+ },
+ {
+  "id": "card-frame",
+  "slash": "/card-frame",
+  "label": "Card frame",
+  "group": "skill",
+  "desc": "Your shot in a rounded card over a blurred copy",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "radius",
+  "hits": []
+ },
+ {
+  "id": "end-grid",
+  "slash": "/end-grid",
+  "label": "End grid + CTA",
+  "group": "skill",
+  "desc": "\"Comment WORD\" over a grid of every effect, then your handle",
+  "duration": 3,
+  "needsSubject": false,
+  "params": "text, word, sub, handle, count",
+  "hits": [
+   {
+    "at": 0,
+    "role": "pop",
+    "event": "headline in"
+   },
+   {
+    "at": 0.35,
+    "role": "pop",
+    "event": "tile 1"
+   },
+   {
+    "at": 0.47,
+    "role": "pop",
+    "event": "tile 2"
+   },
+   {
+    "at": 0.59,
+    "role": "pop",
+    "event": "tile 3"
+   },
+   {
+    "at": 0.71,
+    "role": "pop",
+    "event": "tile 4"
+   },
+   {
+    "at": 0.83,
+    "role": "pop",
+    "event": "tile 5"
+   },
+   {
+    "at": 0.95,
+    "role": "pop",
+    "event": "tile 6"
+   }
+  ]
+ },
+ {
+  "id": "freeze-frame",
+  "slash": "/freeze-frame",
+  "label": "Freeze-frame sticker",
+  "group": "skill",
+  "desc": "Freeze, cut out with a white outline, add a name tag",
+  "duration": 2,
+  "needsSubject": true,
+  "params": "label (name tag)",
+  "hits": [
+   {
+    "at": 0,
+    "role": "shutter",
+    "event": "freeze"
+   },
+   {
+    "at": 0.35,
+    "role": "pop",
+    "event": "name tag in"
+   }
+  ]
+ },
+ {
+  "id": "text-behind",
+  "slash": "/text-behind",
+  "label": "Text behind you",
+  "group": "skill",
+  "desc": "A huge number or word sits behind you",
+  "duration": 2.5,
+  "needsSubject": true,
+  "params": "text, y",
+  "hits": [
+   {
+    "at": 0,
+    "role": "impact",
+    "event": "text lands"
+   }
+  ]
+ },
+ {
+  "id": "color-grade-wipe",
+  "slash": "/color-grade-wipe",
+  "label": "Colour grade wipe",
+  "group": "skill",
+  "desc": "A slider wipes from the flat shot to the graded one",
+  "duration": 2.2,
+  "needsSubject": false,
+  "params": "label, text",
+  "hits": [
+   {
+    "at": 0.25,
+    "role": "whoosh",
+    "event": "slider sweeps"
+   }
+  ]
+ },
+ {
+  "id": "dot-reveal",
+  "slash": "/dot-reveal",
+  "label": "Dot reveal",
+  "group": "transition",
+  "desc": "Halftone dots shrink away to reveal the shot",
+  "duration": 0.6,
+  "needsSubject": false,
+  "params": "",
+  "hits": [
+   {
+    "at": 0.225,
+    "role": "whoosh",
+    "event": "dots clear"
+   }
+  ]
+ },
+ {
+  "id": "scan-reveal",
+  "slash": "/scan-reveal",
+  "label": "Scan reveal",
+  "group": "transition",
+  "desc": "A light line scans down, sharpening the shot",
+  "duration": 0.6,
+  "needsSubject": false,
+  "params": "",
+  "hits": [
+   {
+    "at": 0.25,
+    "role": "whoosh",
+    "event": "scan line passes"
+   }
+  ]
+ },
+ {
+  "id": "grade:blade-runner-2049",
+  "slash": "/grade-blade-runner-2049",
+  "label": "Blade Runner 2049 grade",
+  "group": "grade",
+  "desc": "Blade Runner 2049 film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:la-la-land",
+  "slash": "/grade-la-la-land",
+  "label": "La La Land grade",
+  "group": "grade",
+  "desc": "La La Land film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:the-godfather",
+  "slash": "/grade-the-godfather",
+  "label": "The Godfather grade",
+  "group": "grade",
+  "desc": "The Godfather film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:the-revenant",
+  "slash": "/grade-the-revenant",
+  "label": "The Revenant grade",
+  "group": "grade",
+  "desc": "The Revenant film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:the-matrix",
+  "slash": "/grade-the-matrix",
+  "label": "The Matrix grade",
+  "group": "grade",
+  "desc": "The Matrix film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:dune",
+  "slash": "/grade-dune",
+  "label": "Dune grade",
+  "group": "grade",
+  "desc": "Dune film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:traffic",
+  "slash": "/grade-traffic",
+  "label": "Traffic grade",
+  "group": "grade",
+  "desc": "Traffic film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:joker",
+  "slash": "/grade-joker",
+  "label": "Joker grade",
+  "group": "grade",
+  "desc": "Joker film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:mad-max-fury-road",
+  "slash": "/grade-mad-max-fury-road",
+  "label": "Mad Max: Fury Road grade",
+  "group": "grade",
+  "desc": "Mad Max: Fury Road film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:amelie",
+  "slash": "/grade-amelie",
+  "label": "Amélie grade",
+  "group": "grade",
+  "desc": "Amélie film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:her",
+  "slash": "/grade-her",
+  "label": "Her grade",
+  "group": "grade",
+  "desc": "Her film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:moonlight",
+  "slash": "/grade-moonlight",
+  "label": "Moonlight grade",
+  "group": "grade",
+  "desc": "Moonlight film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:barbie",
+  "slash": "/grade-barbie",
+  "label": "Barbie grade",
+  "group": "grade",
+  "desc": "Barbie film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:grand-budapest-hotel",
+  "slash": "/grade-grand-budapest-hotel",
+  "label": "The Grand Budapest Hotel grade",
+  "group": "grade",
+  "desc": "The Grand Budapest Hotel film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:wizard-of-oz",
+  "slash": "/grade-wizard-of-oz",
+  "label": "The Wizard of Oz grade",
+  "group": "grade",
+  "desc": "The Wizard of Oz film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:saving-private-ryan",
+  "slash": "/grade-saving-private-ryan",
+  "label": "Saving Private Ryan grade",
+  "group": "grade",
+  "desc": "Saving Private Ryan film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:drive",
+  "slash": "/grade-drive",
+  "label": "Drive grade",
+  "group": "grade",
+  "desc": "Drive film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:the-lighthouse",
+  "slash": "/grade-the-lighthouse",
+  "label": "The Lighthouse grade",
+  "group": "grade",
+  "desc": "The Lighthouse film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:sin-city",
+  "slash": "/grade-sin-city",
+  "label": "Sin City grade",
+  "group": "grade",
+  "desc": "Sin City film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ },
+ {
+  "id": "grade:chungking-express",
+  "slash": "/grade-chungking-express",
+  "label": "Chungking Express grade",
+  "group": "grade",
+  "desc": "Chungking Express film look",
+  "duration": 2.5,
+  "needsSubject": false,
+  "params": "",
+  "hits": []
+ }
+]

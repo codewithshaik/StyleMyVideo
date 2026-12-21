@@ -29,13 +29,15 @@ export const engineGradeIds = {
 
 const round = value => Math.round(value * 100) / 100;
 
-// Every placed clip effect, at its time on the timeline, in engine terms.
+// Every placed clip effect, at its time on the timeline, in engine terms, and every effect skill (apply_skill, the "/" menu).
 export function engineEffects(project) {
-  return [...(project.clips || [])].sort((a, b) => a.start - b.start).filter(clip => engineEffectIds[clip.effect]).map(clip => {
+  const clipFx = [...(project.clips || [])].sort((a, b) => a.start - b.start).filter(clip => engineEffectIds[clip.effect]).map(clip => {
     const at = clip.start + (clip.effectStart || 0);
     const duration = Math.min(clip.effectDuration || clip.length, clip.start + clip.length - at);
     return {effect:engineEffectIds[clip.effect], at:round(at), duration:round(Math.max(1 / FPS, duration)), ...(clip.effectText ? {params:{text:clip.effectText}} : {})};
   });
+  const skills = (project.effectSkills || []).filter(item => item && item.effect).map(item => ({effect:item.effect, at:round(item.at || 0), duration:round(item.duration || 2.5), ...(item.params ? {params:item.params} : {})}));
+  return [...clipFx, ...skills].sort((a, b) => a.at - b.at);
 }
 
 // The engine grades the whole video with one look: the one on most of the timeline.

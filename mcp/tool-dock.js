@@ -10,8 +10,8 @@ const actionFields = {
     update:['titleId', 'text', 'start', 'length', 'color', 'motion', 'frame', 'frameTransition', 'captionStyle', 'preset', 'style', 'removeOwnStyle'], remove:['titleId'], clear_captions:[], set_subtitle_style:['preset', 'style']},
   edit_layers:{add:['type', 'textPreset', 'start', 'length', 'props'], add_quick_look:['quickLook', 'start', 'length', 'props'], update:['layerId', 'textPreset', 'start', 'length', 'props'],
     keyframe:['layerId', 'time', 'ease', 'props'], clear_keyframes:['layerId'], duplicate:['layerId'], remove:['layerId']},
-  edit_audio:{add_sfx:['sound', 'start', 'gain'], update_sound:['soundId', 'sound', 'start', 'length', 'gain', 'pan', 'fadeIn', 'fadeOut', 'duck', 'duckLevel', 'muted'], remove_sound:['soundId'],
-    clip_audio:['clipId', 'volume', 'pan', 'muted'], set_master:['master'], outro_sting:[], set_onsets:['onsets', 'tempo'], snap_to_onsets:['window'], sfx_on_onsets:['sound'], flash_on_onsets:[], clear_onsets:[],
+  edit_audio:{add_sfx:['sound', 'start', 'gain', 'anchorId', 'word'], update_sound:['soundId', 'sound', 'start', 'length', 'gain', 'pan', 'fadeIn', 'fadeOut', 'duck', 'duckLevel', 'muted'], remove_sound:['soundId'],
+    clip_audio:['clipId', 'volume', 'pan', 'muted'], set_master:['master'], outro_sting:[], set_onsets:['onsets', 'tempo'], snap_to_onsets:['window'], sfx_on_onsets:['sound'], sync_sounds:['window'], sfx_on_captions:['sound', 'gain'], flash_on_onsets:[], clear_onsets:[],
     silence_settings:['threshold', 'minSilence', 'padding'],cut_silences:['silences']},
   apply_project_style:{auto_edit:['look', 'tracking', 'sounds', 'variation'], template:['templateId'], brand:['brand'], layout:['layout'], interview_motion:['referenceCopy'], reel_from_script:['script', 'platform', 'wordsPerSecond', 'sounds']},
 };

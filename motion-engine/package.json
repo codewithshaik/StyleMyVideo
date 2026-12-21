@@ -21,7 +21,8 @@
     "assets:collections": "node scripts/build-collections.mjs",
     "assets:previews": "node scripts/make-previews.mjs",
     "review": "node scripts/review.mjs",
-    "mcp": "tsx mcp/server.ts"
+    "mcp": "tsx mcp/server.ts",
+    "skills": "tsx scripts/export-skills.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.6.0",

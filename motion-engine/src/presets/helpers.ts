@@ -16,23 +16,37 @@ export function scenes(preset: string, ctx: PresetContext) {
   };
   // Sound rules (Motion Design skill): never repeat a sample identically (vary pitch and level a little),
   // whooshes only for movement, and no dings: a ding request plays the softer pop instead.
-  const sfx = (kind: keyof SfxKit, atSec: number, volume = 0.5) => {
-    const k = kind === 'ding' ? 'pop' : kind;
-    const src = ctx.sfx[k];
-    if (!src || atSec < 0) return;
-    const i = n++;
-    const jitter = ((i * 7919) % 13) / 12; // 0..1, deterministic
-    const rate = 0.92 + 0.16 * jitter;
-    // Alignment (Motion Design sound rules): hits (pop, click, impact, shutter, glitch) put their ATTACK on
-    // the beat, whooshes and risers their PEAK (a riser peaks at its end). Pitch variation plays the file
-    // faster/slower, so the offset is scaled by the playback rate.
-    const tm = ctx.sfxTiming?.[k];
-    const lead = !tm ? 0 : (k === 'whoosh' || k === 'riser' ? tm.peak : tm.attack ?? tm.peak) / rate;
-    const startSec = Math.max(0, atSec - lead);
-    const trim = Math.max(0, lead - atSec); // beat earlier than the lead: start inside the file
-    add('sfx', 100, f(startSec), f(startSec) + ctx.fps * 3, {src, volume: volume * (0.85 + 0.3 * jitter), rate, trimSec: +(trim * rate).toFixed(4), exactSec: +startSec.toFixed(4)}, `sfx-${k}-${i}`);
+  const sfx = (kind: keyof SfxKit, atSec: number, volume = 0.5, event?: string) => {
+    const cue = placeSfx(ctx, kind, atSec, volume, n++, event);
+    if (cue) add('sfx', 100, f(cue.startSec), f(cue.startSec) + ctx.fps * 3, cue.params, `sfx-${cue.role}-${n - 1}`);
   };
   return {out, f, end, add, sfx};
+}
+
+/**
+ * Place one sound so its transient lands on `atSec` (the frame its picture event happens on).
+ * Sound rules (Motion Design skill): never repeat a sample identically (vary pitch and level a little),
+ * whooshes only for movement, and no dings: a ding request plays the softer pop instead.
+ * Hits (pop, click, impact, shutter, glitch) put their ATTACK on the event, whooshes and risers their
+ * PEAK. Only the one sound in the file is played: its quiet lead-in is skipped and anything after it
+ * (packs of several clicks, debris tails) is cut, so no stray tap is heard off the picture.
+ */
+export function placeSfx(ctx: Pick<PresetContext, 'sfx' | 'sfxTiming'>, kind: keyof SfxKit, atSec: number, volume = 0.5, i = 0, event?: string) {
+  const role = kind === 'ding' ? 'pop' : kind;
+  const src = ctx.sfx[role];
+  if (!src || atSec < 0) return null;
+  const jitter = ((i * 7919) % 13) / 12; // 0..1, deterministic
+  const rate = 0.92 + 0.16 * jitter;
+  const tm = ctx.sfxTiming?.[role];
+  const swell = role === 'whoosh' || role === 'riser';
+  const hitInFile = !tm ? 0 : swell ? tm.peak : tm.attack ?? tm.peak;
+  const from = Math.min(hitInFile, tm?.start ?? 0); // where the sound's own material starts in the file
+  const lead = (hitInFile - from) / rate; // playback time from the first sample played to the hit
+  const startSec = Math.max(0, atSec - lead);
+  const extra = Math.max(0, lead - atSec) * rate; // event earlier than the lead: start further into the file
+  const params = {src, volume: volume * (0.85 + 0.3 * jitter), rate, trimSec: +(from + extra).toFixed(4), exactSec: +startSec.toFixed(4),
+    ...(tm?.end ? {endSec: +tm.end.toFixed(4)} : {}), role, eventSec: +atSec.toFixed(4), ...(event ? {event} : {})};
+  return {role, startSec, params};
 }
 
 /** Phrases with a hold: each stays up until the next starts (max +1.2 s), so mid-sentence frames are never empty. */

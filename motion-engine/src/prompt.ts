@@ -8,6 +8,7 @@ import {GRADES} from './primitives/grades';
 import {EFFECTS, type EffectRequest} from './scene-graph/effects';
 
 const STYLE_WORDS: [RegExp, string][] = [
+  [/effects? reel|one prompt (per|each) effect|effect of the day|show(case)? (the|my|all) effects/i, 'effect-reel'],
   [/studio[- ]kinetic|(on a |designed |spotlight )stage|glow(ing)? words?|creator studio|reel style like/i, 'studio-kinetic'],
   [/word(s)? behind (the )?head|text behind|behind (the|my) head/i, 'word-behind-head'],
   [/3d (text|ring)? ?around|orbit(ing)? text|ring of text/i, '3d-text-around-speaker'],
@@ -23,6 +24,23 @@ const STYLE_WORDS: [RegExp, string][] = [
   [/vox|documentary|archiv|history|explainer collage/i, 'vox-style-collage'],
   [/christmas|holiday|festive/i, 'christmas-paper-collage'],
 ];
+// The one-prompt skills come first: a specific skill wins over the generic effect its words also name.
+const SKILL_WORDS: [RegExp, string][] = [
+  [/glass widgets?|stat widgets?|frosted cards?/i, 'glass-widgets'], [/(liquid )?glass graph|graph (that )?counts?|counting graph/i, 'glass-graph'],
+  [/toggles?|switch(es)? flip/i, 'toggles'], [/tier ?list|rank(ing)? (tiers|list)|s tier/i, 'tier-list'],
+  [/split headline|half[- ]screen headline|headline panel/i, 'split-headline'], [/led (screen|words|sign)|dot[- ]matrix|pixel words|screen push/i, 'led-words'],
+  [/match[- ]cut/i, 'match-cut'], [/carousel|ring of (clips|reels|videos)|pov (spin|carousel)/i, 'carousel-ring'],
+  [/over[- ]the[- ]shoulder/i, 'over-the-shoulder-zoom'], [/proof cards?|cards? behind (me|you|the speaker)/i, 'proof-cards-behind'], [/stat cards?|before and after cards?/i, 'stat-cards'],
+  [/episode|timeline (bar|overlay)|rec|recording timecode/i, 'episode-timeline'], [/neon (word|outline)/i, 'neon-word'], [/spotlight (and|\+|with) (a )?(neon )?word/i, 'spotlight-word'],
+  [/slash command|typing (the )?command/i, 'slash-command'], [/two[- ]line (label|caption)|with one prompt/i, 'label-caption'],
+  [/card frame|video in a card|rounded card/i, 'card-frame'], [/end (grid|card)|comment ["'“]?\w+["'”]? (to|for)/i, 'end-grid'],
+  [/freeze[- ]frame|name tag/i, 'freeze-frame'], [/text behind (me|you|the speaker)|number behind/i, 'text-behind'],
+  [/colou?r grade (wipe|slider|before)|grade wipe/i, 'color-grade-wipe'], [/dot reveal|halftone (reveal|transition)/i, 'dot-reveal'], [/scan(line)? reveal|scan line/i, 'scan-reveal'],
+];
+/** Generic effects a skill already covers: when the skill is found, these are not added again. */
+const COVERS: Record<string, string[]> = {'glass-graph': ['glass-type', 'chart-grow'], 'glass-widgets': ['glass-type'], 'spotlight-word': ['spotlight'],
+  'freeze-frame': ['freeze-sticker'], 'text-behind': ['scene-text'], 'color-grade-wipe': ['before-after'], 'over-the-shoulder-zoom': ['digital-zoom', 'stack'],
+  'stat-cards': ['stack', 'before-after'], 'proof-cards-behind': ['stack'], 'end-grid': ['comments'], 'carousel-ring': ['orbit'], 'dot-reveal': ['pull-back'], 'scan-reveal': ['pull-back']};
 const EFFECT_WORDS: [RegExp, string][] = [
   [/\borbit/i, 'orbit'], [/zoom[- ]?through|push through/i, 'zoom-through'], [/digital zoom|punch[- ]?in/i, 'digital-zoom'],
   [/vertigo|dolly zoom/i, 'vertigo'], [/pull[- ]?back|reveal/i, 'pull-back'], [/rack focus|bokeh|depth of field/i, 'rack-focus'],
@@ -51,7 +69,12 @@ export function planFromPrompt(prompt: string, has: {video?: boolean; photos?: b
     if (preset) reasons.push(`"${preset}" needs inputs that weren't given, using "${fallback}"`); else reasons.push(`style "${fallback}" from the inputs`);
     preset = fallback;
   }
-  const found = EFFECT_WORDS.filter(([re]) => re.test(prompt)).map(([, id]) => id).filter((id, i, a) => a.indexOf(id) === i && EFFECTS[id]);
+  // "/glass-graph" or any effect id typed as a slash command picks that effect by name
+  const slashed = [...prompt.matchAll(/(?:^|\s)\/([a-z][a-z0-9-]+)/gi)].map((m) => m[1].toLowerCase()).filter((id) => EFFECTS[id]);
+  const skills = [...slashed, ...SKILL_WORDS.filter(([re]) => re.test(prompt)).map(([, id]) => id)];
+  const covered = new Set(skills.flatMap((id) => COVERS[id] ?? []));
+  const found = [...skills, ...EFFECT_WORDS.filter(([re]) => re.test(prompt)).map(([, id]) => id).filter((id) => !covered.has(id))]
+    .filter((id, i, a) => a.indexOf(id) === i && EFFECTS[id]);
   // spread effects through the video: first at 0.8 s, each 2.5 s long, evenly spaced, no overlaps
   const slot = Math.max(2.6, (seconds - 1) / Math.max(1, found.length));
   const effects = found.map((effect, i) => ({effect, at: +(0.8 + i * slot).toFixed(2), duration: Math.min(2.5, slot - 0.1)}));

@@ -57,7 +57,7 @@ test('every editor panel can be driven through the project tools, and the result
   r=await ok('edit_audio',{project,action:'add_sfx',sound:'whoosh',start:2.9});project=r.project;
   r=await ok('edit_audio',{project,action:'set_onsets',onsets:[1,2,3.02]});project=r.project;
   r=await ok('edit_audio',{project,action:'snap_to_onsets'});project=r.project;
-  assert.ok(r.summary.sounds.some(s=>s.sound==='whoosh'&&s.start===3.02));
+  assert.ok(r.summary.sounds.some(s=>s.sound==='whoosh'&&s.heardAt===3.02)); // snapped by when it is heard (a whoosh's peak)
   r=await ok('edit_audio',{project,action:'outro_sting'});project=r.project;
   r=await ok('apply_project_style',{project,action:'auto_edit',look:'neon'});project=r.project;
   r=await ok('apply_project_style',{project,action:'template',templateId:'red-studio'});project=r.project;

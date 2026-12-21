@@ -1,0 +1,125 @@
+{
+ "id": "effect-skills",
+ "name": "Effect Reel",
+ "preset": "effect-reel",
+ "summary": "One-prompt effect reel: for each effect a chat composer types its /command with a tap on every key, a dot reveal opens on you with the effect and a two-line label (name / with one prompt), and the reel ends on a \"Comment WORD\" grid of every effect with your handle. Every sound sits on the frame of its own key press, card or cut.",
+ "needs": "video (talking head); optional photos or clips for the carousel and end grid, optional music bed",
+ "aspectRatios": [
+  "9x16"
+ ],
+ "skill": "motion-engine/templates/effect-skills/SKILL.md",
+ "styleSheet": "motion-engine/templates/effect-skills/style-sheet.md",
+ "assets": "motion-engine/templates/effect-skills/assets.json",
+ "promptWords": [
+  "effects reel",
+  "effect reel",
+  "effect of the day",
+  "one prompt per effect",
+  "showcase the effects",
+  "every effect"
+ ],
+ "themes": [
+  {
+   "id": "glass-ui",
+   "name": "Glass & UI",
+   "reference": "motion-engine/templates/effect-skills/references/glass-ui.md",
+   "description": "Typed /commands, then a liquid-glass graph that counts up, iOS toggles, before/after cards, a tier list and a split headline, ending on a Comment grid.",
+   "swatches": [
+    "#1f1e1d",
+    "#f4f1ea",
+    "#e0714f",
+    "#2fbf5b"
+   ],
+   "skills": [
+    "glass-graph",
+    "toggles",
+    "stat-cards",
+    "tier-list",
+    "split-headline"
+   ],
+   "word": "“STYLE”",
+   "promptWords": [
+    "glass",
+    "ui",
+    "toggle",
+    "tier",
+    "graph",
+    "split"
+   ]
+  },
+  {
+   "id": "screens-type",
+   "name": "Screens & type",
+   "reference": "motion-engine/templates/effect-skills/references/screens-type.md",
+   "description": "Glass widgets around you, words pushed through an LED screen, a text match cut, an episode timeline with REC, and a neon word in a spotlight.",
+   "swatches": [
+    "#0b0b0f",
+    "#c62a2a",
+    "#ffd84a",
+    "#7ce3ff"
+   ],
+   "skills": [
+    "glass-widgets",
+    "led-words",
+    "match-cut",
+    "episode-timeline",
+    "spotlight-word"
+   ],
+   "word": "“EDIT”",
+   "promptWords": [
+    "led",
+    "screen",
+    "match cut",
+    "episode",
+    "neon",
+    "spotlight",
+    "widgets"
+   ]
+  },
+  {
+   "id": "depth-3d",
+   "name": "3D & cut-outs",
+   "reference": "motion-engine/templates/effect-skills/references/depth-3d.md",
+   "description": "A spinning 3D carousel of clips, a freeze-frame sticker with a name tag, a number behind you, proof cards behind you, a colour-grade wipe and an over-the-shoulder push-in.",
+   "swatches": [
+    "#111216",
+    "#ffffff",
+    "#3d7bff",
+    "#ff6a3d"
+   ],
+   "skills": [
+    "carousel-ring",
+    "freeze-frame",
+    "text-behind",
+    "proof-cards-behind",
+    "color-grade-wipe",
+    "over-the-shoulder-zoom"
+   ],
+   "word": "“PROMPT”",
+   "promptWords": [
+    "3d",
+    "carousel",
+    "freeze",
+    "behind",
+    "proof",
+    "grade wipe",
+    "over the shoulder"
+   ]
+  }
+ ],
+ "params": {
+  "theme": "glass-ui | screens-type | depth-3d (picks skills and word)",
+  "skills": "list of effect ids, one segment each (wins over the theme)",
+  "typing": "true: a composer types /skill before each segment",
+  "label": "true: two-line label under each effect",
+  "sub": "second label line (default: with one prompt)",
+  "endSec": 2.6,
+  "word": "end-card comment word",
+  "cta": "Comment",
+  "ctaSub": "for every prompt",
+  "handle": "your @handle on the end card",
+  "skillParams": "{skillId: params} per segment, e.g. {\"glass-graph\": {\"label\": \"Retention\", \"value\": 69, \"suffix\": \"%\"}}",
+  "accent": "#e0714f",
+  "sfx": true
+ }
+}

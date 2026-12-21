@@ -9,7 +9,7 @@ import {safeZones} from './safezones.js';
 import {effects as clipEffects} from './effects.js';
 import {filmGrades} from './color.js';
 import {transitionKinds} from './transitions.js';
-import {motionStyles, soundStyles} from './motion.js';
+import {motionStyles, soundStyles, cueHit, placeCueHit} from './motion.js';
 
 const effectIds = new Set(clipEffects.map(item => item.id)), filmNames = new Set(filmGrades.map(([name]) => name));
 const transitionIds = new Set(transitionKinds.map(([id]) => id)), motionIds = new Set(motionStyles.map(([id]) => id)), soundIds = new Set([...soundStyles.map(([id]) => id), 'file']);
@@ -41,6 +41,7 @@ export const checks = [
   {id:'cut_on_beat', label:'Cuts land exactly on a beat', severity:'warning'},
   {id:'hit_on_beat', label:'Text pops and hit sounds land exactly on a beat', severity:'warning'},
   {id:'sfx_stack', label:'No more than 2 sound effects start on one frame', severity:'warning'},
+  {id:'sfx_sync', label:'Every sound effect is heard on the frame of the caption, title, effect or cut it belongs to', severity:'warning'},
   {id:'flash_stack', label:'No stacked flashes', severity:'warning'},
   {id:'effect_valid', label:'Every clip effect exists and draws', severity:'error'},
   {id:'effect_fit', label:'Every effect fits inside its clip', severity:'warning'},
@@ -169,12 +170,75 @@ export function inspect(project, {beatWindow = .25} = {}) {
     });
     const hits = [...project.titles.filter(cue => isMotion(cue) || cue.pop), ...(project.layers || []).filter(layer => layer.onset || layer.fx === 'flash'), ...(project.sounds || []).filter(cue => !cue.asset && hitSounds.has(cue.sound))];
     for (const item of hits) {
-      const at = toFrame(item.start), beat = nearest(beats, at);
+      const at = toFrame(item.sound ? cueHit(item) : item.start), beat = nearest(beats, at);
       if (beat !== null && beat !== at && Math.abs(beat - at) <= windowFrames) add('hit_on_beat', `${kind(item)} is ${Math.abs(beat - at)} frame${Math.abs(beat - at) === 1 ? '' : 's'} off the beat.`, item.start, 1 / FPS, () => snapHits(project, beatWindow));
     }
   }
+  // --- Sound sync: each sound effect is heard on the frame its picture event happens.
+  for (const row of soundSync(project)) {
+    const off = Math.round((row.hit - row.target) * FPS);
+    add('sfx_sync', `${kind(row.cue)} is heard ${Math.abs(off)} frame${Math.abs(off) === 1 ? '' : 's'} ${off > 0 ? 'after' : 'before'} the ${row.what} it belongs to.`, row.target, 1 / FPS, () => syncSounds(project));
+  }
   if (!project.master || project.master === 'off') add('loudness', 'No master loudness: the mix is not normalised for social playback.', 0, lastPicture, () => { project.master = project.ratio === '16:9' ? 'natural' : 'punchy'; });
   return {issues, frames:totalFrames};
+}
+
+// ---------- sound sync ----------
+// Every picture moment a sound can belong to: a title or caption landing, each caption word, a graphic
+// layer appearing, a cut, a clip effect starting, an engine effect skill and each of its own hits.
+export function soundEvents(project) {
+  const events = [];
+  for (const cue of project.titles || []) {
+    events.push({at:cue.start, id:cue.id, what:cue.caption ? 'caption' : 'title'});
+    (cue.words || []).forEach((word, index) => { if (index && Number.isFinite(word.start)) events.push({at:cue.start + word.start, id:cue.id, word:index, what:'caption word'}); });
+  }
+  for (const layer of project.layers || []) events.push({at:layer.start, id:layer.id, what:'graphic'});
+  [...(project.clips || [])].sort((a, b) => a.start - b.start).forEach((clip, index) => {
+    if (index) events.push({at:clip.start, id:clip.id, what:'cut'});
+    if (clip.effect) events.push({at:clip.start + (clip.effectStart || 0), id:clip.id, what:'effect'});
+  });
+  for (const skill of project.effectSkills || []) {
+    events.push({at:skill.at, id:skill.id, what:'effect'});
+    for (const hit of skill.hits || []) events.push({at:skill.at + hit.at, id:skill.id, what:hit.event || 'effect'});
+  }
+  return events.filter(event => Number.isFinite(event.at)).sort((a, b) => a.at - b.at);
+}
+function anchorTime(project, anchor) {
+  if (!anchor?.id) return null;
+  const title = (project.titles || []).find(cue => cue.id === anchor.id);
+  if (title) return anchor.word >= 0 && title.words?.[anchor.word] ? title.start + title.words[anchor.word].start : title.start;
+  const layer = (project.layers || []).find(item => item.id === anchor.id);
+  if (layer) return layer.start;
+  const clip = (project.clips || []).find(item => item.id === anchor.id);
+  if (clip) return clip.start + (anchor.effect ? clip.effectStart || 0 : 0);
+  const skill = (project.effectSkills || []).find(item => item.id === anchor.id);
+  if (skill) return skill.at + (anchor.hit ?? 0);
+  return null;
+}
+// Sound cues that are not heard on their event: anchored cues against their item, the rest against the
+// nearest picture event within `window` seconds. A cue already heard on a beat stays there.
+export function soundSync(project, {window = .25} = {}) {
+  const events = soundEvents(project), beats = beatFrames(project), rows = [];
+  for (const cue of project.sounds || []) {
+    if (cue.asset || !cue.sound || cue.outroSting || cue.free) continue;
+    const hit = cueHit(cue);
+    let target = anchorTime(project, cue.anchor), what = 'item';
+    if (target === null) {
+      if (beats.includes(toFrame(hit))) continue;
+      let best = null;
+      for (const event of events) if (Math.abs(event.at - hit) <= window && (!best || Math.abs(event.at - hit) < Math.abs(best.at - hit))) best = event;
+      if (!best) continue;
+      target = best.at; what = best.what;
+    } else what = (project.titles || []).find(item => item.id === cue.anchor.id)?.caption ? 'caption' : 'item';
+    if (Math.abs(target - hit) > .5 / FPS + 1e-3) rows.push({cue, hit, target, what});
+  }
+  return rows;
+}
+/** Move every out-of-sync sound so it is heard on its event. Returns how many moved. */
+export function syncSounds(project, options) {
+  const rows = soundSync(project, options);
+  for (const {cue, target} of rows) placeCueHit(cue, target);
+  return rows.length;
 }
 
 // ---------- fixes ----------
@@ -226,8 +290,13 @@ export function snapHits(project, beatWindow = .25) {
   let moved = 0;
   const items = [...project.titles.filter(cue => isMotion(cue) || cue.pop), ...project.layers.filter(layer => layer.onset || layer.fx === 'flash'), ...project.sounds.filter(cue => !cue.asset && hitSounds.has(cue.sound))];
   for (const item of items) {
-    const at = toFrame(item.start), beat = nearest(beats, at);
-    if (beat !== null && beat !== at && Math.abs(beat - at) <= windowFrames) { item.start = toSeconds(beat); moved++; }
+    // a sound is moved so it is HEARD on the beat (its attack, or a whoosh's peak), not so its file starts there
+    const at = toFrame(item.sound ? cueHit(item) : item.start), beat = nearest(beats, at);
+    if (beat !== null && beat !== at && Math.abs(beat - at) <= windowFrames) {
+      if (item.sound) placeCueHit(item, toSeconds(beat));
+      else item.start = toSeconds(beat);
+      moved++;
+    }
   }
   return moved;
 }

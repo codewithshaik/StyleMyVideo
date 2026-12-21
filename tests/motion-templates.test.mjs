@@ -23,6 +23,7 @@ test('every template ships a skill, style sheet, a reference breakdown per theme
     assert.ok(docs.assets.fonts.length && docs.assets.music.length && docs.assets.inserts.every(item => /public domain|cc0/i.test(item.license)));
   }
   assert.deepEqual(motionTemplateCatalog[0].themes.map(theme => theme.id), ['neon-blue', 'studio-red', 'burgundy']);
+  assert.deepEqual(motionTemplateCatalog[1].themes.map(theme => theme.id), ['glass-ui', 'screens-type', 'depth-3d']);
 });
 
 test('a prompt picks the template and theme; the job carries the theme', () => {

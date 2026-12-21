@@ -14,9 +14,10 @@ import {beatCutVlogLyrics} from './beat-cut-vlog-lyrics';
 import {voxStyleCollage} from './vox-style-collage';
 import {christmasPaperCollage} from './christmas-paper-collage';
 import {studioKinetic} from './studio-kinetic';
+import {effectReel} from './effect-reel';
 
 export const PRESETS: Record<string, Preset> = Object.fromEntries([
   wordBehindHead, realEstateBounce, textAroundSpeaker, realEstateFlythrough, realEstateTracked, ribbonTalkingHead, aiAdReelsPro,
-  realEstateGlowCaption, realEstateDynamicCaption, elegantFlow, podcastEditorial, beatCutVlogLyrics, voxStyleCollage, christmasPaperCollage, studioKinetic,
+  realEstateGlowCaption, realEstateDynamicCaption, elegantFlow, podcastEditorial, beatCutVlogLyrics, voxStyleCollage, christmasPaperCollage, studioKinetic, effectReel,
 ].map((p) => [p.id, p]));
 export type {Preset};

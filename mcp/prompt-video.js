@@ -10,6 +10,7 @@ import {stylesFromPrompt, textEffects} from './creator-styles.js';
 import {effects as clipEffects} from '../public/effects.js';
 import {gradePresets} from './project-ops.js';
 import {motionTemplates, templateFromPrompt} from './motion-templates.js';
+import {engineEffects, addEngineSkill} from './skills.js';
 
 // Motion-engine presets (motion-engine/src/presets) and when to pick each one.
 export const enginePresets = [
@@ -100,6 +101,15 @@ export function engineManifest(plan, project, media = []) {
   return manifest;
 }
 
+// One-prompt engine skills a prompt names: by "/id" or by their label or id in words ("tier list", "glass graph").
+const promptSkillPool = engineEffects.filter(item => item.group === 'skill' || item.group === 'transition');
+export function promptSkills(prompt) {
+  const text = ' ' + String(prompt || '').toLowerCase().replace(/[^a-z0-9/]+/g, ' ') + ' ';
+  // "text behind" names the word-behind-head style, and labels and frames come with the reel: those need their /name or full label
+  const byIdWords = item => !['text-behind', 'label-caption', 'card-frame'].includes(item.id) && text.includes(' ' + item.id.replace(/-/g, ' ') + ' ');
+  return promptSkillPool.filter(item => text.includes(' /' + item.id + ' ') || text.includes(' /' + item.id.replace(/-/g, ' ') + ' ') || byIdWords(item) || text.includes(' ' + item.label.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' '));
+}
+
 // Build the edit. Every step is logged with the editor panel it stands for.
 export function buildFromPrompt(input) {
   const {prompt, media = [], script = '', onsets = [], tempo, captions, brand, maxPasses = 5} = input;
@@ -150,6 +160,14 @@ export function buildFromPrompt(input) {
   }
   if (plan.outro && project.clips.length) { run('Graphics', editLayers, {action:'add_quick_look', quickLook:'outro-card', start:Math.max(0, Math.max(...project.clips.map(clip => clip.start + clip.length)) - 2), length:2}); run('Audio', editAudio, {action:'outro_sting'}); }
   run('Audio · master', editAudio, {action:'set_master', master:plan.platform === 'youtube' ? 'natural' : 'punchy'});
+
+  // Engine skills named in the prompt ("/glass-graph", "a tier list", "LED words"), spread through the video.
+  const named = promptSkills(plan.prompt);
+  if (named.length) {
+    const end = Math.max(1, ...project.clips.map(clip => clip.start + clip.length)), slot = Math.max(1.2, (end - .6) / named.length);
+    named.forEach((skill, index) => run(`Skills · /${skill.id}`, (p, args) => addEngineSkill(p, skill, args), {at:Math.round((.4 + index * slot) * 100) / 100, duration:Math.min(skill.duration, slot - .1)}));
+  }
+  if (project.sounds.length) run('Audio · sync', editAudio, {action:'sync_sounds'});
 
   const report = qaLoop(project, {maxPasses});
   steps.push({panel:'QA', action:'frame-by-frame check', result:reportText(report).split('\n')[0]});

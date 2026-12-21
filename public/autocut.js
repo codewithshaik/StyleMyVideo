@@ -1,4 +1,4 @@
-import {soundCue} from './motion.js';
+import {hitCue} from './motion.js';
 
 export const editLooks=[
   ['halo','Head Halo typography'],['kinetic','Head-lock kinetic'],['neon','Neon showcase'],['paper','Ivory portrait cards'],
@@ -47,9 +47,10 @@ export function planAutoCut(project,look,options={}){
   }));
   const sounds=[];
   if(options.sounds!==false){
+    // Every accent is placed by when it is HEARD: a whoosh peaks on the cut, a tick's attack on its word.
     const accents=[{time:0,kind:'boom'}];
     for(const cue of styles.slice(1)){
-      accents.push({time:Math.max(0,cue.start-.28),kind:'whoosh'});
+      accents.push({time:cue.start,kind:'whoosh',anchor:{id:cue.id}});
     }
     let previous=.35;
     for(const cue of styled){
@@ -57,11 +58,11 @@ export function planAutoCut(project,look,options={}){
       const word=cue.words?.find(word=>meaningful.test(word.text));
       const time=cue.start+(word?.start||0);
       if(accents.some(accent=>Math.abs(accent.time-time)<.22))continue;
-      accents.push({time,kind:'tick'});
+      accents.push({time,kind:'tick',anchor:{id:cue.id,word:cue.words?.indexOf(word)??-1}});
       previous=time;
     }
-    sounds.push(...accents.filter(accent=>end-accent.time>.1).map(({time,kind})=>({
-      ...soundCue(kind,time),gain:recipe.mix*(kind==='tick'?.72:1),autoSound:true,
+    sounds.push(...accents.filter(accent=>end-accent.time>.1).map(({time,kind,anchor})=>({
+      ...hitCue(kind,time,anchor?{anchor}:{}),gain:recipe.mix*(kind==='tick'?.72:1),autoSound:true,
     })));
   }
   return {

@@ -1,0 +1,155 @@
+{
+ "template": "effect-skills",
+ "note": "Everything here is original or public domain / CC0. Nothing is taken from the effect reels studied (their footage, faces, logos, handles and music are not used). Media files live in motion-engine/jobs/_media (git-ignored); fetch them with: cd motion-engine && npm run test:media -- space,archive,property,product,music",
+ "fonts": [
+  {
+   "role": "labels, cards, composer, end grid",
+   "family": "Inter 300-900",
+   "license": "SIL OFL 1.1",
+   "source": "@remotion/google-fonts/Inter"
+  },
+  {
+   "role": "italic second label line",
+   "family": "engine serif (fontFor('serif'))",
+   "license": "SIL OFL 1.1",
+   "source": "@remotion/google-fonts"
+  }
+ ],
+ "palettes": {
+  "glass-ui": [
+   "#1f1e1d",
+   "#f4f1ea",
+   "#e0714f",
+   "#2fbf5b"
+  ],
+  "screens-type": [
+   "#0b0b0f",
+   "#c62a2a",
+   "#ffd84a",
+   "#7ce3ff"
+  ],
+  "depth-3d": [
+   "#111216",
+   "#ffffff",
+   "#3d7bff",
+   "#ff6a3d"
+  ]
+ },
+ "music": [
+  {
+   "file": "jobs/_media/music/beat-144.wav",
+   "role": "bed (the references run at 143.6 BPM)",
+   "volume": 0.22,
+   "license": "original, scripts/py/synth_beat.py"
+  }
+ ],
+ "sfx": [
+  {
+   "role": "click",
+   "when": "every key typed in the composer, every toggle, LED word, highlight, count landing",
+   "source": "asset library CC0 kit (analysis/lib/sfx-click.*), first click only"
+  },
+  {
+   "role": "pop",
+   "when": "each card, widget, tier item, tile and the composer opening",
+   "source": "asset library CC0 kit, first pop only"
+  },
+  {
+   "role": "whoosh",
+   "when": "dot and scan reveals, split panel, carousel spin, grade wipe, peak on the move",
+   "source": "asset library CC0 kit"
+  },
+  {
+   "role": "shutter",
+   "when": "each page of a match cut, the freeze frame",
+   "source": "asset library CC0 kit"
+  },
+  {
+   "role": "impact",
+   "when": "episode title, neon word, text behind you",
+   "source": "asset library CC0 kit"
+  }
+ ],
+ "inserts": [
+  {
+   "file": "jobs/_media/space/00.jpg",
+   "use": "full-screen insert (neon-blue), pip card (studio-red)",
+   "license": "Public domain (NASA)",
+   "source": "https://commons.wikimedia.org/wiki/File:STS-116_spacewalk_1.jpg"
+  },
+  {
+   "file": "jobs/_media/space/01.jpg",
+   "use": "insert",
+   "license": "Public domain (NASA)",
+   "source": "https://commons.wikimedia.org/wiki/File:Bruce_McCandless_II_during_EVA_in_1984.jpg"
+  },
+  {
+   "file": "jobs/_media/space/02.jpg",
+   "use": "insert / poster side card",
+   "license": "Public domain (NASA)",
+   "source": "https://commons.wikimedia.org/wiki/File:Piers_Sellers_spacewalk.jpg"
+  },
+  {
+   "file": "jobs/_media/archive/00.jpg",
+   "use": "social card / phone-frame insert",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Genthe_-_Royal_Street_French_Quarter_New_Orleans_1920s_-_View_With_Wagon.jpg"
+  },
+  {
+   "file": "jobs/_media/property/01.jpg",
+   "use": "social card",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Living_room_of_a_typical_rural_house_in_northeast_Brazil.jpg"
+  },
+  {
+   "file": "jobs/_media/product/00.jpg",
+   "use": "social card",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Jagd_%26_Hund,_3._Februar_2018_-_(37).jpg"
+  }
+ ],
+ "drawn": {
+  "note": "Drawn in code in src/primitives/SkillFx.tsx and Fx.tsx, no image files needed",
+  "kinds": [
+   "glass-widgets",
+   "glass-graph",
+   "toggles",
+   "tier-list",
+   "split-headline",
+   "led-words",
+   "match-cut",
+   "carousel-ring",
+   "stat-cards",
+   "episode-timeline",
+   "dot-reveal",
+   "scan-reveal",
+   "slash-command",
+   "label-caption",
+   "card-frame",
+   "end-grid",
+   "neon-word"
+  ]
+ },
+ "example": {
+  "manifest": {
+   "id": "effect-reel-glass-ui",
+   "preset": "effect-reel",
+   "fps": 30,
+   "video": "/absolute/path/to/talking-head.mov",
+   "music": "<motion-engine>/jobs/_media/music/beat-144.wav",
+   "musicVolume": 0.18,
+   "photos": [
+    "<motion-engine>/jobs/_media/space/00.jpg",
+    "<motion-engine>/jobs/_media/space/01.jpg",
+    "<motion-engine>/jobs/_media/archive/00.jpg"
+   ],
+   "params": {
+    "theme": "glass-ui",
+    "handle": "@you"
+   },
+   "aspectRatios": [
+    "9x16"
+   ]
+  }
+ }
+}

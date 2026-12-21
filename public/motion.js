@@ -77,7 +77,7 @@ export function planReel(script, options = {}) {
     const motion = i === chunks.length - 1 ? 'outro' : cycleStyles[i % cycleStyles.length];
     const color = words <= 3 ? red : cream;
     titles.push({...beat(cursor, cursor + length, motion, wrapBeatText(chunk), color), id: crypto.randomUUID()});
-    if (addSoundCues) sounds.push(soundCue(hitSounds[i % hitSounds.length], cursor));
+    if (addSoundCues) sounds.push(hitCue(hitSounds[i % hitSounds.length], cursor, {anchor:{id:titles[titles.length - 1].id}}));
     cursor += length;
   });
   const wordCount = (script || '').trim().split(/\s+/).filter(Boolean).length;
@@ -135,16 +135,12 @@ const lengths={boom:.58,hit:.23,whoosh:.47,tick:.075,pop:.12,swoosh:.3,type:.06,
 export function soundCue(sound,start) {
   return {id:crypto.randomUUID(),sound,start,length:lengths[sound],gain:.23};
 }
-const audioBuffers=new WeakMap();
-export function soundBuffer(context,kind) {
-  if (!audioBuffers.has(context)) audioBuffers.set(context,new Map());
-  const cache=audioBuffers.get(context);
-  if(cache.has(kind)) return cache.get(kind);
-  const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*lengths[kind]),context.sampleRate);
-  const values=buffer.getChannelData(0);
+// The synthesized sound itself, as samples, so the editor's player and the sync timing read the same wave.
+export function synthesize(kind,sampleRate) {
+  const values=new Float32Array(Math.ceil(sampleRate*lengths[kind]));
   let seed=12345678,low=0;
   for(let i=0;i<values.length;i++) {
-    const t=i/context.sampleRate, f=i/values.length;
+    const t=i/sampleRate, f=i/values.length;
     seed=(Math.imul(seed,1664525)+1013904223)|0;
     const noise=seed/2147483648;
     low=.9*low+.1*noise;
@@ -180,9 +176,53 @@ export function soundBuffer(context,kind) {
     }[kind]();
     values[i]=value*Math.min(1,t/.004)*Math.min(1,(1-f)*18);
   }
+  return values;
+}
+const audioBuffers=new WeakMap();
+export function soundBuffer(context,kind) {
+  if (!audioBuffers.has(context)) audioBuffers.set(context,new Map());
+  const cache=audioBuffers.get(context);
+  if(cache.has(kind)) return cache.get(kind);
+  const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*lengths[kind]),context.sampleRate);
+  buffer.getChannelData(0).set(synthesize(kind,context.sampleRate).subarray(0,buffer.length));
   cache.set(kind,buffer);
   return buffer;
 }
+
+// ---- Sound sync: when each sound is HEARD, measured on its own wave.
+// Hits (pop, tick, hit, boom, type, toggle...) are heard at their attack, the first moment the envelope
+// reaches half its peak. Swells (whoosh, swoosh, riser, wind, powerup) are heard at their peak. A cue
+// placed with hitCue() starts early by that much, so what you hear lands on the frame you see.
+export const swellSounds=new Set(['whoosh','swoosh','riser','wind','powerup','rain']);
+const hitOffsets=new Map();
+export function soundHitOffset(kind) {
+  if(!lengths[kind]) return 0;
+  if(hitOffsets.has(kind)) return hitOffsets.get(kind);
+  const rate=8000, wave=synthesize(kind,rate), win=Math.max(1,Math.round(rate*.005));
+  const env=new Float32Array(wave.length);
+  let sum=0;
+  for(let i=0;i<wave.length;i++){ sum+=Math.abs(wave[i]); if(i>=win) sum-=Math.abs(wave[i-win]); env[i]=sum/Math.min(win,i+1); }
+  let peak=0;
+  for(let i=1;i<env.length;i++) if(env[i]>env[peak]) peak=i;
+  let attack=peak;
+  for(let i=0;i<=peak;i++) if(env[i]>=env[peak]*.5){ attack=i; break; }
+  const offset=Math.round((swellSounds.has(kind)?peak:attack)/rate*1000)/1000;
+  hitOffsets.set(kind,offset);
+  return offset;
+}
+/** Move a cue so it is heard at `hitAt`. A hit that would need to start before 0 s starts at 0 and skips into the sound (offset). */
+export function placeCueHit(cue,hitAt) {
+  const lead=cue.asset?0:soundHitOffset(cue.sound), start=Math.round((hitAt-lead)*1000)/1000;
+  cue.start=Math.max(0,start);
+  if(start<0) cue.offset=Math.round(-start*1000)/1000; else delete cue.offset;
+  cue.hitAt=Math.round(hitAt*1000)/1000;
+  return cue;
+}
+/** A sound cue that is heard at `hitAt` (its attack, or a swell's peak, lands there). */
+export function hitCue(sound,hitAt,extra={}) {
+  return placeCueHit({...soundCue(sound,0),...extra},hitAt);
+}
+export const cueHit=cue=>cue.asset?cue.start:cue.start+soundHitOffset(cue.sound)-(Number(cue.offset)||0);
 
 const clamp=n=>Math.max(0,Math.min(1,n));
 const ease=n=>1-(1-clamp(n))**3;
