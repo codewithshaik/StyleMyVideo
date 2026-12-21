@@ -102,7 +102,7 @@ export function inspect(project, {beatWindow = .25} = {}) {
     const room = (next ? next.start : lastPicture) - cue.start;
     if (cue.length < .4) add('caption_short', `Caption "${short(cue.text)}" is on for only ${toFrame(cue.length)} frames.`, cue.start, cue.length, room >= .4 ? () => { cue.length = Math.min(room, .6); } : undefined);
     const needed = chars / 17;
-    if (chars && cue.length < needed - 1e-6) {
+    if (chars && cue.length < needed - 1 / FPS) {
       // Lengthen into free time first, then borrow from the next caption if it can spare it.
       const nextNeeds = next ? Math.max(.4, String(next.text || '').replace(/\|/g, ' ').trim().length / 17) : 0;
       const spare = next ? Math.max(0, end(next) - next.start - nextNeeds) : 0;
