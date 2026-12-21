@@ -8,7 +8,11 @@ Checked 2026-12-21. Rule applied: bundle a file only when its license allows com
 |---|---|---|
 | remotion, @remotion/* 4.0.550 | Remotion License | Free for individuals and companies up to 3 people. **A larger company needs a Remotion Company License** before StyleMyVideo/AutoAIClipper renders commercially. https://www.remotion.dev/license |
 | react, react-dom | MIT | |
-| Anton, Inter (Google Fonts, loaded at render) | OFL-1.1 | |
+| Anton, Inter (Google Fonts, loaded at render) | OFL-1.1 | Anton TTF + `anton.typeface.json` (3D text) are bundled in `src/fonts` with `OFL-Anton.txt` |
+| three, @react-three/fiber, @remotion/three | MIT | 3D text and flythroughs |
+| opentype.js | MIT | Font → three.js typeface conversion (`scripts/make-typeface.mjs`) |
+| librosa, soundfile, numpy, opencv-python-headless | ISC / BSD-3 / BSD / Apache-2.0 | Beats, energy, tracking |
+| @remotion/lambda | Remotion License | Cloud rendering script only; not deployed |
 | MediaPipe Tasks + `person.tflite` selfie segmenter (already in `../public/vision`) | Apache-2.0 | Used by `scripts/py/segment.py` |
 | openai-whisper (CLI, installed with uv) | MIT | Model weights MIT |
 | ffmpeg (Homebrew build) | GPL/LGPL by build | Called as a separate program, not linked |
@@ -40,6 +44,10 @@ When code from a vendor repo is copied into `src/`, keep its MIT notice in the f
 | Freesound via Openverse index | 50 sounds (whoosh, impact, riser, click, pop, glitch, ding, typing, cash, scratch) | CC0 | No; each record keeps the Freesound page to re-check, since Openverse does not verify licenses |
 
 Khronos models skipped by the license check: Duck (SCEA), DamagedHelmet (one part CC BY-NC), ChronographWatch, SunglassesKhronos and CarConcept (Khronos/DGG trademark parts).
+
+## 3b. Test media (not part of the library, git-ignored)
+
+`npm run test:media` downloads photos from Wikimedia Commons only when the file page says CC0 or public domain, and records title, author and source in `jobs/_media/<set>/credits.json`. The test music loop is synthesised by `scripts/py/synth_beat.py`, so it is original audio. Voice-overs in the test jobs are made with macOS `say` and are for testing only.
 
 ## 4. Link-only sources and why
 

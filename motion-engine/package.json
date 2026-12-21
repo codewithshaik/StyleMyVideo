@@ -12,21 +12,36 @@
     "test": "tsx --test tests/*.test.ts",
     "assets:catalog": "node scripts/build-catalog.mjs",
     "assets:search": "node scripts/search-assets.mjs",
-    "assets:fetch": "node scripts/fetch-assets.mjs"
+    "assets:fetch": "node scripts/fetch-assets.mjs",
+    "batch": "tsx src/pipeline/batch.ts",
+    "test:media": "node scripts/fetch-test-media.mjs",
+    "test:jobs": "node scripts/make-test-jobs.mjs",
+    "test:e2e": "tsx src/pipeline/batch.ts --all --frames=0-119 --parallel=2",
+    "lambda": "tsx src/pipeline/lambda.ts",
+    "assets:collections": "node scripts/build-collections.mjs",
+    "assets:previews": "node scripts/make-previews.mjs",
+    "review": "node scripts/review.mjs"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.2",
     "@remotion/bundler": "^4.0.550",
     "@remotion/cli": "^4.0.550",
     "@remotion/google-fonts": "^4.0.550",
+    "@remotion/lambda": "^4.0.550",
     "@remotion/layout-utils": "^4.0.550",
     "@remotion/renderer": "^4.0.550",
+    "@remotion/three": "^4.0.550",
+    "@remotion/transitions": "^4.0.550",
+    "opentype.js": "^2.0.2",
     "react": "19.3",
     "react-dom": "19.3",
-    "remotion": "^4.0.550"
+    "remotion": "^4.0.550",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
+    "@types/three": "^0.187.0",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2"
   }

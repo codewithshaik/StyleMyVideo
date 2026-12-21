@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-21T00:37:50.882Z",
+ "generated": "2026-12-21T00:58:30.905Z",
  "counts": {
-  "components": 896,
+  "components": 904,
   "by_source": {
-   "motion-engine": 18,
+   "motion-engine": 26,
    "opus-motion-library": 714,
    "rendercomp-free": 50,
    "remotion-video-templates": 6,
@@ -12,7 +12,7 @@
    "rve-remotion-templates": 81
   },
   "by_category": {
-   "engine": 4,
+   "engine": 12,
    "presets": 14,
    "3d": 47,
    "camera": 9,
@@ -93,17 +93,122 @@
   },
   {
    "link_only": false,
+   "id": "engine_Text3D",
+   "name": "Text3D",
+   "category": "engine",
+   "source": "motion-engine",
+   "license": "proprietary (StyleMyVideo)",
+   "file": "src/primitives/Text3D.tsx",
+   "description": "React Three Fiber extruded text: static | orbit | flythrough | tracked",
+   "tags": [
+    "primitive"
+   ]
+  },
+  {
+   "link_only": false,
+   "id": "engine_GlassRibbon",
+   "name": "GlassRibbon",
+   "category": "engine",
+   "source": "motion-engine",
+   "license": "proprietary (StyleMyVideo)",
+   "file": "src/primitives/GlassRibbon.tsx",
+   "description": "Frosted-glass lower third / tag / CTA",
+   "tags": [
+    "primitive"
+   ]
+  },
+  {
+   "link_only": false,
+   "id": "engine_Infographic",
+   "name": "Infographic",
+   "category": "engine",
+   "source": "motion-engine",
+   "license": "proprietary (StyleMyVideo)",
+   "file": "src/primitives/Infographic.tsx",
+   "description": "counter | bar | icon-reveal with spring()",
+   "tags": [
+    "primitive"
+   ]
+  },
+  {
+   "link_only": false,
+   "id": "engine_BeatCut",
+   "name": "BeatCut",
+   "category": "engine",
+   "source": "motion-engine",
+   "license": "proprietary (StyleMyVideo)",
+   "file": "src/primitives/BeatCut.tsx",
+   "description": "Clip sequence with cuts snapped to beats + beat pulse",
+   "tags": [
+    "primitive"
+   ]
+  },
+  {
+   "link_only": false,
+   "id": "engine_CollagePaper",
+   "name": "CollagePaper",
+   "category": "engine",
+   "source": "motion-engine",
+   "license": "proprietary (StyleMyVideo)",
+   "file": "src/primitives/CollagePaper.tsx",
+   "description": "Paper grain, torn photo cutouts, marker captions; packs newsprint/kraft/christmas/night",
+   "tags": [
+    "primitive"
+   ]
+  },
+  {
+   "link_only": false,
+   "id": "engine_Overlay",
+   "name": "Overlay",
+   "category": "engine",
+   "source": "motion-engine",
+   "license": "proprietary (StyleMyVideo)",
+   "file": "src/primitives/Overlay.tsx",
+   "description": "Procedural VFX: grain, light-leak, particles, snow, flash, vignette, glitch, sprites, lights",
+   "tags": [
+    "primitive"
+   ]
+  },
+  {
+   "link_only": false,
+   "id": "engine_ImageLayer",
+   "name": "ImageLayer",
+   "category": "engine",
+   "source": "motion-engine",
+   "license": "proprietary (StyleMyVideo)",
+   "file": "src/primitives/ImageLayer.tsx",
+   "description": "Ken Burns photo background",
+   "tags": [
+    "primitive"
+   ]
+  },
+  {
+   "link_only": false,
+   "id": "engine_Sticker",
+   "name": "Sticker",
+   "category": "engine",
+   "source": "motion-engine",
+   "license": "proprietary (StyleMyVideo)",
+   "file": "src/primitives/Sticker.tsx",
+   "description": "Meme/emoji sticker with pop, wiggle, spin, bounce, slam, float",
+   "tags": [
+    "primitive"
+   ]
+  },
+  {
+   "link_only": false,
    "id": "preset_3d-real-estate-flythrough",
-   "name": "3D Real Estate Flythrough",
+   "name": "3D Real Estate (camera flies through words)",
    "category": "presets",
    "source": "motion-engine",
    "license": "proprietary (StyleMyVideo)",
    "file": "src/presets/3d-real-estate-flythrough.ts",
-   "status": "planned",
+   "status": "ready",
    "tags": [
     "preset",
     "Text3D(flythrough)",
-    "Infographic"
+    "Infographic(counter|icon-reveal)",
+    "ImageLayer"
    ]
   },
   {
@@ -114,11 +219,12 @@
    "source": "motion-engine",
    "license": "proprietary (StyleMyVideo)",
    "file": "src/presets/3d-text-around-speaker.ts",
-   "status": "planned",
+   "status": "ready",
    "tags": [
     "preset",
     "SubjectLayer",
-    "Text3D(orbit)"
+    "Text3D(orbit)",
+    "Caption"
    ]
   },
   {
@@ -129,12 +235,14 @@
    "source": "motion-engine",
    "license": "proprietary (StyleMyVideo)",
    "file": "src/presets/ai-ad-reels-pro.ts",
-   "status": "planned",
+   "status": "ready",
    "tags": [
     "preset",
-    "Text3D",
+    "Text3D(static)",
     "Infographic",
-    "GlassRibbon"
+    "GlassRibbon",
+    "Caption",
+    "Overlay"
    ]
   },
   {
@@ -145,11 +253,12 @@
    "source": "motion-engine",
    "license": "proprietary (StyleMyVideo)",
    "file": "src/presets/beat-cut-vlog-lyrics.ts",
-   "status": "planned",
+   "status": "ready",
    "tags": [
     "preset",
     "BeatCut",
-    "Caption(bounce)"
+    "Caption(bounce)",
+    "Overlay"
    ]
   },
   {
@@ -160,11 +269,12 @@
    "source": "motion-engine",
    "license": "proprietary (StyleMyVideo)",
    "file": "src/presets/christmas-paper-collage.ts",
-   "status": "planned",
+   "status": "ready",
    "tags": [
     "preset",
-    "CollagePaper",
-    "Text3D|Caption(ring)"
+    "CollagePaper(christmas)",
+    "Text3D|Caption(ring)",
+    "Overlay(snow, lights)"
    ]
   },
   {
@@ -175,11 +285,12 @@
    "source": "motion-engine",
    "license": "proprietary (StyleMyVideo)",
    "file": "src/presets/elegant-flow.ts",
-   "status": "planned",
+   "status": "ready",
    "tags": [
     "preset",
     "SubjectLayer",
     "Caption(ring)",
+    "Caption(tracked)",
     "Infographic"
    ]
   },
@@ -191,11 +302,12 @@
    "source": "motion-engine",
    "license": "proprietary (StyleMyVideo)",
    "file": "src/presets/podcast-editorial-16x9.ts",
-   "status": "planned",
+   "status": "ready",
    "tags": [
     "preset",
-    "SubjectLayer(multi)",
-    "Caption(tracked)"
+    "SubjectLayer(multi-speaker)",
+    "Caption(tracked)",
+    "GlassRibbon"
    ]
   },
   {
@@ -206,10 +318,10 @@
    "source": "motion-engine",
    "license": "proprietary (StyleMyVideo)",
    "file": "src/presets/real-estate-bounce.ts",
-   "status": "planned",
+   "status": "ready",
    "tags": [
     "preset",
-    "SubjectLayer",
+    "ImageLayer|BackgroundVideo",
     "WordTimeline",
     "Caption(bounce)"
    ]
@@ -222,7 +334,7 @@
    "source": "motion-engine",
    "license": "proprietary (StyleMyVideo)",
    "file": "src/presets/real-estate-dynamic-caption.ts",
-   "status": "planned",
+   "status": "ready",
    "tags": [
     "preset",
     "Caption(bounce|tracked)",
@@ -237,10 +349,11 @@
    "source": "motion-engine",
    "license": "proprietary (StyleMyVideo)",
    "file": "src/presets/real-estate-glow-caption.ts",
-   "status": "planned",
+   "status": "ready",
    "tags": [
     "preset",
-    "Caption(glow)"
+    "Caption(glow)",
+    "BackgroundVideo|ImageLayer"
    ]
   },
   {
@@ -251,10 +364,12 @@
    "source": "motion-engine",
    "license": "proprietary (StyleMyVideo)",
    "file": "src/presets/real-estate-tracked-3d-text.ts",
-   "status": "planned",
+   "status": "ready",
    "tags": [
     "preset",
-    "Text3D(tracked)"
+    "BackgroundVideo",
+    "Text3D(tracked)",
+    "Caption"
    ]
   },
   {
@@ -265,7 +380,7 @@
    "source": "motion-engine",
    "license": "proprietary (StyleMyVideo)",
    "file": "src/presets/ribbon-talking-head.ts",
-   "status": "planned",
+   "status": "ready",
    "tags": [
     "preset",
     "SubjectLayer",
@@ -281,10 +396,11 @@
    "source": "motion-engine",
    "license": "proprietary (StyleMyVideo)",
    "file": "src/presets/vox-style-collage.ts",
-   "status": "planned",
+   "status": "ready",
    "tags": [
     "preset",
     "CollagePaper",
+    "MarkerText",
     "Caption"
    ]
   },

@@ -2,7 +2,7 @@ import React from 'react';
 import {Composition, type CalculateMetadataFunction} from 'remotion';
 import {SceneGraphPlayer} from '../scene-graph/SceneGraphPlayer';
 import {ASPECT_RATIOS, type SceneGraph} from '../scene-graph/types';
-import {demoTimeline} from '../scene-graph/demo';
+import {demoAdTimeline, demoTimeline} from '../scene-graph/demo';
 
 type Props = {timeline: SceneGraph};
 
@@ -22,6 +22,8 @@ export const Root: React.FC = () => (
           fps={30} durationInFrames={150} defaultProps={{timeline: demoTimeline}} calculateMetadata={fromTimeline} />
         <Composition id={`Demo-${ratio}`} component={Player} width={size.width} height={size.height}
           fps={30} durationInFrames={150} defaultProps={{timeline: demoTimeline}} calculateMetadata={fromTimeline} />
+        <Composition id={`DemoAd-${ratio}`} component={Player} width={size.width} height={size.height}
+          fps={30} durationInFrames={150} defaultProps={{timeline: demoAdTimeline}} calculateMetadata={fromTimeline} />
       </React.Fragment>
     ))}
   </>

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21T00:37:50.882Z",
+ "generated": "2026-12-21T00:58:30.905Z",
  "schema": "Each asset follows the library record: id, name, category, style, format, resolution, fps, alpha, source, license, commercial_use, redistribution_allowed, tags, preview, file (+ source_url, author, attribution).",
  "counts": {
   "assets": 430,
@@ -1331,7 +1331,7 @@
     "click",
     "shutter"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_155385.png",
    "file": "assets/sfx/freesound/3-analog-camera-shutters-155385/3-analog-camera-shutters.mp3",
    "fetched": "2026-12-21"
   },
@@ -1363,7 +1363,7 @@
     "sound",
     "swoosh"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_157792.png",
    "file": "assets/sfx/freesound/airpipe-swoosh-02-aiff-157792/airpipe-swoosh-02-aiff.mp3",
    "fetched": "2026-12-21"
   },
@@ -1400,7 +1400,7 @@
     "Hit",
     "Smash"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_268084.png",
    "file": "assets/sfx/freesound/bass-boom-268084/bass-boom.mp3",
    "fetched": "2026-12-21"
   },
@@ -1435,7 +1435,7 @@
     "poping",
     "poppy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_240566.png",
    "file": "assets/sfx/freesound/blip-plock-pop-240566/blip-plock-pop.mp3",
    "fetched": "2026-12-21"
   },
@@ -1469,7 +1469,7 @@
     "gamescore",
     "impact"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_535592.png",
    "file": "assets/sfx/freesound/boom-impact-2-535592/boom-impact-2.mp3",
    "fetched": "2026-12-21"
   },
@@ -1502,7 +1502,7 @@
     "boom",
     "cinematic"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_555245.png",
    "file": "assets/sfx/freesound/bright-cinematic-boom-fast-reverb-555245/bright-cinematic-boom-fast-reverb.mp3",
    "fetched": "2026-12-21"
   },
@@ -1535,7 +1535,7 @@
     "boom",
     "cinematic"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_555243.png",
    "file": "assets/sfx/freesound/bright-cinematic-boom-slow-reverb-555243/bright-cinematic-boom-slow-reverb.mp3",
    "fetched": "2026-12-21"
   },
@@ -1566,7 +1566,7 @@
     "Camera-Shutter",
     "Shutter"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_170229.png",
    "file": "assets/sfx/freesound/camera-shutter-170229/camera-shutter.mp3",
    "fetched": "2026-12-21"
   },
@@ -1602,7 +1602,7 @@
     "photo",
     "shutter"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_271010.png",
    "file": "assets/sfx/freesound/camera-shutter-click-271010/camera-shutter-click.mp3",
    "fetched": "2026-12-21"
   },
@@ -1633,7 +1633,7 @@
     "fast",
     "shutter"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_154374.png",
    "file": "assets/sfx/freesound/camera-shutter-fast-wav-154374/camera-shutter-fast-wav.mp3",
    "fetched": "2026-12-21"
   },
@@ -1666,7 +1666,7 @@
     "whip",
     "whoosh"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_142348.png",
    "file": "assets/sfx/freesound/cartoony-whooshes-142348/cartoony-whooshes.mp3",
    "fetched": "2026-12-21"
   },
@@ -1697,7 +1697,7 @@
     "cash-register",
     "money"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_721774.png",
    "file": "assets/sfx/freesound/cash-register-721774/cash-register.mp3",
    "fetched": "2026-12-21"
   },
@@ -1733,7 +1733,7 @@
     "sound",
     "supermarket"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_455397.png",
    "file": "assets/sfx/freesound/cash-register-beep-sound-wav-455397/cash-register-beep-sound-wav.mp3",
    "fetched": "2026-12-21"
   },
@@ -1764,7 +1764,7 @@
     "feet",
     "foot"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_474239.png",
    "file": "assets/sfx/freesound/cash-register-sound-effect-mp3-474239/cash-register-sound-effect-mp3.mp3",
    "fetched": "2026-12-21"
   },
@@ -1800,7 +1800,7 @@
     "swoosh",
     "swosh"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_351256.png",
    "file": "assets/sfx/freesound/deep-whoosh-1-351256/deep-whoosh-1.mp3",
    "fetched": "2026-12-21"
   },
@@ -1835,7 +1835,7 @@
     "multiple",
     "stereo"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_169085.png",
    "file": "assets/sfx/freesound/disco-clap-169085/disco-clap.mp3",
    "fetched": "2026-12-21"
   },
@@ -1870,7 +1870,7 @@
     "sample",
     "technologic-noise"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_237607.png",
    "file": "assets/sfx/freesound/glitch-01-237607/glitch-01.mp3",
    "fetched": "2026-12-21"
   },
@@ -1906,7 +1906,7 @@
     "electronics",
     "freaky"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_392602.png",
    "file": "assets/sfx/freesound/glitch-392602/glitch.mp3",
    "fetched": "2026-12-21"
   },
@@ -1940,7 +1940,7 @@
     "noise",
     "static-crush"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_277053.png",
    "file": "assets/sfx/freesound/glitch-sound-1-277053/glitch-sound-1.mp3",
    "fetched": "2026-12-21"
   },
@@ -1976,7 +1976,7 @@
     "metallic",
     "metallophone"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_348924.png",
    "file": "assets/sfx/freesound/glockenspiel-46-f4-04-348924/glockenspiel-46-f4-04.mp3",
    "fetched": "2026-12-21"
   },
@@ -2010,7 +2010,7 @@
     "whoosh",
     "woosh"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_172779.png",
    "file": "assets/sfx/freesound/impact-172779/impact.mp3",
    "fetched": "2026-12-21"
   },
@@ -2046,7 +2046,7 @@
     "sound-effekt",
     "sweep"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_244249.png",
    "file": "assets/sfx/freesound/impact-riser-01-244249/impact-riser-01.mp3",
    "fetched": "2026-12-21"
   },
@@ -2077,7 +2077,7 @@
     "stereo",
     "typing"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_79388.png",
    "file": "assets/sfx/freesound/keyboard-typing-wav-79388/keyboard-typing-wav.mp3",
    "fetched": "2026-12-21"
   },
@@ -2113,7 +2113,7 @@
     "metal",
     "noise"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_530486.png",
    "file": "assets/sfx/freesound/metal-impact-530486/metal-impact.mp3",
    "fetched": "2026-12-21"
   },
@@ -2144,7 +2144,7 @@
     "double",
     "mouse"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_534104.png",
    "file": "assets/sfx/freesound/mouse-click-double-00-flac-534104/mouse-click-double-00-flac.mp3",
    "fetched": "2026-12-21"
   },
@@ -2180,7 +2180,7 @@
     "game",
     "interface"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_347544.png",
    "file": "assets/sfx/freesound/mouse-click-sounds-347544/mouse-click-sounds.mp3",
    "fetched": "2026-12-21"
   },
@@ -2214,7 +2214,7 @@
     "pointer",
     "various"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_208204.png",
    "file": "assets/sfx/freesound/mouse-clicks-208204/mouse-clicks.mp3",
    "fetched": "2026-12-21"
   },
@@ -2248,7 +2248,7 @@
     "computer",
     "mouse"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_399443.png",
    "file": "assets/sfx/freesound/mouse-clicks-399443/mouse-clicks.mp3",
    "fetched": "2026-12-21"
   },
@@ -2284,7 +2284,7 @@
     "demolition",
     "destroy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_149966.png",
    "file": "assets/sfx/freesound/muffled-distant-explosion-149966/muffled-distant-explosion.mp3",
    "fetched": "2026-12-21"
   },
@@ -2320,7 +2320,7 @@
     "money",
     "register"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_584168.png",
    "file": "assets/sfx/freesound/old-cash-register-open-and-close-with-a-bing-584168/old-cash-register-open-and-close-with-a-bing.mp3",
    "fetched": "2026-12-21"
   },
@@ -2351,7 +2351,7 @@
     "Popping",
     "pop"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_244654.png",
    "file": "assets/sfx/freesound/pop-2-244654/pop-2.mp3",
    "fetched": "2026-12-21"
   },
@@ -2386,7 +2386,7 @@
     "pop-in",
     "pop-out"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_97978.png",
    "file": "assets/sfx/freesound/pop-aif-97978/pop-aif.mp3",
    "fetched": "2026-12-21"
   },
@@ -2420,7 +2420,7 @@
     "poppingbubble",
     "poppy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_319107.png",
    "file": "assets/sfx/freesound/pop-made-by-duffybro-319107/pop-made-by-duffybro.mp3",
    "fetched": "2026-12-21"
   },
@@ -2457,7 +2457,7 @@
     "cinematic",
     "drop"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_348244.png",
    "file": "assets/sfx/freesound/punch-boxing-01-wav-348244/punch-boxing-01-wav.mp3",
    "fetched": "2026-12-21"
   },
@@ -2493,7 +2493,7 @@
     "phonograph",
     "record"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_431773.png",
    "file": "assets/sfx/freesound/record-scratch-2-431773/record-scratch-2.mp3",
    "fetched": "2026-12-21"
   },
@@ -2529,7 +2529,7 @@
     "phonograph",
     "record"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_431778.png",
    "file": "assets/sfx/freesound/record-scratch-3-431778/record-scratch-3.mp3",
    "fetched": "2026-12-21"
   },
@@ -2565,7 +2565,7 @@
     "phonograph",
     "record"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_431777.png",
    "file": "assets/sfx/freesound/record-scratch-4-431777/record-scratch-4.mp3",
    "fetched": "2026-12-21"
   },
@@ -2601,7 +2601,7 @@
     "phonograph",
     "record"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_431780.png",
    "file": "assets/sfx/freesound/record-scratch-5-431780/record-scratch-5.mp3",
    "fetched": "2026-12-21"
   },
@@ -2637,7 +2637,7 @@
     "sfx",
     "sound"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_561207.png",
    "file": "assets/sfx/freesound/riser-561207/riser.mp3",
    "fetched": "2026-12-21"
   },
@@ -2673,7 +2673,7 @@
     "hammer-time",
     "hit"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_54850.png",
    "file": "assets/sfx/freesound/rubber-metal-wood-impact-collision-bang-54850/rubber-metal-wood-impact-collision-bang.mp3",
    "fetched": "2026-12-21"
   },
@@ -2709,7 +2709,7 @@
     "movie",
     "riser"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_396161.png",
    "file": "assets/sfx/freesound/scary-hits-risers-001-396161/scary-hits-risers-001.mp3",
    "fetched": "2026-12-21"
   },
@@ -2745,7 +2745,7 @@
     "movie",
     "riser"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_396160.png",
    "file": "assets/sfx/freesound/scary-hits-risers-002-396160/scary-hits-risers-002.mp3",
    "fetched": "2026-12-21"
   },
@@ -2780,7 +2780,7 @@
     "type",
     "typing"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_580786.png",
    "file": "assets/sfx/freesound/single-clicks-keyboard-sound-580786/single-clicks-keyboard-sound.mp3",
    "fetched": "2026-12-21"
   },
@@ -2816,7 +2816,7 @@
     "flourish",
     "game"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_220191.png",
    "file": "assets/sfx/freesound/space-swoosh-brighter-220191/space-swoosh-brighter.mp3",
    "fetched": "2026-12-21"
   },
@@ -2852,7 +2852,7 @@
     "h2",
     "luft"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_60007.png",
    "file": "assets/sfx/freesound/swipe-whoosh-60007/swipe-whoosh.mp3",
    "fetched": "2026-12-21"
   },
@@ -2886,7 +2886,7 @@
     "swoosh",
     "whoosh"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_234555.png",
    "file": "assets/sfx/freesound/swoosh-explosion-234555/swoosh-explosion.mp3",
    "fetched": "2026-12-21"
   },
@@ -2922,7 +2922,7 @@
     "h2",
     "luft"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_60026.png",
    "file": "assets/sfx/freesound/swosh-swoosh-whoosh-air-sound-free-high-quality-60026/swosh-swoosh-whoosh-air-sound-free-high-quality.mp3",
    "fetched": "2026-12-21"
   },
@@ -2958,7 +2958,7 @@
     "ding",
     "hit"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_349503.png",
    "file": "assets/sfx/freesound/triangle-open-02-349503/triangle-open-02.mp3",
    "fetched": "2026-12-21"
   },
@@ -2990,7 +2990,7 @@
     "tone",
     "typing"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_176066.png",
    "file": "assets/sfx/freesound/typing-phone-02-mp3-176066/typing-phone-02-mp3.mp3",
    "fetched": "2026-12-21"
   },
@@ -3024,7 +3024,7 @@
     "vhs",
     "video"
    ],
-   "preview": null,
+   "preview": "assets/_previews/freesound_264935.png",
    "file": "assets/sfx/freesound/vhs-glitch-264935/vhs-glitch.mp3",
    "fetched": "2026-12-21"
   },
@@ -3053,7 +3053,7 @@
     "zap",
     "highDown"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_highdown.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/highDown.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3083,7 +3083,7 @@
     "zap",
     "highUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_highup.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/highUp.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3113,7 +3113,7 @@
     "zap",
     "laser"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_laser1.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/laser1.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3143,7 +3143,7 @@
     "zap",
     "laser"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_laser2.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/laser2.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3173,7 +3173,7 @@
     "zap",
     "laser"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_laser3.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/laser3.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3203,7 +3203,7 @@
     "zap",
     "laser"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_laser4.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/laser4.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3233,7 +3233,7 @@
     "zap",
     "laser"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_laser5.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/laser5.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3263,7 +3263,7 @@
     "zap",
     "laser"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_laser6.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/laser6.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3293,7 +3293,7 @@
     "zap",
     "laser"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_laser7.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/laser7.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3323,7 +3323,7 @@
     "zap",
     "laser"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_laser8.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/laser8.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3353,7 +3353,7 @@
     "zap",
     "laser"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_laser9.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/laser9.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3383,7 +3383,7 @@
     "zap",
     "lowDown"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_lowdown.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/lowDown.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3413,7 +3413,7 @@
     "zap",
     "lowRandom"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_lowrandom.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/lowRandom.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3443,7 +3443,7 @@
     "zap",
     "lowThreeTone"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_lowthreetone.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/lowThreeTone.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3473,7 +3473,7 @@
     "zap",
     "pepSound"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_pepsound1.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/pepSound1.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3503,7 +3503,7 @@
     "zap",
     "pepSound"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_pepsound2.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/pepSound2.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3533,7 +3533,7 @@
     "zap",
     "pepSound"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_pepsound3.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/pepSound3.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3563,7 +3563,7 @@
     "zap",
     "pepSound"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_pepsound4.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/pepSound4.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3593,7 +3593,7 @@
     "zap",
     "pepSound"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_pepsound5.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/pepSound5.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3623,7 +3623,7 @@
     "zap",
     "phaseJump"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_phasejump1.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/phaseJump1.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3653,7 +3653,7 @@
     "zap",
     "phaseJump"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_phasejump2.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/phaseJump2.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3683,7 +3683,7 @@
     "zap",
     "phaseJump"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_phasejump3.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/phaseJump3.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3713,7 +3713,7 @@
     "zap",
     "phaseJump"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_phasejump4.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/phaseJump4.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3743,7 +3743,7 @@
     "zap",
     "phaseJump"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_phasejump5.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/phaseJump5.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3773,7 +3773,7 @@
     "zap",
     "phaserDown"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_phaserdown1.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/phaserDown1.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3803,7 +3803,7 @@
     "zap",
     "phaserDown"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_phaserdown2.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/phaserDown2.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3833,7 +3833,7 @@
     "zap",
     "phaserDown"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_phaserdown3.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/phaserDown3.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3863,7 +3863,7 @@
     "zap",
     "phaserUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_phaserup1.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/phaserUp1.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3893,7 +3893,7 @@
     "zap",
     "phaserUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_phaserup2.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/phaserUp2.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3923,7 +3923,7 @@
     "zap",
     "phaserUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_phaserup3.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/phaserUp3.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3953,7 +3953,7 @@
     "zap",
     "phaserUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_phaserup4.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/phaserUp4.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -3983,7 +3983,7 @@
     "zap",
     "phaserUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_phaserup5.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/phaserUp5.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4013,7 +4013,7 @@
     "zap",
     "phaserUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_phaserup6.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/phaserUp6.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4043,7 +4043,7 @@
     "zap",
     "phaserUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_phaserup7.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/phaserUp7.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4073,7 +4073,7 @@
     "zap",
     "powerUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_powerup1.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/powerUp1.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4103,7 +4103,7 @@
     "zap",
     "powerUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_powerup10.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/powerUp10.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4133,7 +4133,7 @@
     "zap",
     "powerUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_powerup11.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/powerUp11.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4163,7 +4163,7 @@
     "zap",
     "powerUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_powerup12.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/powerUp12.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4193,7 +4193,7 @@
     "zap",
     "powerUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_powerup2.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/powerUp2.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4223,7 +4223,7 @@
     "zap",
     "powerUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_powerup3.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/powerUp3.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4253,7 +4253,7 @@
     "zap",
     "powerUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_powerup4.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/powerUp4.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4283,7 +4283,7 @@
     "zap",
     "powerUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_powerup5.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/powerUp5.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4313,7 +4313,7 @@
     "zap",
     "powerUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_powerup6.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/powerUp6.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4343,7 +4343,7 @@
     "zap",
     "powerUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_powerup7.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/powerUp7.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4373,7 +4373,7 @@
     "zap",
     "powerUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_powerup8.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/powerUp8.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4403,7 +4403,7 @@
     "zap",
     "powerUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_powerup9.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/powerUp9.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4433,7 +4433,7 @@
     "zap",
     "spaceTrash"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_spacetrash1.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/spaceTrash1.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4463,7 +4463,7 @@
     "zap",
     "spaceTrash"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_spacetrash2.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/spaceTrash2.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4493,7 +4493,7 @@
     "zap",
     "spaceTrash"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_spacetrash3.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/spaceTrash3.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4523,7 +4523,7 @@
     "zap",
     "spaceTrash"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_spacetrash4.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/spaceTrash4.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4553,7 +4553,7 @@
     "zap",
     "spaceTrash"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_spacetrash5.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/spaceTrash5.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4583,7 +4583,7 @@
     "zap",
     "threeTone"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_threetone1.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/threeTone1.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4613,7 +4613,7 @@
     "zap",
     "threeTone"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_threetone2.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/threeTone2.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4643,7 +4643,7 @@
     "zap",
     "tone"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_tone1.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/tone1.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4673,7 +4673,7 @@
     "zap",
     "twoTone"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_twotone1.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/twoTone1.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4703,7 +4703,7 @@
     "zap",
     "twoTone"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_twotone2.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/twoTone2.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4733,7 +4733,7 @@
     "zap",
     "zap"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_zap1.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/zap1.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4763,7 +4763,7 @@
     "zap",
     "zap"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_zap2.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/zap2.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4793,7 +4793,7 @@
     "zap",
     "zapThreeToneDown"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_zapthreetonedown.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/zapThreeToneDown.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4823,7 +4823,7 @@
     "zap",
     "zapThreeToneUp"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_zapthreetoneup.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/zapThreeToneUp.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4853,7 +4853,7 @@
     "zap",
     "zapTwoTone"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_zaptwotone.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/zapTwoTone.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4883,7 +4883,7 @@
     "zap",
     "zapTwoTone"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_zaptwotone2.png",
    "file": "assets/sfx/kenney/digital-audio/Audio/zapTwoTone2.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4913,7 +4913,7 @@
     "zap",
     "Preview"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_digital-audio_preview.png",
    "file": "assets/sfx/kenney/digital-audio/Preview.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_digital-audio"
@@ -4943,7 +4943,7 @@
     "footstep",
     "carpet"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-carpet-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_carpet_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -4973,7 +4973,7 @@
     "footstep",
     "carpet"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-carpet-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_carpet_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5003,7 +5003,7 @@
     "footstep",
     "carpet"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-carpet-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_carpet_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5033,7 +5033,7 @@
     "footstep",
     "carpet"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-carpet-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_carpet_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5063,7 +5063,7 @@
     "footstep",
     "carpet"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-carpet-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_carpet_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5093,7 +5093,7 @@
     "footstep",
     "concrete"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-concrete-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_concrete_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5123,7 +5123,7 @@
     "footstep",
     "concrete"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-concrete-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_concrete_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5153,7 +5153,7 @@
     "footstep",
     "concrete"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-concrete-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_concrete_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5183,7 +5183,7 @@
     "footstep",
     "concrete"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-concrete-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_concrete_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5213,7 +5213,7 @@
     "footstep",
     "concrete"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-concrete-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_concrete_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5243,7 +5243,7 @@
     "footstep",
     "grass"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-grass-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_grass_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5273,7 +5273,7 @@
     "footstep",
     "grass"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-grass-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_grass_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5303,7 +5303,7 @@
     "footstep",
     "grass"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-grass-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_grass_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5333,7 +5333,7 @@
     "footstep",
     "grass"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-grass-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_grass_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5363,7 +5363,7 @@
     "footstep",
     "grass"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-grass-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_grass_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5393,7 +5393,7 @@
     "footstep",
     "snow"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-snow-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_snow_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5423,7 +5423,7 @@
     "footstep",
     "snow"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-snow-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_snow_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5453,7 +5453,7 @@
     "footstep",
     "snow"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-snow-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_snow_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5483,7 +5483,7 @@
     "footstep",
     "snow"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-snow-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_snow_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5513,7 +5513,7 @@
     "footstep",
     "snow"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-snow-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_snow_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5543,7 +5543,7 @@
     "footstep",
     "wood"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-wood-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_wood_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5573,7 +5573,7 @@
     "footstep",
     "wood"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-wood-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_wood_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5603,7 +5603,7 @@
     "footstep",
     "wood"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-wood-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_wood_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5633,7 +5633,7 @@
     "footstep",
     "wood"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-wood-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_wood_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5663,7 +5663,7 @@
     "footstep",
     "wood"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_footstep-wood-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/footstep_wood_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5693,7 +5693,7 @@
     "impactBell",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactbell-heavy-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactBell_heavy_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5723,7 +5723,7 @@
     "impactBell",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactbell-heavy-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactBell_heavy_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5753,7 +5753,7 @@
     "impactBell",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactbell-heavy-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactBell_heavy_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5783,7 +5783,7 @@
     "impactBell",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactbell-heavy-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactBell_heavy_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5813,7 +5813,7 @@
     "impactBell",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactbell-heavy-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactBell_heavy_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5843,7 +5843,7 @@
     "impactGeneric",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactgeneric-light-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGeneric_light_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5873,7 +5873,7 @@
     "impactGeneric",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactgeneric-light-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGeneric_light_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5903,7 +5903,7 @@
     "impactGeneric",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactgeneric-light-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGeneric_light_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5933,7 +5933,7 @@
     "impactGeneric",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactgeneric-light-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGeneric_light_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5963,7 +5963,7 @@
     "impactGeneric",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactgeneric-light-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGeneric_light_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -5993,7 +5993,7 @@
     "impactGlass",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactglass-heavy-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGlass_heavy_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6023,7 +6023,7 @@
     "impactGlass",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactglass-heavy-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGlass_heavy_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6053,7 +6053,7 @@
     "impactGlass",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactglass-heavy-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGlass_heavy_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6083,7 +6083,7 @@
     "impactGlass",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactglass-heavy-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGlass_heavy_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6113,7 +6113,7 @@
     "impactGlass",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactglass-heavy-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGlass_heavy_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6143,7 +6143,7 @@
     "impactGlass",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactglass-light-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGlass_light_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6173,7 +6173,7 @@
     "impactGlass",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactglass-light-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGlass_light_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6203,7 +6203,7 @@
     "impactGlass",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactglass-light-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGlass_light_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6233,7 +6233,7 @@
     "impactGlass",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactglass-light-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGlass_light_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6263,7 +6263,7 @@
     "impactGlass",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactglass-light-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGlass_light_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6293,7 +6293,7 @@
     "impactGlass",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactglass-medium-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGlass_medium_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6323,7 +6323,7 @@
     "impactGlass",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactglass-medium-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGlass_medium_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6353,7 +6353,7 @@
     "impactGlass",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactglass-medium-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGlass_medium_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6383,7 +6383,7 @@
     "impactGlass",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactglass-medium-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGlass_medium_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6413,7 +6413,7 @@
     "impactGlass",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactglass-medium-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactGlass_medium_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6443,7 +6443,7 @@
     "impactMetal",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmetal-heavy-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMetal_heavy_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6473,7 +6473,7 @@
     "impactMetal",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmetal-heavy-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMetal_heavy_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6503,7 +6503,7 @@
     "impactMetal",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmetal-heavy-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMetal_heavy_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6533,7 +6533,7 @@
     "impactMetal",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmetal-heavy-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMetal_heavy_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6563,7 +6563,7 @@
     "impactMetal",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmetal-heavy-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMetal_heavy_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6593,7 +6593,7 @@
     "impactMetal",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmetal-light-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMetal_light_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6623,7 +6623,7 @@
     "impactMetal",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmetal-light-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMetal_light_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6653,7 +6653,7 @@
     "impactMetal",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmetal-light-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMetal_light_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6683,7 +6683,7 @@
     "impactMetal",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmetal-light-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMetal_light_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6713,7 +6713,7 @@
     "impactMetal",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmetal-light-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMetal_light_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6743,7 +6743,7 @@
     "impactMetal",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmetal-medium-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMetal_medium_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6773,7 +6773,7 @@
     "impactMetal",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmetal-medium-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMetal_medium_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6803,7 +6803,7 @@
     "impactMetal",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmetal-medium-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMetal_medium_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6833,7 +6833,7 @@
     "impactMetal",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmetal-medium-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMetal_medium_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6863,7 +6863,7 @@
     "impactMetal",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmetal-medium-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMetal_medium_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6892,7 +6892,7 @@
     "thud",
     "impactMining"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmining-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMining_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6921,7 +6921,7 @@
     "thud",
     "impactMining"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmining-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMining_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6950,7 +6950,7 @@
     "thud",
     "impactMining"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmining-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMining_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -6979,7 +6979,7 @@
     "thud",
     "impactMining"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmining-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMining_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7008,7 +7008,7 @@
     "thud",
     "impactMining"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactmining-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactMining_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7038,7 +7038,7 @@
     "impactPlank",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplank-medium-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlank_medium_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7068,7 +7068,7 @@
     "impactPlank",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplank-medium-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlank_medium_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7098,7 +7098,7 @@
     "impactPlank",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplank-medium-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlank_medium_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7128,7 +7128,7 @@
     "impactPlank",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplank-medium-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlank_medium_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7158,7 +7158,7 @@
     "impactPlank",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplank-medium-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlank_medium_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7188,7 +7188,7 @@
     "impactPlate",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplate-heavy-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlate_heavy_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7218,7 +7218,7 @@
     "impactPlate",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplate-heavy-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlate_heavy_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7248,7 +7248,7 @@
     "impactPlate",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplate-heavy-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlate_heavy_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7278,7 +7278,7 @@
     "impactPlate",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplate-heavy-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlate_heavy_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7308,7 +7308,7 @@
     "impactPlate",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplate-heavy-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlate_heavy_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7338,7 +7338,7 @@
     "impactPlate",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplate-light-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlate_light_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7368,7 +7368,7 @@
     "impactPlate",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplate-light-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlate_light_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7398,7 +7398,7 @@
     "impactPlate",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplate-light-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlate_light_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7428,7 +7428,7 @@
     "impactPlate",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplate-light-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlate_light_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7458,7 +7458,7 @@
     "impactPlate",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplate-light-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlate_light_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7488,7 +7488,7 @@
     "impactPlate",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplate-medium-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlate_medium_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7518,7 +7518,7 @@
     "impactPlate",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplate-medium-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlate_medium_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7548,7 +7548,7 @@
     "impactPlate",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplate-medium-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlate_medium_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7578,7 +7578,7 @@
     "impactPlate",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplate-medium-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlate_medium_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7608,7 +7608,7 @@
     "impactPlate",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactplate-medium-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPlate_medium_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7638,7 +7638,7 @@
     "impactPunch",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactpunch-heavy-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPunch_heavy_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7668,7 +7668,7 @@
     "impactPunch",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactpunch-heavy-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPunch_heavy_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7698,7 +7698,7 @@
     "impactPunch",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactpunch-heavy-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPunch_heavy_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7728,7 +7728,7 @@
     "impactPunch",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactpunch-heavy-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPunch_heavy_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7758,7 +7758,7 @@
     "impactPunch",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactpunch-heavy-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPunch_heavy_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7788,7 +7788,7 @@
     "impactPunch",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactpunch-medium-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPunch_medium_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7818,7 +7818,7 @@
     "impactPunch",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactpunch-medium-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPunch_medium_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7848,7 +7848,7 @@
     "impactPunch",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactpunch-medium-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPunch_medium_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7878,7 +7878,7 @@
     "impactPunch",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactpunch-medium-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPunch_medium_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7908,7 +7908,7 @@
     "impactPunch",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactpunch-medium-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactPunch_medium_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7938,7 +7938,7 @@
     "impactSoft",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactsoft-heavy-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactSoft_heavy_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7968,7 +7968,7 @@
     "impactSoft",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactsoft-heavy-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactSoft_heavy_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -7998,7 +7998,7 @@
     "impactSoft",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactsoft-heavy-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactSoft_heavy_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8028,7 +8028,7 @@
     "impactSoft",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactsoft-heavy-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactSoft_heavy_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8058,7 +8058,7 @@
     "impactSoft",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactsoft-heavy-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactSoft_heavy_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8088,7 +8088,7 @@
     "impactSoft",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactsoft-medium-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactSoft_medium_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8118,7 +8118,7 @@
     "impactSoft",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactsoft-medium-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactSoft_medium_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8148,7 +8148,7 @@
     "impactSoft",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactsoft-medium-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactSoft_medium_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8178,7 +8178,7 @@
     "impactSoft",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactsoft-medium-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactSoft_medium_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8208,7 +8208,7 @@
     "impactSoft",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactsoft-medium-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactSoft_medium_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8238,7 +8238,7 @@
     "impactTin",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impacttin-medium-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactTin_medium_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8268,7 +8268,7 @@
     "impactTin",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impacttin-medium-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactTin_medium_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8298,7 +8298,7 @@
     "impactTin",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impacttin-medium-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactTin_medium_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8328,7 +8328,7 @@
     "impactTin",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impacttin-medium-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactTin_medium_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8358,7 +8358,7 @@
     "impactTin",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impacttin-medium-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactTin_medium_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8388,7 +8388,7 @@
     "impactWood",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactwood-heavy-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactWood_heavy_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8418,7 +8418,7 @@
     "impactWood",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactwood-heavy-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactWood_heavy_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8448,7 +8448,7 @@
     "impactWood",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactwood-heavy-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactWood_heavy_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8478,7 +8478,7 @@
     "impactWood",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactwood-heavy-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactWood_heavy_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8508,7 +8508,7 @@
     "impactWood",
     "heavy"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactwood-heavy-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactWood_heavy_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8538,7 +8538,7 @@
     "impactWood",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactwood-light-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactWood_light_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8568,7 +8568,7 @@
     "impactWood",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactwood-light-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactWood_light_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8598,7 +8598,7 @@
     "impactWood",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactwood-light-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactWood_light_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8628,7 +8628,7 @@
     "impactWood",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactwood-light-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactWood_light_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8658,7 +8658,7 @@
     "impactWood",
     "light"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactwood-light-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactWood_light_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8688,7 +8688,7 @@
     "impactWood",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactwood-medium-000.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactWood_medium_000.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8718,7 +8718,7 @@
     "impactWood",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactwood-medium-001.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactWood_medium_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8748,7 +8748,7 @@
     "impactWood",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactwood-medium-002.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactWood_medium_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8778,7 +8778,7 @@
     "impactWood",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactwood-medium-003.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactWood_medium_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8808,7 +8808,7 @@
     "impactWood",
     "medium"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_impact-sounds_impactwood-medium-004.png",
    "file": "assets/sfx/kenney/impact-sounds/Audio/impactWood_medium_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_impact-sounds"
@@ -8837,7 +8837,7 @@
     "notification",
     "back"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_back-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/back_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -8866,7 +8866,7 @@
     "notification",
     "back"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_back-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/back_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -8895,7 +8895,7 @@
     "notification",
     "back"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_back-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/back_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -8924,7 +8924,7 @@
     "notification",
     "back"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_back-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/back_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -8953,7 +8953,7 @@
     "notification",
     "bong"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_bong-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/bong_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -8982,7 +8982,7 @@
     "notification",
     "click"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_click-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/click_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9011,7 +9011,7 @@
     "notification",
     "click"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_click-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/click_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9040,7 +9040,7 @@
     "notification",
     "click"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_click-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/click_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9069,7 +9069,7 @@
     "notification",
     "click"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_click-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/click_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9098,7 +9098,7 @@
     "notification",
     "click"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_click-005.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/click_005.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9127,7 +9127,7 @@
     "notification",
     "close"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_close-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/close_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9156,7 +9156,7 @@
     "notification",
     "close"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_close-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/close_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9185,7 +9185,7 @@
     "notification",
     "close"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_close-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/close_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9214,7 +9214,7 @@
     "notification",
     "close"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_close-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/close_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9243,7 +9243,7 @@
     "notification",
     "confirmation"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_confirmation-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/confirmation_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9272,7 +9272,7 @@
     "notification",
     "confirmation"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_confirmation-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/confirmation_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9301,7 +9301,7 @@
     "notification",
     "confirmation"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_confirmation-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/confirmation_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9330,7 +9330,7 @@
     "notification",
     "confirmation"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_confirmation-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/confirmation_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9359,7 +9359,7 @@
     "notification",
     "drop"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_drop-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/drop_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9388,7 +9388,7 @@
     "notification",
     "drop"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_drop-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/drop_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9417,7 +9417,7 @@
     "notification",
     "drop"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_drop-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/drop_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9446,7 +9446,7 @@
     "notification",
     "drop"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_drop-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/drop_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9475,7 +9475,7 @@
     "notification",
     "error"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_error-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/error_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9504,7 +9504,7 @@
     "notification",
     "error"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_error-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/error_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9533,7 +9533,7 @@
     "notification",
     "error"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_error-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/error_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9562,7 +9562,7 @@
     "notification",
     "error"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_error-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/error_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9591,7 +9591,7 @@
     "notification",
     "error"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_error-005.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/error_005.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9620,7 +9620,7 @@
     "notification",
     "error"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_error-006.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/error_006.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9649,7 +9649,7 @@
     "notification",
     "error"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_error-007.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/error_007.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9678,7 +9678,7 @@
     "notification",
     "error"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_error-008.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/error_008.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9707,7 +9707,7 @@
     "notification",
     "glass"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_glass-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/glass_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9736,7 +9736,7 @@
     "notification",
     "glass"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_glass-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/glass_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9765,7 +9765,7 @@
     "notification",
     "glass"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_glass-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/glass_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9794,7 +9794,7 @@
     "notification",
     "glass"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_glass-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/glass_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9823,7 +9823,7 @@
     "notification",
     "glass"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_glass-005.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/glass_005.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9852,7 +9852,7 @@
     "notification",
     "glass"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_glass-006.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/glass_006.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9881,7 +9881,7 @@
     "notification",
     "glitch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_glitch-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/glitch_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9910,7 +9910,7 @@
     "notification",
     "glitch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_glitch-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/glitch_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9939,7 +9939,7 @@
     "notification",
     "glitch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_glitch-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/glitch_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9968,7 +9968,7 @@
     "notification",
     "glitch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_glitch-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/glitch_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -9997,7 +9997,7 @@
     "notification",
     "maximize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_maximize-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/maximize_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10026,7 +10026,7 @@
     "notification",
     "maximize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_maximize-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/maximize_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10055,7 +10055,7 @@
     "notification",
     "maximize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_maximize-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/maximize_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10084,7 +10084,7 @@
     "notification",
     "maximize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_maximize-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/maximize_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10113,7 +10113,7 @@
     "notification",
     "maximize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_maximize-005.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/maximize_005.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10142,7 +10142,7 @@
     "notification",
     "maximize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_maximize-006.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/maximize_006.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10171,7 +10171,7 @@
     "notification",
     "maximize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_maximize-007.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/maximize_007.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10200,7 +10200,7 @@
     "notification",
     "maximize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_maximize-008.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/maximize_008.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10229,7 +10229,7 @@
     "notification",
     "maximize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_maximize-009.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/maximize_009.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10258,7 +10258,7 @@
     "notification",
     "minimize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_minimize-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/minimize_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10287,7 +10287,7 @@
     "notification",
     "minimize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_minimize-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/minimize_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10316,7 +10316,7 @@
     "notification",
     "minimize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_minimize-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/minimize_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10345,7 +10345,7 @@
     "notification",
     "minimize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_minimize-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/minimize_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10374,7 +10374,7 @@
     "notification",
     "minimize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_minimize-005.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/minimize_005.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10403,7 +10403,7 @@
     "notification",
     "minimize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_minimize-006.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/minimize_006.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10432,7 +10432,7 @@
     "notification",
     "minimize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_minimize-007.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/minimize_007.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10461,7 +10461,7 @@
     "notification",
     "minimize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_minimize-008.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/minimize_008.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10490,7 +10490,7 @@
     "notification",
     "minimize"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_minimize-009.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/minimize_009.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10519,7 +10519,7 @@
     "notification",
     "open"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_open-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/open_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10548,7 +10548,7 @@
     "notification",
     "open"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_open-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/open_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10577,7 +10577,7 @@
     "notification",
     "open"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_open-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/open_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10606,7 +10606,7 @@
     "notification",
     "open"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_open-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/open_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10635,7 +10635,7 @@
     "notification",
     "pluck"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_pluck-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/pluck_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10664,7 +10664,7 @@
     "notification",
     "pluck"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_pluck-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/pluck_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10693,7 +10693,7 @@
     "notification",
     "question"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_question-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/question_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10722,7 +10722,7 @@
     "notification",
     "question"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_question-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/question_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10751,7 +10751,7 @@
     "notification",
     "question"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_question-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/question_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10780,7 +10780,7 @@
     "notification",
     "question"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_question-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/question_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10809,7 +10809,7 @@
     "notification",
     "scratch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_scratch-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/scratch_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10838,7 +10838,7 @@
     "notification",
     "scratch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_scratch-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/scratch_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10867,7 +10867,7 @@
     "notification",
     "scratch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_scratch-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/scratch_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10896,7 +10896,7 @@
     "notification",
     "scratch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_scratch-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/scratch_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10925,7 +10925,7 @@
     "notification",
     "scratch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_scratch-005.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/scratch_005.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10954,7 +10954,7 @@
     "notification",
     "scroll"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_scroll-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/scroll_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -10983,7 +10983,7 @@
     "notification",
     "scroll"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_scroll-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/scroll_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11012,7 +11012,7 @@
     "notification",
     "scroll"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_scroll-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/scroll_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11041,7 +11041,7 @@
     "notification",
     "scroll"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_scroll-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/scroll_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11070,7 +11070,7 @@
     "notification",
     "scroll"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_scroll-005.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/scroll_005.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11099,7 +11099,7 @@
     "notification",
     "select"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_select-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/select_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11128,7 +11128,7 @@
     "notification",
     "select"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_select-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/select_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11157,7 +11157,7 @@
     "notification",
     "select"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_select-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/select_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11186,7 +11186,7 @@
     "notification",
     "select"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_select-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/select_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11215,7 +11215,7 @@
     "notification",
     "select"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_select-005.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/select_005.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11244,7 +11244,7 @@
     "notification",
     "select"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_select-006.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/select_006.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11273,7 +11273,7 @@
     "notification",
     "select"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_select-007.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/select_007.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11302,7 +11302,7 @@
     "notification",
     "select"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_select-008.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/select_008.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11331,7 +11331,7 @@
     "notification",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_switch-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/switch_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11360,7 +11360,7 @@
     "notification",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_switch-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/switch_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11389,7 +11389,7 @@
     "notification",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_switch-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/switch_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11418,7 +11418,7 @@
     "notification",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_switch-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/switch_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11447,7 +11447,7 @@
     "notification",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_switch-005.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/switch_005.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11476,7 +11476,7 @@
     "notification",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_switch-006.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/switch_006.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11505,7 +11505,7 @@
     "notification",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_switch-007.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/switch_007.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11534,7 +11534,7 @@
     "notification",
     "tick"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_tick-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/tick_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11563,7 +11563,7 @@
     "notification",
     "tick"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_tick-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/tick_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11592,7 +11592,7 @@
     "notification",
     "tick"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_tick-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/tick_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11621,7 +11621,7 @@
     "notification",
     "toggle"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_toggle-001.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/toggle_001.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11650,7 +11650,7 @@
     "notification",
     "toggle"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_toggle-002.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/toggle_002.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11679,7 +11679,7 @@
     "notification",
     "toggle"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_toggle-003.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/toggle_003.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11708,7 +11708,7 @@
     "notification",
     "toggle"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_interface-sounds_toggle-004.png",
    "file": "assets/sfx/kenney/interface-sounds/Audio/toggle_004.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_interface-sounds"
@@ -11737,7 +11737,7 @@
     "switch",
     "click"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_click1.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/click1.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -11766,7 +11766,7 @@
     "switch",
     "click"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_click2.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/click2.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -11795,7 +11795,7 @@
     "switch",
     "click"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_click3.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/click3.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -11824,7 +11824,7 @@
     "switch",
     "click"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_click4.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/click4.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -11853,7 +11853,7 @@
     "switch",
     "click"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_click5.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/click5.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -11882,7 +11882,7 @@
     "switch",
     "mouseclick"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_mouseclick1.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/mouseclick1.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -11911,7 +11911,7 @@
     "switch",
     "mouserelease"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_mouserelease1.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/mouserelease1.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -11940,7 +11940,7 @@
     "switch",
     "rollover"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_rollover1.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/rollover1.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -11969,7 +11969,7 @@
     "switch",
     "rollover"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_rollover2.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/rollover2.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -11998,7 +11998,7 @@
     "switch",
     "rollover"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_rollover3.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/rollover3.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12027,7 +12027,7 @@
     "switch",
     "rollover"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_rollover4.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/rollover4.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12056,7 +12056,7 @@
     "switch",
     "rollover"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_rollover5.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/rollover5.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12085,7 +12085,7 @@
     "switch",
     "rollover"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_rollover6.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/rollover6.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12114,7 +12114,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch1.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch1.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12143,7 +12143,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch10.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch10.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12172,7 +12172,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch11.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch11.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12201,7 +12201,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch12.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch12.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12230,7 +12230,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch13.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch13.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12259,7 +12259,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch14.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch14.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12288,7 +12288,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch15.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch15.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12317,7 +12317,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch16.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch16.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12346,7 +12346,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch17.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch17.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12375,7 +12375,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch18.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch18.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12404,7 +12404,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch19.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch19.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12433,7 +12433,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch2.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch2.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12462,7 +12462,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch20.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch20.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12491,7 +12491,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch21.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch21.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12520,7 +12520,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch22.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch22.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12549,7 +12549,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch23.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch23.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12578,7 +12578,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch24.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch24.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12607,7 +12607,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch25.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch25.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12636,7 +12636,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch26.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch26.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12665,7 +12665,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch27.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch27.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12694,7 +12694,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch28.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch28.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12723,7 +12723,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch29.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch29.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12752,7 +12752,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch3.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch3.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12781,7 +12781,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch30.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch30.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12810,7 +12810,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch31.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch31.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12839,7 +12839,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch32.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch32.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12868,7 +12868,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch33.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch33.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12897,7 +12897,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch34.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch34.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12926,7 +12926,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch35.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch35.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12955,7 +12955,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch36.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch36.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -12984,7 +12984,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch37.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch37.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -13013,7 +13013,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch38.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch38.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -13042,7 +13042,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch4.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch4.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -13071,7 +13071,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch5.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch5.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -13100,7 +13100,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch6.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch6.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -13129,7 +13129,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch7.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch7.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -13158,7 +13158,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch8.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch8.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -13187,7 +13187,7 @@
     "switch",
     "switch"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_switch9.png",
    "file": "assets/sfx/kenney/ui-audio/Audio/switch9.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"
@@ -13216,7 +13216,7 @@
     "switch",
     "Preview"
    ],
-   "preview": null,
+   "preview": "assets/_previews/kenney_ui-audio_preview.png",
    "file": "assets/sfx/kenney/ui-audio/Preview.ogg",
    "fetched": "2026-12-21",
    "pack": "kenney_pack_ui-audio"

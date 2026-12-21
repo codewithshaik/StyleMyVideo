@@ -1,14 +1,18 @@
-/** Word-level timestamp, in seconds, as produced by transcribe.ts (Whisper). */
+/** Word-level timestamp, in seconds, as produced by transcribe.ts (Whisper) or a lyrics file. */
 export type WordStamp = {word: string; start: number; end: number};
 
 export type Layer =
-  | 'background'
-  | 'cutout'
-  | 'text'
-  | 'caption'
-  | 'infographic'
-  | 'text3d'
-  | 'ribbon';
+  | 'background' // video, Ken Burns photo, flat colour
+  | 'cutout' // matted subject (SubjectLayer)
+  | 'text' // big kinetic words (Caption)
+  | 'caption' // subtitle-style captions (Caption)
+  | 'infographic' // counter | bar | icon-reveal
+  | 'text3d' // React Three Fiber text: static | orbit | flythrough | tracked
+  | 'ribbon' // GlassRibbon lower thirds / CTAs
+  | 'beatcut' // BeatCut clip sequence
+  | 'collage' // CollagePaper compositor
+  | 'overlay' // procedural VFX: grain, light leak, particles, snow, flash
+  | 'sfx'; // a sound effect placed on the timeline
 
 /** One entry in the timeline. Frames are absolute, at SceneGraph.fps. */
 export type Scene = {
@@ -22,6 +26,8 @@ export type Scene = {
   params: Record<string, unknown>;
 };
 
+export type Speaker = {id: string; name?: string; video: string; subject?: string; anchor?: {top: number; cx: number}};
+
 /**
  * The single source of truth for one job. Positions in params are normalised
  * (0..1 of the frame) so one graph renders to every aspect ratio.
@@ -32,14 +38,18 @@ export type SceneGraph = {
   preset: string;
   fps: number;
   durationInFrames: number;
-  /** Paths relative to Remotion's public dir (passed to staticFile). */
-  media: {video?: string; subject?: string; audio?: string};
+  /** Paths relative to Remotion's public dir (the job's analysis folder), passed to staticFile. */
+  media: {video?: string; subject?: string; audio?: string; music?: string; musicVolume?: number; photos?: string[]; clips?: string[]};
   /** Source footage size, used to cover-fit into any output frame. */
   sourceSize?: {width: number; height: number};
   /** Where the subject's head sits in the source (normalised), from segment.ts. */
   subjectAnchor?: {top: number; cx: number};
+  speakers?: Speaker[];
   words: WordStamp[];
   beats: number[];
+  downbeats?: number[];
+  /** Per-frame tracked point (normalised source coords) from track.py, or null where lost. */
+  track?: ([number, number] | null)[];
   scenes: Scene[];
 };
 

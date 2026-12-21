@@ -21,3 +21,4 @@ assets/**/*.*
 !assets/motion-components/registry.json
 !assets/motion-components/vendor.lock.json
 !assets/README.md
+!assets/collections.json

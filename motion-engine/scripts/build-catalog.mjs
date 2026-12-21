@@ -67,9 +67,17 @@ for (const [id, file, desc] of [
   ['WordTimeline', 'src/primitives/WordTimeline.tsx', 'Whisper word timestamps -> activeWord(frame)'],
   ['Caption', 'src/primitives/Caption.tsx', 'One caption component: bounce | glow | tracked | ribbon | ring'],
   ['SceneGraphPlayer', 'src/scene-graph/SceneGraphPlayer.tsx', 'Mounts the right primitive per scene of timeline.json'],
+  ['Text3D', 'src/primitives/Text3D.tsx', 'React Three Fiber extruded text: static | orbit | flythrough | tracked'],
+  ['GlassRibbon', 'src/primitives/GlassRibbon.tsx', 'Frosted-glass lower third / tag / CTA'],
+  ['Infographic', 'src/primitives/Infographic.tsx', 'counter | bar | icon-reveal with spring()'],
+  ['BeatCut', 'src/primitives/BeatCut.tsx', 'Clip sequence with cuts snapped to beats + beat pulse'],
+  ['CollagePaper', 'src/primitives/CollagePaper.tsx', 'Paper grain, torn photo cutouts, marker captions; packs newsprint/kraft/christmas/night'],
+  ['Overlay', 'src/primitives/Overlay.tsx', 'Procedural VFX: grain, light-leak, particles, snow, flash, vignette, glitch, sprites, lights'],
+  ['ImageLayer', 'src/primitives/ImageLayer.tsx', 'Ken Burns photo background'],
+  ['Sticker', 'src/primitives/Sticker.tsx', 'Meme/emoji sticker with pop, wiggle, spin, bounce, slam, float'],
 ]) add({id: `engine_${id}`, name: id, category: 'engine', source: 'motion-engine', license: 'proprietary (StyleMyVideo)', file, description: desc, tags: ['primitive']});
 const presetsDir = path.join(ROOT, 'src/presets');
-for (const f of (await readdir(presetsDir)).filter((f) => f.endsWith('.ts') && !['index.ts', 'types.ts'].includes(f))) {
+for (const f of (await readdir(presetsDir)).filter((f) => f.endsWith('.ts') && !['index.ts', 'types.ts', 'helpers.ts', 'subtitle-styles.ts'].includes(f))) {
   const src = await readFile(path.join(presetsDir, f), 'utf8');
   add({id: `preset_${f.replace(/\.ts$/, '')}`, name: src.match(/label: '([^']+)'/)?.[1] ?? f, category: 'presets', source: 'motion-engine',
     license: 'proprietary (StyleMyVideo)', file: rel(path.join(presetsDir, f)), status: src.match(/status: '(\w+)'/)?.[1],

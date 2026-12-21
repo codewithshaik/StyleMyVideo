@@ -1,11 +1,11 @@
 import React from 'react';
-import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {interpolate, spring, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
 import type {WordStamp} from '../scene-graph/types';
 import {useWordTimeline} from './WordTimeline';
 import {fontFor} from './fonts';
 import {fitText} from '@remotion/layout-utils';
 
-export type CaptionVariant = 'bounce' | 'glow' | 'tracked' | 'ribbon' | 'ring';
+export type CaptionVariant = 'bounce' | 'glow' | 'tracked' | 'ribbon' | 'ring' | 'blur-rise';
 
 export type CaptionProps = {
   variant: CaptionVariant;
@@ -57,7 +57,7 @@ export const Caption: React.FC<CaptionProps> = (p) => {
     transform: 'translate(-50%, -50%)', width: maxWidth * width, textAlign: 'center',
     fontFamily: fam, fontSize, lineHeight: 1.02, color, opacity,
     textTransform: uppercase ? 'uppercase' : 'none', display: 'flex', flexWrap: 'wrap',
-    justifyContent: 'center', alignItems: 'center', columnGap: fontSize * 0.25,
+    justifyContent: 'center', alignItems: 'center', columnGap: fontSize * (variant === 'bounce' ? 0.34 : 0.25),
   };
 
   if (variant === 'ring') {
@@ -79,19 +79,29 @@ export const Caption: React.FC<CaptionProps> = (p) => {
 
   const wordEls = words.map((w, i) => {
     const timed = w.start >= 0;
-    const local = timed ? Math.max(0, (time - w.start) * fps) : frame - i * 2;
+    const local = timed ? Math.max(0, (time - w.start) * fps) : frame - i * (variant === 'blur-rise' ? Math.round(fps * 0.07) : 2);
     const shown = !timed || time >= w.start - 0.03;
     const active = timed && time >= w.start && time < w.end + 0.12;
     const s = spring({frame: local, fps, config: {damping: variant === 'bounce' ? 9 : 16, stiffness}});
     const style: React.CSSProperties = {display: 'inline-block', opacity: shown ? 1 : 0,
       color: active ? accent : color, whiteSpace: 'nowrap'};
     if (variant === 'bounce') {
-      style.transform = `translateY(${(1 - s) * fontSize * 0.45}px) scale(${0.55 + 0.45 * s})`;
+      style.transform = `translateY(${(1 - s) * fontSize * 0.45}px) scale(${0.55 + 0.45 * Math.min(s, 1.08)})`;
+      style.transformOrigin = '50% 80%';
     } else if (variant === 'glow') {
       const g = active ? fontSize * 0.35 : fontSize * 0.12;
       style.textShadow = `0 0 ${g}px ${accent}, 0 0 ${g * 2}px ${accent}`;
       style.color = color;
       style.opacity = shown ? interpolate(s, [0, 1], [0.2, 1]) : 0;
+    } else if (variant === 'blur-rise') {
+      // Motion Design rules: each word fades up from blurred to sharp with a small rise, no bounce or scale pop,
+      // ~0.07 s stagger, and a soft gradient on the lower half of the letters.
+      const t = interpolate(local, [0, fps * 0.45], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
+      style.opacity = shown ? t : 0;
+      style.filter = `blur(${(1 - t) * fontSize * 0.12}px)`;
+      style.transform = `translateY(${(1 - t) * fontSize * 0.22}px)`;
+      style.backgroundImage = `linear-gradient(180deg, ${active ? accent : color} 52%, ${active ? accent : color}99 100%)`;
+      style.WebkitBackgroundClip = 'text'; style.backgroundClip = 'text'; style.color = 'transparent';
     } else if (variant === 'tracked') {
       style.letterSpacing = interpolate(s, [0, 1], [-0.08, 0.04]) * fontSize;
       style.opacity = shown ? s : 0;
@@ -109,6 +119,6 @@ export const Caption: React.FC<CaptionProps> = (p) => {
       </div>
     );
   }
-  const scale = variant === 'bounce' ? 1 : interpolate(sceneIn, [0, 1], [0.94, 1]);
+  const scale = variant === 'bounce' || variant === 'blur-rise' ? 1 : interpolate(sceneIn, [0, 1], [0.94, 1]);
   return <div style={{...base, transform: `translate(-50%, -50%) scale(${scale})`}}>{wordEls}</div>;
 };
