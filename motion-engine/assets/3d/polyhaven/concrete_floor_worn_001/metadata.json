@@ -1,0 +1,46 @@
+{
+  "id": "polyhaven_texture_concrete-floor-worn-001",
+  "name": "Concrete Floor Worn 001",
+  "category": "3d",
+  "style": [
+    "floor",
+    "man made",
+    "indoor",
+    "dirty",
+    "concrete",
+    "plaster-concrete"
+  ],
+  "format": "gltf",
+  "resolution": "1k",
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "polyhaven",
+  "source_url": "https://polyhaven.com/a/concrete_floor_worn_001",
+  "author": "Dimitrios Savva, Rico Cilliers",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "texture",
+    "worn",
+    "old",
+    "plain",
+    "grey",
+    "weathered",
+    "bare",
+    "discolored"
+  ],
+  "preview": "preview.webp",
+  "file": "concrete_floor_worn_001_1k.gltf",
+  "files": [
+    "concrete_floor_worn_001_1k.gltf",
+    "textures/concrete_floor_worn_001_diff_1k.jpg",
+    "concrete_floor_worn_001.bin",
+    "textures/concrete_floor_worn_001_rough_1k.jpg",
+    "textures/concrete_floor_worn_001_nor_gl_1k.jpg"
+  ],
+  "fetched": "2026-12-21"
+}

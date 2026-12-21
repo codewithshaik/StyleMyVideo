@@ -1,0 +1,47 @@
+{
+  "id": "polyhaven_model_lantern-01",
+  "name": "Lantern 01",
+  "category": "3d",
+  "style": [
+    "props",
+    "lighting"
+  ],
+  "format": "gltf",
+  "resolution": "1k",
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "polyhaven",
+  "source_url": "https://polyhaven.com/a/Lantern_01",
+  "author": "Rajil Jose Macatangay",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "model",
+    "prop",
+    "metal",
+    "glass",
+    "lantern",
+    "antique",
+    "vintage",
+    "hurricane",
+    "lamp",
+    "bronze",
+    "oldfashioned",
+    "brass",
+    "copper"
+  ],
+  "preview": "preview.webp",
+  "file": "Lantern_01_1k.gltf",
+  "files": [
+    "Lantern_01_1k.gltf",
+    "textures/Lantern_01_brass_arm_1k.jpg",
+    "Lantern_01.bin",
+    "textures/Lantern_01_brass_nor_gl_1k.jpg",
+    "textures/Lantern_01_brass_diff_1k.jpg"
+  ],
+  "fetched": "2026-12-21"
+}

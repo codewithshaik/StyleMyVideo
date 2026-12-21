@@ -1,0 +1,43 @@
+{
+  "id": "polyhaven_model_concrete-cat-statue",
+  "name": "Concrete Cat Statue",
+  "category": "3d",
+  "style": [
+    "decorative"
+  ],
+  "format": "gltf",
+  "resolution": "1k",
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "polyhaven",
+  "source_url": "https://polyhaven.com/a/concrete_cat_statue",
+  "author": "Rico Cilliers, Riley Queen",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "model",
+    "garden",
+    "outdoor",
+    "landscaping",
+    "gardening",
+    "statue",
+    "concrete",
+    "sculpture",
+    "cat",
+    "lawn decoration"
+  ],
+  "preview": "preview.webp",
+  "file": "concrete_cat_statue_1k.gltf",
+  "files": [
+    "concrete_cat_statue_1k.gltf",
+    "concrete_cat_statue.bin",
+    "textures/concrete_cat_statue_arm_1k.jpg",
+    "textures/concrete_cat_statue_nor_gl_1k.jpg",
+    "textures/concrete_cat_statue_diff_1k.jpg"
+  ],
+  "fetched": "2026-12-21"
+}

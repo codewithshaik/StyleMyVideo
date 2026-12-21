@@ -1,0 +1,45 @@
+{
+  "id": "polyhaven_model_television-01",
+  "name": "Television 01",
+  "category": "3d",
+  "style": [
+    "props",
+    "electronics",
+    "collection: the_shed"
+  ],
+  "format": "gltf",
+  "resolution": "1k",
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "polyhaven",
+  "source_url": "https://polyhaven.com/a/Television_01",
+  "author": "Gabriel Radić",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "model",
+    "vintage",
+    "prop",
+    "furniture",
+    "metal",
+    "wood",
+    "tv",
+    "television",
+    "video",
+    "audio"
+  ],
+  "preview": "preview.webp",
+  "file": "Television_01_1k.gltf",
+  "files": [
+    "Television_01_1k.gltf",
+    "Television_01.bin",
+    "textures/Television_01_arm_1k.jpg",
+    "textures/Television_01_diff_1k.jpg",
+    "textures/Television_01_nor_gl_1k.jpg"
+  ],
+  "fetched": "2026-12-21"
+}

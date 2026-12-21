@@ -1,0 +1,36 @@
+{
+  "id": "freesound_530486",
+  "name": "Metal Impact",
+  "category": "sfx",
+  "style": [
+    "impact"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 1.79,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/Rickplayer/sounds/530486",
+  "author": "Rickplayer",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "impact",
+    "hit",
+    "Impact",
+    "Metal",
+    "Metallic",
+    "Scrape",
+    "barrel",
+    "hit",
+    "metal",
+    "noise"
+  ],
+  "preview": null,
+  "file": "metal-impact.mp3",
+  "fetched": "2026-12-21"
+}

@@ -1,0 +1,36 @@
+{
+  "id": "freesound_60026",
+  "name": "Swosh swoosh whoosh air sound, free, high quality",
+  "category": "sfx",
+  "style": [
+    "whoosh"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 0.49,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/qubodup/sounds/60026",
+  "author": "qubodup",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "whoosh",
+    "transition",
+    "air",
+    "attack",
+    "bamboo",
+    "cut",
+    "domain",
+    "flup",
+    "h2",
+    "luft"
+  ],
+  "preview": null,
+  "file": "swosh-swoosh-whoosh-air-sound-free-high-quality.mp3",
+  "fetched": "2026-12-21"
+}

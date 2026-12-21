@@ -1,0 +1,36 @@
+{
+  "id": "freesound_392602",
+  "name": "Glitch",
+  "category": "sfx",
+  "style": [
+    "glitch"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 8.477,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/Poligonstudio/sounds/392602",
+  "author": "Poligonstudio",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "glitch",
+    "digital",
+    "Glitch",
+    "abstract",
+    "digital",
+    "effect",
+    "electric",
+    "electronic",
+    "electronics",
+    "freaky"
+  ],
+  "preview": null,
+  "file": "glitch.mp3",
+  "fetched": "2026-12-21"
+}

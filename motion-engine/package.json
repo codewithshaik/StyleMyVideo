@@ -1,0 +1,33 @@
+{
+  "name": "motion-engine",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Preset-driven motion graphics engine (Remotion) for StyleMyVideo",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "build-job": "tsx src/pipeline/run-job.ts",
+    "render:demo": "remotion render src/index.ts Demo-9x16 out/demo.mp4",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "assets:catalog": "node scripts/build-catalog.mjs",
+    "assets:search": "node scripts/search-assets.mjs",
+    "assets:fetch": "node scripts/fetch-assets.mjs"
+  },
+  "dependencies": {
+    "@remotion/bundler": "^4.0.550",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/google-fonts": "^4.0.550",
+    "@remotion/layout-utils": "^4.0.550",
+    "@remotion/renderer": "^4.0.550",
+    "react": "19.3",
+    "react-dom": "19.3",
+    "remotion": "^4.0.550"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

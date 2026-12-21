@@ -1,0 +1,36 @@
+{
+  "id": "freesound_431777",
+  "name": "Record Scratch #4",
+  "category": "sfx",
+  "style": [
+    "record scratch"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 1.877,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/musicvision31/sounds/431777",
+  "author": "musicvision31",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "meme",
+    "scratch",
+    "comedy",
+    "crackle",
+    "effect",
+    "lp",
+    "needle",
+    "noise",
+    "phonograph",
+    "record"
+  ],
+  "preview": null,
+  "file": "record-scratch-4.mp3",
+  "fetched": "2026-12-21"
+}

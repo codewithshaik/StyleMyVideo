@@ -1,0 +1,36 @@
+{
+  "id": "freesound_149966",
+  "name": "Muffled Distant Explosion",
+  "category": "sfx",
+  "style": [
+    "notification ding"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 5.143,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/NenadSimic/sounds/149966",
+  "author": "NenadSimic",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "ding",
+    "notification",
+    "bang",
+    "battle",
+    "blast",
+    "blow-up",
+    "bomb",
+    "boom",
+    "demolition",
+    "destroy"
+  ],
+  "preview": null,
+  "file": "muffled-distant-explosion.mp3",
+  "fetched": "2026-12-21"
+}

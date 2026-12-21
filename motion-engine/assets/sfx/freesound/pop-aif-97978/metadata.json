@@ -1,0 +1,35 @@
+{
+  "id": "freesound_97978",
+  "name": "Pop!.aif",
+  "category": "sfx",
+  "style": [
+    "pop"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 3.086,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/oldedgar/sounds/97978",
+  "author": "oldedgar",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "pop",
+    "bubble",
+    "bubble",
+    "cartoon",
+    "cheek-pop",
+    "cork",
+    "pop",
+    "pop-in",
+    "pop-out"
+  ],
+  "preview": null,
+  "file": "pop-aif.mp3",
+  "fetched": "2026-12-21"
+}

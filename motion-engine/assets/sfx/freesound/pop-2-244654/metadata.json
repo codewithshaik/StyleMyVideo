@@ -1,0 +1,31 @@
+{
+  "id": "freesound_244654",
+  "name": "Pop 2",
+  "category": "sfx",
+  "style": [
+    "pop"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 0.138,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/greenvwbeetle/sounds/244654",
+  "author": "greenvwbeetle",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "pop",
+    "bubble",
+    "Pop",
+    "Popping",
+    "pop"
+  ],
+  "preview": null,
+  "file": "pop-2.mp3",
+  "fetched": "2026-12-21"
+}

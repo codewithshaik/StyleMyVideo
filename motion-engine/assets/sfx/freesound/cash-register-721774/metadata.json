@@ -1,0 +1,31 @@
+{
+  "id": "freesound_721774",
+  "name": "Cash register",
+  "category": "sfx",
+  "style": [
+    "cash register"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 1.072,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/MaoDin204/sounds/721774",
+  "author": "MaoDin204",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "money",
+    "cha-ching",
+    "Cash",
+    "cash-register",
+    "money"
+  ],
+  "preview": null,
+  "file": "cash-register.mp3",
+  "fetched": "2026-12-21"
+}

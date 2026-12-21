@@ -1,0 +1,31 @@
+{
+  "id": "freesound_79388",
+  "name": "keyboard_typing.wav",
+  "category": "sfx",
+  "style": [
+    "typing keyboard"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 9.6,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/j1987/sounds/79388",
+  "author": "j1987",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "typing",
+    "keyboard",
+    "keyboard",
+    "stereo",
+    "typing"
+  ],
+  "preview": null,
+  "file": "keyboard-typing-wav.mp3",
+  "fetched": "2026-12-21"
+}

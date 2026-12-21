@@ -1,0 +1,32 @@
+{
+  "id": "freesound_176066",
+  "name": "typing_phone_02.mp3",
+  "category": "sfx",
+  "style": [
+    "typing keyboard"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 18.548,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/melliug/sounds/176066",
+  "author": "melliug",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "typing",
+    "keyboard",
+    "phone",
+    "smartphone",
+    "tone",
+    "typing"
+  ],
+  "preview": null,
+  "file": "typing-phone-02-mp3.mp3",
+  "fetched": "2026-12-21"
+}

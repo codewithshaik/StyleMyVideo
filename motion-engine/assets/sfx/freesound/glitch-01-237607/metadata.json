@@ -1,0 +1,35 @@
+{
+  "id": "freesound_237607",
+  "name": "Glitch 01",
+  "category": "sfx",
+  "style": [
+    "glitch"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 0.395,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/JacksonMiller0/sounds/237607",
+  "author": "JacksonMiller0",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "glitch",
+    "digital",
+    "Massive",
+    "glitch",
+    "glitched",
+    "glitchy",
+    "harsh",
+    "sample",
+    "technologic-noise"
+  ],
+  "preview": null,
+  "file": "glitch-01.mp3",
+  "fetched": "2026-12-21"
+}

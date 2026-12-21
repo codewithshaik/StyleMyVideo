@@ -1,0 +1,27 @@
+{
+  "id": "khronos_animatedmorphcube",
+  "name": "AnimatedMorphCube",
+  "category": "3d",
+  "style": [],
+  "format": "glb",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "khronos-gltf",
+  "source_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AnimatedMorphCube",
+  "author": "© 2017, Public (CC0)",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "glb",
+    "pbr",
+    "animated"
+  ],
+  "preview": null,
+  "file": "AnimatedMorphCube.glb",
+  "fetched": "2026-12-21"
+}

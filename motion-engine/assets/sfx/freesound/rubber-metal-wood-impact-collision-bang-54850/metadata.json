@@ -1,0 +1,36 @@
+{
+  "id": "freesound_54850",
+  "name": "Rubber Metal Wood Impact Collision Bang",
+  "category": "sfx",
+  "style": [
+    "impact"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 5.12,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/qubodup/sounds/54850",
+  "author": "qubodup",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "impact",
+    "hit",
+    "bang",
+    "blacksmith",
+    "clang",
+    "collision",
+    "h2",
+    "hammer",
+    "hammer-time",
+    "hit"
+  ],
+  "preview": null,
+  "file": "rubber-metal-wood-impact-collision-bang.mp3",
+  "fetched": "2026-12-21"
+}

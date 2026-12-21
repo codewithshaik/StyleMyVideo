@@ -1,0 +1,26 @@
+{
+  "id": "khronos_iridescencelamp",
+  "name": "IridescenceLamp",
+  "category": "3d",
+  "style": [],
+  "format": "glb",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "khronos-gltf",
+  "source_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/IridescenceLamp",
+  "author": "© 2022, Wayfair, LLC (CC-BY-4.0)",
+  "license": "CC-BY-4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "IridescenceLamp: © 2022, Wayfair, LLC (CC-BY-4.0) (CC BY 4.0)",
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "glb",
+    "pbr"
+  ],
+  "preview": "preview.jpg",
+  "file": "IridescenceLamp.glb",
+  "fetched": "2026-12-21"
+}

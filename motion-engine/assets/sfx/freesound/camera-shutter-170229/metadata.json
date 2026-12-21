@@ -1,0 +1,31 @@
+{
+  "id": "freesound_170229",
+  "name": "Camera Shutter",
+  "category": "sfx",
+  "style": [
+    "camera shutter"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 0.295,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/roachpowder/sounds/170229",
+  "author": "roachpowder",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "click",
+    "camera",
+    "Camera",
+    "Camera-Shutter",
+    "Shutter"
+  ],
+  "preview": null,
+  "file": "camera-shutter.mp3",
+  "fetched": "2026-12-21"
+}

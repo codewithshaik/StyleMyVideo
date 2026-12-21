@@ -1,0 +1,27 @@
+{
+  "id": "khronos_fox",
+  "name": "Fox",
+  "category": "3d",
+  "style": [],
+  "format": "glb",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "khronos-gltf",
+  "source_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox",
+  "author": "© 2014, Public (CC0); © 2014, tomkranis (CC-BY-4.0); © 2017, @AsoboStudio and @scurest (CC-BY-4.0)",
+  "license": "CC-BY-4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Fox: © 2014, Public (CC0); © 2014, tomkranis (CC-BY-4.0); © 2017, @AsoboStudio and @scurest (CC-BY-4.0) (CC BY 4.0)",
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "glb",
+    "pbr",
+    "animated"
+  ],
+  "preview": "preview.jpg",
+  "file": "Fox.glb",
+  "fetched": "2026-12-21"
+}

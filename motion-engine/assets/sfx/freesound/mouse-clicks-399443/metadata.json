@@ -1,0 +1,34 @@
+{
+  "id": "freesound_399443",
+  "name": "mouse clicks",
+  "category": "sfx",
+  "style": [
+    "mouse click"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 12.632,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/chestnutjam/sounds/399443",
+  "author": "chestnutjam",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "click",
+    "ui",
+    "button",
+    "click",
+    "clicking",
+    "clicks",
+    "computer",
+    "mouse"
+  ],
+  "preview": null,
+  "file": "mouse-clicks.mp3",
+  "fetched": "2026-12-21"
+}
