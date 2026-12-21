@@ -1265,12 +1265,12 @@
   "label": "Colour grade wipe",
   "group": "skill",
   "desc": "A slider wipes from the flat shot to the graded one",
-  "duration": 2.2,
+  "duration": 2.4,
   "needsSubject": false,
   "params": "label, text",
   "hits": [
    {
-    "at": 0.25,
+    "at": 0.7,
     "role": "whoosh",
     "event": "slider sweeps"
    }

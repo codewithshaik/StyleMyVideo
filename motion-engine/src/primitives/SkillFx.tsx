@@ -107,7 +107,7 @@ const GlassWidgets: React.FC<P> = (p) => {
     {box(2, 0.6, 0.32, 0.35, <div style={{display: 'flex', alignItems: 'center', gap: W * 0.02}}>
       <div style={{flex: 1}}><div style={{fontSize: W * 0.03, fontWeight: 800}}>{str(p.name, 'Your name')}</div><div style={{fontSize: W * 0.02, opacity: 0.7}}>{str(p.handle, '@yourhandle')}</div></div>
       <div style={{width: W * 0.08, height: W * 0.08, borderRadius: '50%', overflow: 'hidden', border: '2px solid rgba(255,255,255,.6)'}}><Video p={p} /></div></div>)}
-    <div style={{position: 'absolute', left: '50%', top: num(p.pillY, 0.82) * H, transform: 'translateX(-50%)'}}>
+    <div style={{position: 'absolute', left: '50%', top: num(p.pillY, 0.72) * H, transform: 'translateX(-50%)'}}>
       <div style={{padding: `${W * 0.018}px ${W * 0.045}px`, ...glass(W), borderRadius: 999, fontSize: W * 0.04, fontWeight: 600, whiteSpace: 'nowrap', ...popIn(t, T.widgets[3])}}>
         {str(p.pill, 'Edited by')} <span style={{color: str(p.accent, '#ff6b4a')}}>{str(p.pillAccent, 'Style My Video')}</span></div></div>
   </AbsoluteFill>;

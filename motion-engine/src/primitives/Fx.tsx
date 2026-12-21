@@ -150,9 +150,11 @@ const Shatter: React.FC<FxProps> = ({video, objectPosition, sceneStart}) => {
   })}</AbsoluteFill>;
 };
 
-const BeforeAfter: React.FC<FxProps> = ({video, objectPosition, sceneStart, label = 'BEFORE', text = 'AFTER'}) => {
-  const {f, fps, W, H} = useT();
+const BeforeAfter: React.FC<FxProps> = ({video, objectPosition, sceneStart, label = 'BEFORE', text = 'AFTER', delay = 0}) => {
+  const {f: f0, fps, W, H} = useT();
   if (!video) return null;
+  // delay (s): hold the flat shot before the slider moves, e.g. while a reveal plays over the start
+  const f = f0 - Number(delay) * fps;
   const x = interpolate(f, [0, fps * 0.5, fps * 1.3, fps * 1.9], [1, 0.5, 0.5, 0.35], {...clamp, easing: Easing.inOut(Easing.cubic)});
   const tag = (s: string, left: boolean): React.CSSProperties => ({position: 'absolute', top: H * 0.06, [left ? 'left' : 'right']: W * 0.05, padding: `${W * 0.01}px ${W * 0.022}px`,
     borderRadius: 999, background: 'rgba(0,0,0,.55)', color: '#fff', fontFamily: fontFor('sans'), fontWeight: 800, fontSize: W * 0.032, letterSpacing: '.08em'});

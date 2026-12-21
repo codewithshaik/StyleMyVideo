@@ -102,7 +102,8 @@ export const EFFECTS: Record<string, Def> = {
   'freeze-frame': {label: 'Freeze-frame sticker', group: 'skill', needsSubject: true, build: fx('freeze-sticker', 'front'), duration: 2,
     hits: () => [{at: 0, role: 'shutter', event: 'freeze', volume: 0.4}, {at: 0.35, role: 'pop', event: 'name tag in', volume: 0.3}], desc: 'Freeze, cut out with a white outline, add a name tag'},
   'text-behind': {label: 'Text behind you', group: 'skill', needsSubject: true, build: fx('scene-text', 'back'), hits: () => one(0, 'impact', 'text lands', 0.35), desc: 'A huge number or word sits behind you'},
-  'color-grade-wipe': {label: 'Colour grade wipe', group: 'skill', build: fx('before-after', 'front', {label: 'BEFORE', text: 'AFTER'}), hits: () => one(0.25, 'whoosh', 'slider sweeps', 0.3), duration: 2.2,
+  'color-grade-wipe': {label: 'Colour grade wipe', group: 'skill', build: fx('before-after', 'front', {label: 'BEFORE', text: 'AFTER', delay: 0.45}),
+    hits: (p) => one(Number(p.delay ?? 0.45) + 0.25, 'whoosh', 'slider sweeps', 0.3), duration: 2.4,
     desc: 'A slider wipes from the flat shot to the graded one'},
   // Transitions
   'dot-reveal': {label: 'Dot reveal', group: 'transition', build: fx('dot-reveal', 'front'), hits: skillHits('dot-reveal'), duration: 0.6, desc: 'Halftone dots shrink away to reveal the shot'},
