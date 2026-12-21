@@ -15,6 +15,8 @@ export type PresetContext = {
   photos: string[];
   /** Extra video clips (public-dir relative) for B-roll / beat cuts. */
   clips: Clip[];
+  /** Per clip: face [cx, cy, height] every 0.1 s (normalised), so crops keep the speaker framed. */
+  clipHeads?: [number, number, number][][];
   /** Speaker ids with who is talking when (podcast). */
   speakers: string[];
   turns: {speaker: string; start: number; end: number}[];

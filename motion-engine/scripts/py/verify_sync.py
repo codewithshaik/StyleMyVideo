@@ -28,6 +28,8 @@ cuts = []
 for s in tl['scenes']:
     if s['layer'] == 'beatcut':
         cuts += [x['start'] for x in s['params']['shots'][1:]]
+    elif s['layer'] == 'promo' and s['params'].get('cut'):
+        cuts.append(s['startFrame'] / fps)
 
 cap = cv2.VideoCapture(video)
 diffs, prev = [], None

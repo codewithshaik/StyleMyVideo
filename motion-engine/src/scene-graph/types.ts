@@ -8,6 +8,7 @@ export type Layer =
   | 'grade' // film colour grade applied to footage layers (grades.tsx)
   | 'fx' // effect overlay or compositing piece (Fx.tsx)
   | 'studio' // studio-kinetic stage, type and graphics (Studio.tsx)
+  | 'promo' // app-promo product film scenes (Promo.tsx)
   | 'text' // big kinetic words (Caption)
   | 'caption' // subtitle-style captions (Caption)
   | 'infographic' // counter | bar | icon-reveal

@@ -13,6 +13,7 @@ import {BeatCut, type Clip, type Shot} from '../primitives/BeatCut';
 import {CollagePaper, MarkerText, type CollageItem, type PaperPack} from '../primitives/CollagePaper';
 import {Overlay, type OverlayKind} from '../primitives/Overlay';
 import {Studio, type StudioProps} from '../primitives/Studio';
+import {Promo, type PromoProps} from '../primitives/Promo';
 import {Fx, type FxProps} from '../primitives/Fx';
 import {GRADES, GradeDefs} from '../primitives/grades';
 import {CameraDecor, CameraWrap, type Role} from './camera';
@@ -136,6 +137,7 @@ const RENDERERS: Record<Scene['layer'], Renderer> = {
       subject={str(s.params.subject, ctx.graph.media.subject ?? '') || undefined} video={str(s.params.video, ctx.graph.media.video ?? '') || undefined}
       objectPosition={fr.objectPosition} />;
   },
+  promo: (s) => <Promo {...(s.params as unknown as PromoProps)} />,
   text: (s, ctx) => <Caption {...captionProps(s, ctx)} />,
   caption: (s, ctx) => <Caption {...captionProps(s, ctx)} />,
   infographic: (s) => <Infographic {...(s.params as unknown as InfographicProps)} />,

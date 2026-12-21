@@ -1,0 +1,83 @@
+{
+ "template": "app-promo",
+ "note": "Everything is original, CC0 or OFL. Nothing is taken from the reference film: no footage, faces, handle, logos or music.",
+ "fonts": [
+  {
+   "role": "headlines and UI",
+   "family": "Inter Tight 400-800",
+   "license": "SIL OFL 1.1",
+   "source": "@remotion/google-fonts"
+  },
+  {
+   "role": "eyebrows, timecodes, Terminal captions",
+   "family": "JetBrains Mono",
+   "license": "SIL OFL 1.1",
+   "source": "@remotion/google-fonts"
+  },
+  {
+   "role": "Creator Bold, Stack, Steps, Orbit, Neon 3D captions",
+   "family": "Anton",
+   "license": "SIL OFL 1.1",
+   "source": "@remotion/google-fonts"
+  },
+  {
+   "role": "Bold and Marker Sweep captions",
+   "family": "Archivo Black",
+   "license": "SIL OFL 1.1",
+   "source": "@remotion/google-fonts"
+  },
+  {
+   "role": "Comic Pop and Snake captions",
+   "family": "Bangers",
+   "license": "SIL OFL 1.1",
+   "source": "@remotion/google-fonts"
+  },
+  {
+   "role": "Paper Serif captions",
+   "family": "Playfair Display italic",
+   "license": "SIL OFL 1.1",
+   "source": "@remotion/google-fonts"
+  }
+ ],
+ "palettes": {
+  "auto-clipper": [
+   "#04060d",
+   "#0b1228",
+   "#7f9dff",
+   "#f5cd65",
+   "#ee4b3a",
+   "#59d98c"
+  ]
+ },
+ "music": [
+  {
+   "file": "analysis/app-promo-track.wav",
+   "role": "the film's track, 92 beats at 128.571 BPM, drops at beats 8, 52 and 78, last hit at 88",
+   "volume": 0.8,
+   "license": "original, scripts/py/app_promo_track.py"
+  }
+ ],
+ "sfx": [
+  {
+   "role": "whoosh",
+   "when": "every scene change, its peak on the cut",
+   "source": "asset library CC0 kit"
+  },
+  {
+   "role": "click",
+   "when": "every pick in a panel, typing, buttons",
+   "source": "asset library CC0 kit"
+  },
+  {
+   "role": "pop",
+   "when": "cards, clips found, sources",
+   "source": "asset library CC0 kit"
+  },
+  {
+   "role": "impact",
+   "when": "the logo and the last hit",
+   "source": "asset library CC0 kit"
+  }
+ ],
+ "inserts": []
+}

@@ -7,6 +7,7 @@ import {alignScript, buildSceneGraph, pickPreset, speakerTurns} from '../src/pip
 import {framing} from '../src/scene-graph/framing';
 import {beatPulse, planShots} from '../src/primitives/BeatCut';
 import {PRESETS} from '../src/presets';
+import {APP_PROMO_PARTS} from '../src/presets/app-promo';
 import type {PresetContext} from '../src/presets/types';
 
 const words = [
@@ -72,8 +73,8 @@ test('tone, emphasis and auto style pick', () => {
   assert.equal(pickPreset({id: 'x', preset: 'auto'}, {...has, photos: 5}, 'festive'), 'christmas-paper-collage');
 });
 
-test('all 16 presets are ready and build valid scene graphs', () => {
-  assert.equal(Object.keys(PRESETS).length, 16);
+test('all 17 presets are ready and build valid scene graphs', () => {
+  assert.equal(Object.keys(PRESETS).length, 17);
   for (const p of Object.values(PRESETS)) {
     assert.equal(p.status, 'ready', p.id);
     const g = buildSceneGraph({manifest: {id: 't', preset: p.id}, preset: p.id, ctx: ctx(), duration: 6, media: {video: 'v.mp4', subject: 's.webm'}});
@@ -210,5 +211,24 @@ test('studio-kinetic: hook first, speaker over the big word, a transition at eve
     if (big) assert.ok(big.z < subj.z, `${theme}: big word behind the speaker`);
     assert.ok(k('drain').length + k('halftone').length + k('pixelcut').length + k('streak').length >= 2, theme);
     assert.ok(g.scenes.every((s) => s.params.theme === undefined || s.params.theme === theme));
+  }
+});
+
+test('app-promo cuts and sounds sit on whole beats and whole frames', () => {
+  const total = APP_PROMO_PARTS.reduce((n, p) => n + p.beats, 0);
+  for (const [fps, perBeat] of [[30, 14], [60, 28]] as const) {
+    const g = buildSceneGraph({manifest: {id: 't', preset: 'app-promo'}, preset: 'app-promo', ctx: ctx({fps}), duration: (total * perBeat) / fps, media: {}});
+    const parts = g.scenes.filter((s) => s.layer === 'promo' && s.id !== 'stage');
+    assert.equal(parts.length, APP_PROMO_PARTS.length);
+    for (const [i, s] of parts.entries()) {
+      assert.equal(s.startFrame % perBeat, 0, `${s.id} starts on a beat`);
+      if (i) assert.equal(s.startFrame, parts[i - 1].endFrame, `${s.id} starts where the last scene ends`);
+    }
+    assert.equal(parts.at(-1)!.endFrame, g.durationInFrames);
+    for (const s of g.scenes.filter((x) => x.layer === 'sfx')) {
+      const quarter = (Number(s.params.eventSec) * fps) / (perBeat / 4);
+      assert.ok(Math.abs(quarter - Math.round(quarter)) < 0.01, `${s.id} is on the grid`);
+      assert.equal(s.params.snap, false);
+    }
   }
 });
