@@ -569,7 +569,7 @@ export function coverTimes(project) {
 // ---------- What Claude sees ----------
 export function studioSummary(project) {
   const studio = studioOf(project);
-  return {name:project.name, ratio:project.ratio, duration:round(projectEnd(project)), step:studio.step, niche:studio.niche, level:studio.level, look:looks[studio.look]?.name, accent:studio.accent, colour:studio.colour,
+  return {name:project.name, ratio:project.ratio, duration:round(projectEnd(project)), step:studio.step, done:studio.done, niche:studio.niche, level:studio.level, look:looks[studio.look]?.name, accent:studio.accent, colour:studio.colour,
     hook:{id:studio.hook.id, name:hookById(studio.hook.id)?.name || '', style:studio.hook.style, text:studio.hook.text}, captions:studio.captions, zoom:studio.zoom, zooms:studio.zooms.length,
     sounds:{plan:studio.sfx.amount, count:(project.sounds || []).filter(cue => !cue.music).length, music:musicCue(project)?.assetName || null}, reference:studio.reference && {name:studio.reference.name, pace:studio.reference.pace, cutsPerMinute:studio.reference.cutsPerMinute, look:studio.reference.look},
     lines:studio.lines.map((line, i) => ({line:i + 1, start:line.start, length:line.length, title:line.title, says:lineText(project, line), framing:line.framing, recommended:line.pick, why:line.why, camera:line.camera, card:line.card, ...(line.note ? {note:line.note} : {})})),

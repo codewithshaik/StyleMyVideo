@@ -21,7 +21,11 @@ export function el(name, props, ...children) {
   node.append(...children.flat(9).filter(child => child !== null && child !== undefined && child !== false && child !== ''));
   return node;
 }
-export const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+// Browsers slow page timers down in a tab that is behind another window, which is where the studio sits while the
+// person works in Claude. Worker timers keep their pace, so the live link and the pictures for Claude keep working.
+let clockWorker = null, clockId = 0; const clockJobs = new Map();
+try { clockWorker = new Worker(URL.createObjectURL(new Blob(['onmessage=e=>setTimeout(()=>postMessage(e.data.id),e.data.ms)'], {type:'text/javascript'}))); clockWorker.onmessage = event => { clockJobs.get(event.data)?.(); clockJobs.delete(event.data); }; clockWorker.onerror = () => { clockWorker = null; for (const done of clockJobs.values()) done(); clockJobs.clear(); }; } catch {}
+export const wait = ms => new Promise(resolve => { if (!clockWorker) return void setTimeout(resolve, ms); clockJobs.set(++clockId, resolve); clockWorker.postMessage({id:clockId, ms}); });
 export const surface = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 
 let queue = Promise.resolve(), ticket = 0;

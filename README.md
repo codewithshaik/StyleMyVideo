@@ -14,7 +14,11 @@ Style My Video is a local video studio for creating and editing short videos. Th
 - **Prototype** renders the edit and checks every frame, then opens a timeline for clips, framing, text, captions, zooms, sounds, music and notes.
 - **Final** renders at the size, frame rate and bitrate of your footage. The local server saves it to `~/Movies/Style My Video`, or the folder in `STYLE_MY_VIDEO_OUTPUT`. The hosted version downloads it.
 
-Claude can work in the open studio through the local MCP server at `/api/mcp`: `open_studio`, `get_studio` and `change_studio`. The same seven steps appear next to the chat; try them at `/mcp-studio.html?app=studio`. The hosted MCP cannot reach a studio on your computer, so it only offers `open_studio`. The hosted studio also cannot listen to speech: paste your script there.
+Claude can work in the open studio through the local MCP server at `/api/mcp`: `open_studio`, `get_studio` and `change_studio`. The same seven steps appear next to the chat; try them at `/mcp-studio.html?app=studio`. The project app is at `/mcp-studio.html` and the edit builder at `/mcp-studio.html?app=builder`; all three share the look in `mcp/app-theme.js`.
+
+![The Claude app](docs/claude-app.jpg)
+
+ The hosted MCP cannot reach a studio on your computer, so it only offers `open_studio`. The hosted studio also cannot listen to speech: paste your script there.
 
 ## Run locally
 

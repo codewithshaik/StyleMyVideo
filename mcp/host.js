@@ -2,8 +2,8 @@
 import {AppBridge,PostMessageTransport} from '@modelcontextprotocol/ext-apps/app-bridge';
 const iframe=document.querySelector('iframe'),status=document.querySelector('#connection');
 let seq=0;
-// ?app=studio shows the seven-step panel; without it, the project app.
-const seven=new URLSearchParams(location.search).get('app')==='studio',uri=seven?'ui://style-my-video/seven-step-studio.html':'ui://style-my-video/project-studio.html';
+// ?app=studio shows the seven-step panel, ?app=builder the edit builder; without it, the project app.
+const [uri,tool]={studio:['ui://style-my-video/seven-step-studio.html','open_studio'],builder:['ui://style-my-video/edit-builder-v2.html','build_edit_recipe']}[new URLSearchParams(location.search).get('app')]||['ui://style-my-video/project-studio.html','create_sample_project'];
 async function rpc(method,params={}){
  const response=await fetch('/api/mcp',{method:'POST',headers:{'content-type':'application/json',accept:'application/json, text/event-stream','mcp-protocol-version':'2025-06-18'},body:JSON.stringify({jsonrpc:'2.0',id:++seq,method,params})});
  if(!response.ok)throw Error('MCP request failed ('+response.status+')');
@@ -17,7 +17,7 @@ bridge.onrequestdisplaymode=async({mode})=>({mode});
 bridge.onopenlink=async({url})=>{const link=new URL(url);if(link.origin!==location.origin)throw Error('External navigation blocked');window.open(link.href,'_blank','noopener,noreferrer');return {};};
 bridge.oninitialized=async()=>{
  status.textContent='Connected · live MCP';
- try{const args={};await bridge.sendToolInput({arguments:args});await bridge.sendToolResult(await rpc('tools/call',{name:seven?'open_studio':'create_sample_project',arguments:args}));}
+ try{const args={};await bridge.sendToolInput({arguments:args});await bridge.sendToolResult(await rpc('tools/call',{name:tool,arguments:args}));}
  catch(e){status.textContent='MCP error: '+e.message;}
 };
 try{

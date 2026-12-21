@@ -1,10 +1,16 @@
 // The live link between the open studio and Claude. In memory, on this computer only:
 // the studio posts what it shows, Claude's tools read it and queue changes, the studio applies them.
 const limit = 50;
-const state = {summary:null, seen:0, claude:0, commands:[], messages:[], next:1, results:new Map()};
+const state = {summary:null, seen:0, claude:0, commands:[], messages:[], next:1, results:new Map(), owner:''};
 export const studioLink = {
   /** The studio reports its state and picks up queued commands newer than `after`. */
-  sync({summary, after = 0, results = [], messages = []} = {}) {
+  sync({summary, after = 0, results = [], messages = [], client = '', focused = false} = {}) {
+    // Two studio tabs may be open. Claude talks to one: the tab with a video, and of two such tabs the one in use.
+    if (client !== state.owner) {
+      const video = Boolean(summary && !summary.empty), had = Boolean(state.summary && !state.summary.empty);
+      if (studioLink.open() && !(video && (!had || focused))) return {commands:[], claude:state.claude};
+      state.owner = client; state.commands = [];
+    }
     if (summary) state.summary = summary;
     state.seen = Date.now();
     for (const result of results) state.results.set(result.id, result);
@@ -14,7 +20,7 @@ export const studioLink = {
     return {commands:state.commands, claude:state.claude};
   },
   touch() { state.claude = Date.now(); },
-  open: () => Date.now() - state.seen < 6000,
+  open: () => Date.now() - state.seen < 9000,
   read({clear = false} = {}) { const messages = state.messages; if (clear) state.messages = []; return {open:studioLink.open(), summary:state.summary, messages}; },
   /** Queue a command and wait for the studio to apply it. */
   async send(command, wait = 5000) {

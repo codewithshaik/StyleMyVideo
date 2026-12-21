@@ -19,7 +19,7 @@ root.append(style, app); document.body.prepend(host);
 
 const memoryKey = 'smv-studio-look';
 const remembered = () => { try { return JSON.parse(localStorage.getItem(memoryKey)) || null; } catch { return null; } };
-let job = null, on = false, view = 'start', config = {}, link = {on:false, claude:0, after:0, results:[], outbox:[]};
+let job = null, on = false, view = 'start', config = {}, link = {on:false, claude:0, after:0, results:[], outbox:[], client:crypto.randomUUID()};
 let intake = {video:null, reference:null, prompt:'', script:'', stage:'drop'}, prototype = null, final = null, hoverStop = null;
 export const S = () => plan.studioOf(studio.project);
 const started = () => Boolean(studio.project.studio?.started);
@@ -213,6 +213,9 @@ async function cutQuiet(gap) {
   const before = studio.total; if (!ripple(p => cutSilences(p.clips, map, {makeId:() => crypto.randomUUID()}).clips)) return say('No quiet parts that long. Your cut is already tight.');
   say(`Cut ${(before - studio.total).toFixed(1)} s of silence. Captions and storyboard moved with it.`);
 }
+const firstWord = () => plan.wordsOf(studio.project)[0]?.start || 0;
+const startOnFirstWord = () => ripple(q => plan.trimClip(q.clips, q.clips[0].id, 'left', Math.max(0, firstWord() - .06)), 'The video now starts on your first word.');
+const backToOriginal = () => { edit((q, state) => { const before = q.clips; q.clips = structuredClone(state.original); plan.rippleProject(q, before); if (state.originalTitles) q.titles = structuredClone(state.originalTitles); plan.planStoryboard(q, {level:state.level}); plan.rebuildSounds(q); }); say('Your original take is back, with a fresh storyboard.'); };
 function trimView(body) {
   const p = studio.project, s = S(), total = studio.total, first = plan.wordsOf(p)[0]?.start || 0, wave = surface(1400, 130), strip = el('div.strip');
   void drawWave(wave);
@@ -224,7 +227,7 @@ function trimView(body) {
     el('div.trim', el('section.card', el('div.row.between', el('span.mono', `TRIM · YOUR CUT · ${p.clips.length} ${p.clips.length === 1 ? 'PIECE' : 'PIECES'}${first < .15 ? ' · TIGHT HOOK' : ''}`), player()),
       el('div.wave', {onclick:event => { const box = event.currentTarget.getBoundingClientRect(); jump((event.clientX - box.left) / box.width * studio.total); }}, wave, p.clips.slice(1).map(clip => el('i.cut', {style:{left:clip.start / total * 100 + '%'}})), head),
       el('span.mono', `${s.lines.length} LINES · YOUR FRAMINGS`), strip, el('div.legend', framings.map(item => el('span', el('b', {data:{framing:item.id}}, item.id), item.name))),
-      el('div.row', button('Cut silences', () => cutQuiet(.45), 'primary'), button('Cut tighter', () => cutQuiet(.28)), button('Start on the first word', () => ripple(q => plan.trimClip(q.clips, q.clips[0].id, 'left', Math.max(0, first - .06)), 'The video now starts on your first word.'), '', {disabled:first < .15}), button('Split at playhead', () => ripple(q => plan.splitClip(q.clips, studio.position), 'Split.')), button('Back to the original', () => (edit((q, state) => { const before = q.clips; q.clips = structuredClone(state.original); plan.rippleProject(q, before); if (state.originalTitles) q.titles = structuredClone(state.originalTitles); plan.planStoryboard(q, {level:state.level}); plan.rebuildSounds(q); }), say('Your original take is back, with a fresh storyboard.')), 'ghost', {disabled:!s.original}))),
+      el('div.row', button('Cut silences', () => cutQuiet(.45), 'primary'), button('Cut tighter', () => cutQuiet(.28)), button('Start on the first word', startOnFirstWord, '', {disabled:first < .15}), button('Split at playhead', () => ripple(q => plan.splitClip(q.clips, studio.position), 'Split.')), button('Back to the original', backToOriginal, 'ghost', {disabled:!s.original}))),
       stage('small')),
     el('section.card', el('h3', 'Pieces'), el('div.pieces', p.clips.map((clip, i) => { const room = studio.assets.get(clip.asset)?.duration || Infinity; return el('div.piece', el('b', String(i + 1)), el('span', `${clock(clip.start)} · ${clip.length.toFixed(1)} s`), el('span.nudge', 'Start', button('−', () => ripple(q => plan.trimClip(q.clips, clip.id, 'left', -.1, room)), '', {title:'Start 0.1 s earlier'}), button('+', () => ripple(q => plan.trimClip(q.clips, clip.id, 'left', .1, room)), '', {title:'Start 0.1 s later'})), el('span.nudge', 'End', button('−', () => ripple(q => plan.trimClip(q.clips, clip.id, 'right', -.1, room)), '', {title:'End 0.1 s earlier'}), button('+', () => ripple(q => plan.trimClip(q.clips, clip.id, 'right', .1, room)), '', {title:'End 0.1 s later'})), button('Play', async () => { studio.stop(); studio.seek(clip.start); await studio.play(); }), button('Remove', () => ripple(q => plan.removeClip(q.clips, clip.id), 'Piece removed.'), 'ghost', {disabled:p.clips.length < 2})); }))), askBox('trim'));
 }
@@ -405,16 +408,51 @@ function finalView(body) {
 }
 
 // ---------- Claude link ----------
-function obey(command) {
+const asPicture = canvas => canvas.toDataURL('image/webp', .72);
+const shrink = (canvas, width) => { const small = surface(width, width * canvas.height / canvas.width); small.getContext('2d').drawImage(canvas, 0, 0, small.width, small.height); return small; };
+let linePictures = {key:'', list:[]};
+/** Small pictures of the open edit for the panel next to the chat. They never go to the model. */
+async function pictures({kind, from = 0, count = 12}) {
+  if (kind === 'now') return {now:asPicture(shrink(studio.canvas, 420))};
+  if (kind === 'lines') {
+    const s = S(), key = JSON.stringify([s.lines, s.hook, s.captions, s.colour, s.accent, studio.total]);
+    if (linePictures.key !== key) { const list = []; await capture(s.lines.map(line => Math.min(line.start + Math.max(.9, line.length * .6), line.start + line.length - .05)), 220, (canvas, i) => { list[i] = asPicture(canvas); }); if (list.filter(Boolean).length === s.lines.length) linePictures = {key, list}; return {lines:list}; }
+    return {lines:linePictures.list};
+  }
+  const frame = await baseFrame(), out = {}; if (!frame) return {[kind]:out};
+  if (kind === 'hooks') for (const item of plan.rankHooks(studio.project, {niche:S().niche, reference:S().reference}).slice(from, from + count)) { const canvas = surface(200, 200 * studio.canvas.height / studio.canvas.width); paintHook(canvas, frame, item); out[item.id] = asPicture(canvas); await wait(0); }
+  if (kind === 'colours') for (const {id} of colourLooks) { out[id] = asPicture(gradeThumb(frame, id)); await wait(0); }
+  return {[kind]:out, ...(kind === 'hooks' ? {order:plan.rankHooks(studio.project, {niche:S().niche, reference:S().reference}).map(({id, reason}) => ({id, reason}))} : {})};
+}
+async function design(command) {
+  if (command.music) { await setMusic(command.music === 'none' ? 'none' : 'bed', command.music); }
+  edit((p, s) => {
+    if (command.colour) plan.setColour(p, command.colour);
+    if (command.captionStyle) s.captions.style = command.captionStyle; if (command.captionMotion) s.captions.motion = command.captionMotion; if (command.captionsOn !== undefined) s.captions.on = command.captionsOn;
+    if (command.zoom) s.zoom = command.zoom; if (command.sounds) s.sfx.amount = command.sounds; plan.rebuildSounds(p);
+  });
+  return {ok:true, message:'Design changed.'};
+}
+async function trim(what) {
+  const before = studio.total;
+  if (what === 'silences' || what === 'tighter') await cutQuiet(what === 'tighter' ? .28 : .45); else if (what === 'first-word') startOnFirstWord(); else if (S().original) backToOriginal();
+  const change = studio.total - before; return {ok:true, message:Math.abs(change) < .02 ? 'Nothing to trim there. The length is the same.' : `The video is now ${studio.total.toFixed(1)} s, ${Math.abs(change).toFixed(1)} s ${change < 0 ? 'shorter' : 'longer'}.`};
+}
+async function obey(command) {
   try {
     if (command.type === 'read') return {ok:true, message:'Read.'};
     if (!started()) throw new Error('No video is open in the studio yet. Ask the person to add one.');
     if (studio.busy) throw new Error('The studio is rendering. Try again when it is done.');
+    if (command.type === 'pictures') return {ok:true, message:'', pictures:await pictures(command)};
+    if (command.type === 'design') return await design(command);
+    if (command.type === 'trim') return await trim(command.trim);
     if (command.type === 'quick') { const result = {}; edit(p => Object.assign(result, plan.quickChange(p, command.text, {time:command.time ?? studio.position}))); return {ok:result.done.length > 0, message:[...result.done, ...result.left.map(item => 'Not understood: ' + item)].join('; ')}; }
     if (command.type === 'hook') { edit((p, s) => { plan.applyHook(p, command.hook); s.hookPicked = command.hook; if (command.text) s.hook.text = command.text; plan.rebuildSounds(p); }); return {ok:true, message:'Hook changed.'}; }
     if (command.type === 'line') { edit((p, s) => { const line = s.lines[command.line - 1]; if (!line) throw new Error('There is no line ' + command.line + '.'); if (command.framing) plan.setFraming(p, line.id, command.framing); if (command.camera) line.camera = command.camera; if (command.card) line.card = {type:'title', text:'', sub:'', items:[], ...line.card, ...command.card}; if (command.why) { line.why = command.why; line.pick = line.framing; } if (command.title) line.title = command.title; plan.rebuildSounds(p); }); return {ok:true, message:`Line ${command.line} changed.`}; }
     if (command.type === 'post') { edit((_, s) => { s.postEdits = {...s.postEdits, ...Object.fromEntries(['title', 'caption', 'hashtags'].filter(key => command[key]).map(key => [key, command[key]]))}; }); return {ok:true, message:'Post kit updated.'}; }
     if (command.type === 'plan') { edit((p, s) => { if (command.niche) s.niche = command.niche; plan.planStoryboard(p, {level:command.level}); plan.rebuildSounds(p); }); return {ok:true, message:'Storyboard planned again.'}; }
+    // "Continue" in the panel confirms the step the studio shows, up to Review. Renders are always approved in the studio.
+    if (command.type === 'step' && command.confirm && stepIndex(command.step) === stepIndex(view) + 1 && stepIndex(command.step) <= stepIndex('review')) finish(view);
     if (command.type === 'step') { goto(command.step); return {ok:view === command.step, message:view === command.step ? 'Opened.' : 'That step is not open yet.'}; }
     if (command.type === 'done') { edit((_, s) => { s.messages = {}; s.notes = s.notes.filter(note => !command.notes); }); return {ok:true, message:'Requests cleared.'}; }
     throw new Error('Unknown command.');
@@ -422,12 +460,17 @@ function obey(command) {
 }
 let syncing = false;
 async function sync() {
-  if (!config.studioLink || syncing || document.visibilityState === 'hidden' && !link.outbox.length && link.on) return; syncing = true;
+  if (!config.studioLink || syncing) return; syncing = true;
   const messages = link.outbox.splice(0), results = link.results.splice(0);
   try {
-    const response = await fetch('/api/studio/sync', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({after:link.after, results, messages, summary:started() ? {...plan.studioSummary(studio.project), final:final ? {path:final.path, width:final.width, height:final.height, fps:final.fps, problems:final.problems.length} : null, prototype:S().prototype} : {empty:true}})});
+    const response = await fetch('/api/studio/sync', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({client:link.client, focused:document.hasFocus(), after:link.after, results, messages, summary:started() ? {...plan.studioSummary(studio.project), final:final ? {path:final.path, width:final.width, height:final.height, fps:final.fps, problems:final.problems.length} : null, prototype:S().prototype} : {empty:true}})});
     if (!response.ok) throw new Error(); const data = await response.json(), was = link.on && Date.now() - link.claude < 30 * 60e3; link.on = true; link.claude = data.claude;
-    for (const command of data.commands) if (command.id > link.after) { link.after = command.id; link.results.push({id:command.id, ...obey(command)}); }
+    for (const command of data.commands) if (command.id > link.after) {
+      link.after = command.id;
+      // Pictures take a moment, so they never hold up a change that arrives after them.
+      const answer = obey(command).then(result => link.results.push({id:command.id, ...result}));
+      if (command.type === 'pictures') void answer.then(() => sync()); else await answer;
+    }
     if ((Date.now() - link.claude < 30 * 60e3) !== was || !root.querySelector('.pill:not([data-state=off])')) root.querySelector('.pill')?.replaceWith(linkPill());
   } catch { link.on = false; link.outbox.unshift(...messages); link.results.unshift(...results); }
   syncing = false; if (link.results.length) void sync();
@@ -458,5 +501,5 @@ if (query.get('niche')) intake.niche = niches.some(([id]) => id === query.get('n
 if (query.get('level')) intake.level = levels.some(level => level.id === query.get('level')) ? query.get('level') : undefined;
 if (query.get('prompt')) intake.prompt = query.get('prompt').slice(0, 500);
 if (direct) { host.hidden = true; } else enter();
-setInterval(() => void sync(), 1500); void sync();
+void (async () => { for (;;) { await sync(); await wait(1200); } })();
 window.styleMyVideoStudio = Object.freeze({send:text => { const result = send(text); render(); return result; }, goto, view:() => view, state:() => structuredClone(S()), summary:() => plan.studioSummary(studio.project), get prototype() { return prototype; }, get final() { return final; }});

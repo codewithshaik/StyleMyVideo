@@ -39,3 +39,7 @@ test('a reference match brightens dark footage toward it and picks a known look'
   assert.ok(grade.exposure > 0 && grade.saturation > 1); assert.ok(looks[nearestLook(bright)]);
 });
 test('only MCP clients and pages on this computer reach the live studio tools', () => { assert.ok(trustedCaller(undefined)); assert.ok(trustedCaller('http://localhost:4173')); assert.ok(trustedCaller('https://stylemyvideo.vercel.app', 'https://stylemyvideo.vercel.app')); for (const bad of ['https://evil.example', 'http://localhost.evil.example', 'null']) assert.ok(!trustedCaller(bad, 'http://127.0.0.1:4173')); });
+test('with two studio tabs open, Claude talks to the one with a video', () => {
+  studioLink.sync({client:'a', summary:{name:'A'}}); studioLink.sync({client:'b', summary:{empty:true}, focused:true}); assert.equal(studioLink.read().summary.name, 'A');
+  studioLink.sync({client:'c', summary:{name:'C'}}); assert.equal(studioLink.read().summary.name, 'A'); studioLink.sync({client:'c', summary:{name:'C'}, focused:true}); assert.equal(studioLink.read().summary.name, 'C');
+});

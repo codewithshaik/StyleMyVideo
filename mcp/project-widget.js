@@ -4,7 +4,7 @@
 import {App} from '@modelcontextprotocol/ext-apps';
 import {installButtonIcons} from '../public/icons.js';
 const stopButtonIcons=installButtonIcons();
-import {installSignalWidget} from './signal-widget.js';
+import {installProjectShell} from './project-shell.js';
 import {paintBand,paintLayout} from '../public/layers.js';
 import {paintWords} from '../public/kinetic.js';
 import {paintEditorial,soundBuffer} from '../public/motion.js';
@@ -24,7 +24,7 @@ const demoCanvas=el('canvas',{width:PREVIEW_WIDTH,height:PREVIEW_HEIGHT,classNam
 const programSnapshot=el('canvas',{width:PREVIEW_WIDTH,height:PREVIEW_HEIGHT});
 
 let presetBusy=false;
-const shell=installSignalWidget({
+const shell=installProjectShell({
  onTool:name=>dock?.open(name),
  onImport:()=>{const input=el('input',{type:'file',accept:'.json,application/json'});input.onchange=async()=>{try{const raw=await input.files[0].text();const result=await app.callServerTool({name:'inspect_project',arguments:{project:raw}});if(result.isError)throw Error(result.content[0].text);applyResult(readResult(result),'inspect_project');}catch(e){status(e.message,true)}};input.click()},
  onDemo:async()=>{try{const r=await app.callServerTool({name:'create_sample_project',arguments:{}});applyResult(readResult(r),'create_sample_project');}catch(e){status(e.message,true)}},
@@ -84,7 +84,7 @@ const timecode = t => { const f = Math.floor((t % 1) * 30), s = Math.floor(t); r
 const readResult = result => result?.structuredContent || (() => { try { return JSON.parse(result?.content?.find(item => item.type === 'text')?.text); } catch { return undefined; } })();
 const project = () => file?.project;
 const total = () => Math.max(1, summary?.duration || 0);
-const status = (text, error = false) => { $('status').textContent = text; $('status').className = error ? 'err' : ''; };
+const status = (text, error = false) => { $('status').textContent = String(text).replace(/(: | as )?[0-9a-f]{8}-[0-9a-f-]{27}/g, ''); $('status').className = error ? 'err' : ''; };
 
 // ---------- activity feed ----------
 function logActivity(tool, message) {
@@ -95,8 +95,7 @@ function logActivity(tool, message) {
     Object.assign(el('span', {className:'chip', textContent:`${tag}-${String(swarm[tag]).padStart(2, '0')}`}), {style:`background:${css(color)}`}),
     el('span', {textContent:message, title:message}));
   $('feed').prepend(row);
-  $('ops').textContent = `${edits} edits`;
-  renderSwarm();
+  $('ops').textContent = `${edits} ${edits === 1 ? 'edit' : 'edits'}`;
 }
 
 // ---------- tool calls ----------
@@ -137,19 +136,19 @@ function findSelected() {
 // ---------- rendering ----------
 function render() {
   $('name').textContent = summary.name;
-  $('sub').textContent = `${summary.ratio} · ${summary.duration.toFixed(1)} s · editing live · ${summary.settings.safeZone === 'none' ? 'no safe zone' : summary.settings.safeZone + ' safe zone'}`;
+  $('sub').textContent = `${summary.ratio}, ${summary.duration.toFixed(1)} s${summary.settings.safeZone === 'none' ? '' : ', ' + summary.settings.safeZone + ' safe zone'}`;
   for (const id of ['copy', 'export']) $(id).disabled = false;
   $('dur').textContent = '/ ' + timecode(summary.duration);
   const deliver = summary.settings.deliver, size = {'9:16':[1080, 1920], '16:9':[1920, 1080], '1:1':[1080, 1080]}[summary.ratio];
   $('res').textContent = `${deliver?.resolution && deliver.resolution !== 'timeline' ? deliver.resolution + 'p' : size.join('×')} · ${deliver?.fps || 30}p`;
   $('monitor').className = 'monitor' + (summary.ratio === '16:9' ? ' r169' : summary.ratio === '1:1' ? ' r11' : '');
   $('master').value = summary.settings.master;
-  renderPool(); renderSource(); renderTimeline(); renderProgram(); drawWave(); drawVector(); renderMeters(); renderColor(); renderPresets(); renderCaptions(); renderSwarm();
+  renderPool(); renderSource(); renderTimeline(); renderProgram(); renderColor(); renderPresets(); renderCaptions();
 }
 
 function renderPool() {
   const items = summary.media;
-  $('pool-count').textContent = `${items.length} items`;
+  $('pool-count').textContent = `${items.length} ${items.length === 1 ? 'file' : 'files'}`;
   $('pool-items').replaceChildren(...items.map(media => {
     const audio = /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(media.name || '');
     const clip = summary.clips.find(item => item.asset === media.id) || summary.sounds.find(item => item.asset === media.id);
@@ -164,17 +163,17 @@ function renderSource() {
   const item = findSelected();
   const actions = $('src-actions'); actions.replaceChildren();
   $('split').disabled = !(selected?.kind === 'clip');
-  if (!item) { $('src-title').textContent = 'Source'; $('src-meta').textContent = '—'; $('src-view').replaceChildren('Select a clip, title, layer or sound on the timeline.'); return; }
+  if (!item) { $('src-title').textContent = 'Nothing selected'; $('src-meta').textContent = ''; $('src-view').replaceChildren('Select a clip, title, layer or sound on the timeline.'); return; }
   const button = (label, action) => actions.append(el('button', {className:'btn', textContent:label, onclick:action}));
   const pick = (label, options, value, action) => { const s = el('select', {style:'width:auto', title:label}); s.append(new Option(label, '__select__'), ...options.map(([v, n]) => new Option(n, v))); s.value = '__select__'; s.onchange = () => s.value !== '__select__' && action(s.value); actions.append(s); };
   $('src-meta').textContent = `${item.start.toFixed(2)}–${(item.start + item.length).toFixed(2)} s`;
   const view = $('src-view');
   if (selected.kind === 'clip') {
-    $('src-title').textContent = 'Source · ' + (item.assetName || 'clip');
+    $('src-title').textContent = item.assetName || 'Clip';
     view.replaceChildren(el('div', {className:'bracket'}), el('span', {className:'tag', textContent:item.headMode ? 'TRACKED · ' + item.headMode : 'CLIP'}),
       el('div', {textContent:[item.effect && 'fx ' + item.effect, item.graded && 'graded', item.transition && '→ ' + item.transition, item.personIsolated && 'person cut-out', item.speed && item.speed + '×'].filter(Boolean).join(' · ') || item.assetName || item.id}));
     const id = item.id;
-    button('✂ Split', () => run('edit_timeline', {action:'split', clipId:id, at:Math.min(item.start + item.length - .1, Math.max(item.start + .1, position))}));
+    button('Split', () => run('edit_timeline', {action:'split', clipId:id, at:Math.min(item.start + item.length - .1, Math.max(item.start + .1, position))}));
     button('Duplicate', () => run('edit_timeline', {action:'duplicate', clipId:id}));
     button('Delete', () => run('edit_timeline', {action:'remove', clipId:id}));
     button(item.muted ? 'Unmute' : 'Mute', () => run('edit_timeline', {action:'mute', clipId:id, enabled:!item.muted}));
@@ -186,8 +185,8 @@ function renderSource() {
     pick('Look', catalog.editor.clipLooks.map(l => [l.id, l.name]), '', value => run('edit_clip_look', {clipId:id, stackLook:{id:value,enabled:true}}));
     pick('Frame', catalog.frameDesigns.map(f => [f.id, f.name]), '', value => run('edit_clip_look', {clipId:id, frameStyle:value}));
   } else if (selected.kind === 'title') {
-    $('src-title').textContent = 'Source · ' + item.kind;
-    const input = el('input', {value:item.text || '', maxLength:240, style:'width:100%;background:#0d0d10;border:1px solid var(--line2);color:var(--text);border-radius:6px;padding:6px'});
+    $('src-title').textContent = item.kind.replace(/^./, c => c.toUpperCase());
+    const input = el('input', {value:item.text || '', maxLength:240, ariaLabel:'Text'});
     view.replaceChildren(input);
     button('Save text', () => run('edit_text_and_captions', {action:'update', titleId:item.id, text:input.value}));
     button('Move to playhead', () => run('edit_text_and_captions', {action:'update', titleId:item.id, start:position}));
@@ -196,7 +195,7 @@ function renderSource() {
     if (item.kind === 'caption') pick('Own style', catalog.editor.textPresets.map(p => [p.id, p.name]), '', value => run('edit_text_and_captions', {action:'update', titleId:item.id, preset:value}));
     if (item.kind === 'frame') pick('Frame', catalog.frameDesigns.map(f => [f.id, f.name]), '', value => run('edit_text_and_captions', {action:'update', titleId:item.id, frame:value}));
   } else if (selected.kind === 'layer') {
-    $('src-title').textContent = 'Source · ' + item.type + ' layer';
+    $('src-title').textContent = item.type.replace(/^./, c => c.toUpperCase()) + ' layer';
     view.replaceChildren(el('div', {textContent:`${item.name}${item.text ? ' · “' + item.text + '”' : ''} · ${item.z || ''}`}));
     const id = item.id;
     button('Pop in', () => run('edit_layers', {action:'update', layerId:id, props:{enter:{preset:'pop', duration:.3}}}));
@@ -207,7 +206,7 @@ function renderSource() {
     button('Delete', () => run('edit_layers', {action:'remove', layerId:id}));
     pick('Placement', [['back', 'Behind everything'], ['behind', 'Behind person'], ['split', 'Behind head'], ['front', 'In front'], ['top', 'Top']], '', value => run('edit_layers', {action:'update', layerId:id, props:{z:value}}));
   } else {
-    $('src-title').textContent = 'Source · ' + (item.assetName || item.sound + ' sound');
+    $('src-title').textContent = item.assetName || item.sound + ' sound';
     const gain = el('input', {type:'range', min:0, max:1, step:.01, value:item.gain ?? .5});
     view.replaceChildren(el('div', {style:'width:100%'}, 'Gain', gain));
     gain.onchange = () => run('edit_audio', {action:'update_sound', soundId:item.id, gain:Number(gain.value)});
@@ -225,10 +224,10 @@ function renderTimeline() {
     ['Titles', summary.titles.filter(t => t.kind === 'title' || t.kind === 'motion'), 'title', t => t.kind === 'motion' ? 'i-motion' : 'i-title'],
     ['Frame cards', summary.titles.filter(t => t.kind === 'frame'), 'title', () => 'i-frame'],
     ['Graphics', summary.layers.filter(l => l.type !== 'fx'), 'layer', () => 'i-gfx'],
-    ['FX', summary.layers.filter(l => l.type === 'fx'), 'layer', () => 'i-fx'],
-    ['V1 · clips', summary.clips, 'clip', () => 'i-clip'],
-    ['SFX', summary.sounds.filter(s => !s.asset), 'sound', () => 'i-sfx'],
-    ['Music · voice', summary.sounds.filter(s => s.asset), 'sound', () => 'i-music'],
+    ['Effects', summary.layers.filter(l => l.type === 'fx'), 'layer', () => 'i-fx'],
+    ['Clips', summary.clips, 'clip', () => 'i-clip'],
+    ['Sounds', summary.sounds.filter(s => !s.asset), 'sound', () => 'i-sfx'],
+    ['Music, voice', summary.sounds.filter(s => s.asset), 'sound', () => 'i-music'],
   ];
   const ruler = el('div', {className:'lane ruler'});
   const step = total() > 60 ? 10 : total() > 20 ? 4 : total() > 8 ? 2 : 1;
@@ -246,7 +245,7 @@ function renderTimeline() {
       node.onclick = () => select(kind, item.id);
       lane.append(node);
     }
-    rows.push(el('span', {className:'tname', textContent:`${label} · ${items.length}`}), lane);
+    rows.push(el('span', {className:'tname', textContent:label}), lane);
   }
   const playhead = el('div', {className:'playhead', id:'playhead'});
   $('tracks').replaceChildren(...rows, playhead);
@@ -256,7 +255,7 @@ function placePlayhead() {
   const tracks = $('tracks'), head = $('playhead'); if (!head) return;
   const lane = tracks.querySelector('.ruler');
   head.style.left = (lane.offsetLeft + position / total() * lane.clientWidth) + 'px';
-  $('tc').textContent = timecode(position); $('prog-tc').textContent = timecode(position);
+  $('tc').textContent = timecode(position);
 }
 function seek(time) { position = Math.max(0, Math.min(total(), time)); placePlayhead(); renderProgram(); }
 function select(kind, id, at) { selected = {kind, id}; if (at !== undefined) position = at; renderPool(); renderSource(); renderTimeline(); renderProgram(); renderColor(); renderPresets(); dock?.refresh(); }
@@ -283,9 +282,9 @@ function renderProgram() {
     const caption=project().titles.find(t=>t.caption&&at(t));const kit=caption?.kit||project().captionKit;
     if(caption&&kit){const words=caption.words||caption.text.split(' ').map((text,i)=>({text,start:i*.35}));g.save();g.translate(PREVIEW_WIDTH/2,PREVIEW_HEIGHT*(kit.y??.78));paintWords(g,words,kit,position-caption.start,{unit:PREVIEW_WIDTH,width:PREVIEW_WIDTH*.94});g.restore();}
     if(project().layout?.type&&project().layout.type!=='none'){programSnapshot.getContext('2d').drawImage(demoCanvas,0,0);paintLayout(g,project().layout,programSnapshot,frame.source,position,env);}
-    if(current.headMode&&current.headMode!=='off'&&frame.head){const {x,y,height}=frame.head;g.strokeStyle='#d4ff4f';g.lineWidth=1;g.strokeRect(x-height*.45,y-height*.5,height*.9,height);g.fillStyle='#d4ff4f';g.font='8px system-ui';g.fillText('TRACKED',Math.max(2,x-height*.45),Math.max(9,y-height*.5-3));}
-    document.querySelector('.preview-note').textContent=scene.real?'Muted sample footage · demo frames and project settings':'Loading sample footage…';
-  }else document.querySelector('.preview-note').textContent='Project layout only · source media plays in the full editor.';
+    if(current.headMode&&current.headMode!=='off'&&frame.head){const {x,y,height}=frame.head;g.strokeStyle='#7db0ff';g.lineWidth=1;g.strokeRect(x-height*.45,y-height*.5,height*.9,height);g.fillStyle='#7db0ff';g.font='8px system-ui';g.fillText('TRACKED',Math.max(2,x-height*.45),Math.max(9,y-height*.5-3));}
+    document.querySelector('.preview-note').textContent=scene.real?'Sample footage':'Loading sample footage…';
+  }else document.querySelector('.preview-note').textContent='Your footage plays in the full editor.';
   const titles = project().titles.filter(at);
   const caption = titles.find(cue => cue.caption), title = titles.find(cue => !cue.caption && !cue.frame) || titles.find(cue => cue.frame);
   $('m-clip').textContent = clip ? (clip.assetName || 'clip') + (clip.effect ? ' · ' + clip.effect : '') : 'no clip at playhead';
@@ -304,54 +303,6 @@ function renderProgram() {
     words.forEach((word, i) => cap.append(i === active ? el('em', {textContent:word.text, style:kit?.accentColor ? `background:${kit.accentColor};color:#111` : ''}) : word.text, ' '));
   }
   $('monitor').querySelector('.safe').hidden = summary.settings.safeZone === 'none';
-}
-
-function drawWave() {
-  const canvas = $('wave'), g = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
-  g.clearRect(0, 0, w, h);
-  g.strokeStyle = '#22222a'; for (let y = 0; y < h; y += h / 5) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
-  const t = x => x / w * total();
-  const captions = summary.titles.filter(c => c.kind === 'caption'), sfx = summary.sounds.filter(s => !s.asset), beds = summary.sounds.filter(s => s.asset);
-  for (let x = 0; x < w; x += 2) {
-    const time = t(x), within = list => list.filter(item => time >= item.start && time < item.start + item.length);
-    let amp = within(captions).length ? .35 + .3 * Math.abs(Math.sin(time * 9.1) * Math.cos(time * 3.7)) : .05;
-    amp += within(beds).reduce((sum, cue) => sum + (cue.gain ?? .8) * .25, 0);
-    for (const cue of sfx) { const d = time - cue.start; if (d >= 0 && d < cue.length) amp += (cue.gain ?? .2) * 2.4 * Math.exp(-d * 6); }
-    amp = Math.min(.95, amp);
-    for (let i = 0; i < 6; i++) { const y = h * (1 - amp * Math.random()); g.fillStyle = `rgba(92,224,138,${.25 + Math.random() * .5})`; g.fillRect(x, y, 1.5, 1.5); }
-  }
-  g.fillStyle = '#f0e04a'; const px = position / total() * w; g.fillRect(px, 0, 1.5, h);
-}
-
-function drawVector() {
-  const canvas = $('vector'), g = canvas.getContext('2d'), s = canvas.width, c = s / 2, r = s * .44;
-  g.clearRect(0, 0, s, s);
-  g.strokeStyle = '#34343d'; g.lineWidth = 1;
-  for (const k of [1, .66, .33]) { g.beginPath(); g.arc(c, c, r * k, 0, Math.PI * 2); g.stroke(); }
-  g.font = '9px monospace'; g.fillStyle = '#8a8a94';
-  [['R', 103], ['MG', 61], ['B', 347], ['CY', 283], ['G', 241], ['YL', 167]].forEach(([label, deg]) => { const a = deg * Math.PI / 180; g.fillText(label, c + Math.cos(a) * r * .9 - 5, c - Math.sin(a) * r * .9 + 3); });
-  g.strokeStyle = '#f0e04a88'; g.beginPath(); g.moveTo(c, c); const skin = 123 * Math.PI / 180; g.lineTo(c + Math.cos(skin) * r, c - Math.sin(skin) * r); g.stroke();
-  for (const clip of project().clips) {
-    const grade = clip.grade || {};
-    const sat = (grade.saturation ?? 1) * (1 + (grade.vibrance || 0) * .4);
-    const angle = (123 + (grade.hue || 0) - (grade.temperature || 0) * 50 + (grade.tint || 0) * 40) * Math.PI / 180;
-    for (let i = 0; i < 160; i++) {
-      const spread = (Math.random() - .5) * .9, dist = Math.random() ** 1.6 * r * .55 * sat;
-      g.fillStyle = selected?.id === clip.id ? 'rgba(240,224,74,.6)' : 'rgba(255,255,255,.35)';
-      g.fillRect(c + Math.cos(angle + spread) * dist, c - Math.sin(angle + spread) * dist, 1.4, 1.4);
-    }
-  }
-}
-
-function renderMeters() {
-  const level = (list, scale) => Math.min(1, list.reduce((sum, cue) => sum + (cue.gain ?? .5), 0) * scale);
-  const master = {natural:1, punchy:1.15, hot:1.3, off:.85}[summary.settings.master] || 1;
-  $('mv').style.height = Math.min(100, (summary.titles.some(c => c.kind === 'caption') ? 72 : 18) * master) + '%';
-  $('mm').style.height = Math.min(100, 100 * level(summary.sounds.filter(s => s.asset), .6) * master + 6) + '%';
-  $('ms').style.height = Math.min(100, 100 * level(summary.sounds.filter(s => !s.asset), .25) * master + 6) + '%';
-  const lufs = {natural:-14, punchy:-11, hot:-9, off:-16}[summary.settings.master] ?? -14;
-  $('lufs').textContent = `INTEGRATED ${lufs.toFixed(1)} LUFS ${lufs <= -14 ? '✓' : '▲'}`;
-  $('master-label').textContent = summary.settings.master;
 }
 
 const sliderDefs = [['temperature', 'Temp', -1, 1, .01], ['tint', 'Tint', -1, 1, .01], ['contrast', 'Contrast', 0, 2, .01], ['saturation', 'Saturation', 0, 2, .01], ['exposure', 'Exposure', -4, 4, .05]];
@@ -400,16 +351,8 @@ function renderCaptions() {
     onclick:() => run('edit_text_and_captions', {action:'set_subtitle_style', preset:mode.id})})));
   $('fonts').replaceChildren(...catalog.editor.fonts.map(font => el('button', {className:kit?.font === font ? 'on' : '', textContent:font.replace(/-/g, ' '), style:`font-family:"${font.replace(/-/g, ' ')}"`,
     onclick:() => run('edit_text_and_captions', {action:'set_subtitle_style', style:{font}})})));
-  $('swatches').replaceChildren(...['#ffffff', '#f0e04a', '#5ce08a', '#ff6fb5', '#4da3ff', '#111111'].map(color => el('button', {className:kit?.accentColor === color ? 'on' : '', style:`background:${color}`, title:'Keyword colour ' + color,
+  $('swatches').replaceChildren(...['#ffffff', '#ffc857', '#43d69b', '#f07db4', '#5b9bff', '#111111'].map(color => el('button', {className:kit?.accentColor === color ? 'on' : '', style:`background:${color}`, title:'Keyword colour ' + color,
     onclick:() => run('edit_text_and_captions', {action:'set_subtitle_style', style:{accentColor:color}})})));
-}
-
-function renderSwarm() {
-  const tags = ['caps', 'razor', 'gfx', 'sfx', 'grade', 'track', 'style', 'mix'];
-  const colors = {caps:'caps', razor:'razor', gfx:'gfx', sfx:'sfx', grade:'color', track:'layer', style:'media', mix:'audio'};
-  const max = Math.max(1, ...tags.map(tag => swarm[tag] || 0));
-  $('swarm').replaceChildren(...tags.map(tag => el('div', {}, tag, Object.assign(el('i'), {style:`background:${css(colors[tag])};width:${8 + 92 * (swarm[tag] || 0) / max}%`}))));
-  $('swarm-count').textContent = `${Object.values(swarm).reduce((a, b) => a + b, 0)} tool runs`;
 }
 
 function renderGfx() {
@@ -424,10 +367,10 @@ function renderGfx() {
 // ---------- transport and top bar ----------
 $('play').onclick = () => {
   if (!summary) return;
-  if (playing) { cancelAnimationFrame(playing); playing = 0; $('play').textContent = '▶ Play'; return; }
+  if (playing) { cancelAnimationFrame(playing); playing = 0; $('play').textContent = 'Play'; return; }
   let last = performance.now();
   if (position >= total() - .05) position = 0;
-  $('play').textContent = '❚❚ Pause';
+  $('play').textContent = 'Pause';
   const tick = now => { position += (now - last) / 1000; last = now; if (position >= total()) { position = total(); $('play').click(); } placePlayhead(); renderProgram(); if (playing) playing = requestAnimationFrame(tick); };
   playing = requestAnimationFrame(tick);
 };
@@ -451,13 +394,8 @@ $('export').onclick = async () => {
   document.body.append(link); link.click(); link.remove(); status(`Saved ${name}. Open it in the editor: Graphics → Open project file.`);
 };
 $('open').onclick = () => { const url = new URL('studio.html', import.meta.url).href; void app.openLink({url}).catch(() => window.open(url, '_blank', 'noopener,noreferrer')); };
-const menuTools = {pool:'create_project', source:'edit_timeline', color:'edit_clip_look', captions:'edit_text_and_captions', loud:'edit_audio', feed:'apply_project_style'};
-for (const button of document.querySelectorAll('#menu button')) button.onclick = () => {
-  const tool = button.textContent === 'Clip' ? 'edit_person_tracking' : button.textContent === 'Edit' ? 'edit_timeline' : menuTools[button.dataset.focus];
-  dock?.open(tool); $('dock').scrollIntoView({behavior:'smooth', block:'start'});
-};
 $('full').onclick = async () => {
-  try { const {mode} = await app.requestDisplayMode({mode:document.body.dataset.mode === 'fullscreen' ? 'inline' : 'fullscreen'}); document.body.dataset.mode = mode; $('full').textContent = mode === 'fullscreen' ? '⤡ Exit fullscreen' : '⤢ Fullscreen'; }
+  try { const {mode} = await app.requestDisplayMode({mode:document.body.dataset.mode === 'fullscreen' ? 'inline' : 'fullscreen'}); document.body.dataset.mode = mode; $('full').textContent = mode === 'fullscreen' ? 'Exit fullscreen' : 'Fullscreen'; }
   catch { status('This host has no fullscreen mode.', true); }
 };
 document.addEventListener('keydown', event => {
@@ -533,7 +471,7 @@ function renderMotionTemplates(list = []) {
       el('b', {textContent:`${template.name} · ${theme.name}`}), el('small', {textContent:theme.description})));
   }
   box.replaceChildren(...cards);
-  $('mtpl-picked').textContent = pickedTemplate ? `picked: ${pickedTemplate.name}` : 'none picked: the engine chooses a style';
+  $('mtpl-picked').textContent = pickedTemplate ? `Picked: ${pickedTemplate.name}` : 'None picked, so the engine chooses';
 }
 // ---------- skills: "/" menu ----------
 // Every skill by name (list_skills); typing "/tier" filters, Enter or a click adds the highlighted one at the
@@ -574,7 +512,7 @@ $('skill-q').onkeydown = event => {
   else if (event.key === 'Escape') { $('skill-q').value = ''; renderSkills(); }
 };
 $('skill-add').onclick = addSkill;
-function loadSkills(list = []) { skills = list; $('skills-count').textContent = `${list.length} skills · type / to search`; renderSkills(); }
+function loadSkills(list = []) { skills = list; $('skills-count').textContent = `${list.length} skills. Type / to search`; renderSkills(); }
 
 $('engine-render').onclick = async () => {
   if (!file) return;
