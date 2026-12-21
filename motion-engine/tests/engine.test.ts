@@ -72,8 +72,8 @@ test('tone, emphasis and auto style pick', () => {
   assert.equal(pickPreset({id: 'x', preset: 'auto'}, {...has, photos: 5}, 'festive'), 'christmas-paper-collage');
 });
 
-test('all 14 presets are ready and build valid scene graphs', () => {
-  assert.equal(Object.keys(PRESETS).length, 14);
+test('all 15 presets are ready and build valid scene graphs', () => {
+  assert.equal(Object.keys(PRESETS).length, 15);
   for (const p of Object.values(PRESETS)) {
     assert.equal(p.status, 'ready', p.id);
     const g = buildSceneGraph({manifest: {id: 't', preset: p.id}, preset: p.id, ctx: ctx(), duration: 6, media: {video: 'v.mp4', subject: 's.webm'}});
@@ -153,4 +153,17 @@ test('every effect and grade builds valid scenes', async () => {
     for (const s of sc) assert.ok(s.startFrame === 30 && s.endFrame === 90 || id.startsWith('grade:'), `${id} timing ${s.startFrame}-${s.endFrame}`);
   }
   assert.equal(Object.keys(EFFECTS).filter((k) => k.startsWith('grade:')).length, 20);
+});
+
+test('studio-kinetic: hook first, speaker over the big word, a transition at every section, end card last', () => {
+  for (const theme of ['neon-blue', 'studio-red', 'burgundy']) {
+    const g = buildSceneGraph({manifest: {id: 't', preset: 'studio-kinetic', params: {theme}}, preset: 'studio-kinetic', ctx: ctx(), duration: 10, media: {video: 'v.mp4', subject: 's.webm'}});
+    const k = (kind: string) => g.scenes.filter((s) => s.layer === 'studio' && s.params.kind === kind);
+    assert.equal(k('hook')[0].startFrame, 0, theme);
+    assert.ok(k('endcard')[0].endFrame === g.durationInFrames, theme);
+    const subj = k('subject')[0], big = k('big').find((s) => s.params.style !== 'outline');
+    if (big) assert.ok(big.z < subj.z, `${theme}: big word behind the speaker`);
+    assert.ok(k('drain').length + k('halftone').length + k('pixelcut').length + k('streak').length >= 2, theme);
+    assert.ok(g.scenes.every((s) => s.params.theme === undefined || s.params.theme === theme));
+  }
 });

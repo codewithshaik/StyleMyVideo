@@ -1,0 +1,46 @@
+{
+  "template": "studio-kinetic",
+  "note": "Everything here is original or public domain / CC0. Nothing is taken from the three reference reels (their song is licensed, their insert images are AI-generated, one uses a film poster). Media files live in motion-engine/jobs/_media (git-ignored); fetch them with: cd motion-engine && npm run test:media -- space,archive,property,product,music",
+  "fonts": [
+    {"role": "light line, big word (heavy), select box, boxed words", "family": "Inter 300-900", "license": "SIL OFL 1.1", "source": "@remotion/google-fonts/Inter"},
+    {"role": "hook title, insert big word, poster title", "family": "Anton", "license": "SIL OFL 1.1", "source": "@remotion/google-fonts/Anton"},
+    {"role": "poster serif line", "family": "Playfair Display", "license": "SIL OFL 1.1", "source": "@remotion/google-fonts/PlayfairDisplay"}
+  ],
+  "palettes": {
+    "neon-blue": {"bg": "#04060c", "bg2": "#101a33", "accent": "#1e6bff", "accent2": "#36c6ff", "ink": "#ffffff", "flash": "#19d3ff", "bigFill": "#b9e6ff → #4aa8ff → #1f5cff → #1238c9", "extrude": "#0a2380", "glow": "#2b86ff"},
+    "studio-red": {"bg": "#f2eff0", "bg2": "#ffffff", "accent": "#d3122c", "accent2": "#ff4d5e", "ink": "#8c1020", "flash": "#ff2a3d", "bigFill": "#ff3347 → #d3122c → #8f0718", "extrude": "#5e0410"},
+    "burgundy": {"bg": "#2a030c", "bg2": "#6a0d22", "accent": "#f7ebdd", "accent2": "#ffc83d", "ink": "#ffffff", "flash": "#ff2fb4", "bigFill": "#ffffff → #fbf1e2 → #e5d2b8", "extrude": "#6b1022", "poster": "#d0101f", "labels": "#ff8a00"}
+  },
+  "music": [
+    {"file": "jobs/_media/music/beat-144.wav", "role": "bed (the references run at 143.6 BPM)", "volume": 0.22, "license": "original, scripts/py/synth_beat.py"}
+  ],
+  "sfx": [
+    {"role": "whoosh", "when": "every transition, peak on the cut", "source": "asset library CC0 kit (analysis/lib/sfx-whoosh.*)"},
+    {"role": "pop", "when": "each big word lands", "source": "asset library CC0 kit"},
+    {"role": "click", "when": "a select box starts filling", "source": "asset library CC0 kit"},
+    {"role": "impact", "when": "hook title at 0 s", "source": "asset library CC0 kit"},
+    {"role": "riser", "when": "into the end card", "source": "asset library CC0 kit"}
+  ],
+  "inserts": [
+    {"file": "jobs/_media/space/00.jpg", "use": "full-screen insert (neon-blue), pip card (studio-red)", "license": "Public domain (NASA)", "source": "https://commons.wikimedia.org/wiki/File:STS-116_spacewalk_1.jpg"},
+    {"file": "jobs/_media/space/01.jpg", "use": "insert", "license": "Public domain (NASA)", "source": "https://commons.wikimedia.org/wiki/File:Bruce_McCandless_II_during_EVA_in_1984.jpg"},
+    {"file": "jobs/_media/space/02.jpg", "use": "insert / poster side card", "license": "Public domain (NASA)", "source": "https://commons.wikimedia.org/wiki/File:Piers_Sellers_spacewalk.jpg"},
+    {"file": "jobs/_media/archive/00.jpg", "use": "social card / phone-frame insert", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Genthe_-_Royal_Street_French_Quarter_New_Orleans_1920s_-_View_With_Wagon.jpg"},
+    {"file": "jobs/_media/property/01.jpg", "use": "social card", "license": "CC0", "source": "https://commons.wikimedia.org/wiki/File:Living_room_of_a_typical_rural_house_in_northeast_Brazil.jpg"},
+    {"file": "jobs/_media/product/00.jpg", "use": "social card", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Jagd_%26_Hund,_3._Februar_2018_-_(37).jpg"}
+  ],
+  "drawn": {
+    "note": "Drawn in code in src/primitives/Studio.tsx, no image files needed",
+    "kinds": ["stage", "subject", "image", "line", "big", "select", "brackets", "boxed", "arc", "crosses", "pixels", "squares", "ring", "sweep", "pills", "sparkles", "widgets", "cards", "pip", "phone", "stickers", "shades", "poster", "labels", "endcard", "hook", "drain", "halftone", "pixelcut", "streak"]
+  },
+  "example": {
+    "manifest": {
+      "id": "studio-kinetic-neon-blue", "preset": "studio-kinetic", "fps": 30,
+      "video": "/absolute/path/to/talking-head.mov",
+      "music": "<motion-engine>/jobs/_media/music/beat-144.wav", "musicVolume": 0.22,
+      "photos": ["<motion-engine>/jobs/_media/space/00.jpg", "<motion-engine>/jobs/_media/space/01.jpg", "<motion-engine>/jobs/_media/space/02.jpg",
+        "<motion-engine>/jobs/_media/archive/00.jpg", "<motion-engine>/jobs/_media/property/01.jpg", "<motion-engine>/jobs/_media/product/00.jpg"],
+      "params": {"theme": "neon-blue"}, "aspectRatios": ["9x16"]
+    }
+  }
+}

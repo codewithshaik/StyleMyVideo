@@ -2,15 +2,16 @@
 // Server-only features (local transcription, AI generation) are switched off in this build.
 import {build} from 'esbuild';
 import {cp, mkdir, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
 
-const out = new URL('./dist/', import.meta.url).pathname;
+const out = fileURLToPath(new URL('./dist/', import.meta.url));
 await rm(out, {recursive: true, force: true});
 await mkdir(out + 'vendor', {recursive: true});
-await cp(new URL('./public/', import.meta.url).pathname, out, {recursive: true});
+await cp(fileURLToPath(new URL('./public/', import.meta.url)), out, {recursive: true});
 for (const name of ['elah-engine', 'deliver-engine']) {
-  await build({entryPoints: [new URL(`./public/${name}-entry.js`, import.meta.url).pathname], outfile: `${out}vendor/${name}.js`, bundle: true, format: 'esm', platform: 'browser', target: 'es2022', minify: true});
+  await build({entryPoints: [fileURLToPath(new URL(`./public/${name}-entry.js`, import.meta.url))], outfile: `${out}vendor/${name}.js`, bundle: true, format: 'esm', platform: 'browser', target: 'es2022', minify: true});
 }
-for (const name of ['widget', 'project-widget', 'host']) await build({entryPoints:[new URL(`./mcp/${name}.js`,import.meta.url).pathname],outfile:`${out}mcp-${name}.js`,bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true});
+for (const name of ['widget', 'project-widget', 'host']) await build({entryPoints:[fileURLToPath(new URL(`./mcp/${name}.js`,import.meta.url))],outfile:`${out}mcp-${name}.js`,bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true});
 await mkdir(out + 'api', {recursive: true});
 await writeFile(out + 'api/config', JSON.stringify({static: true, configured: false, localReady: false}));
 

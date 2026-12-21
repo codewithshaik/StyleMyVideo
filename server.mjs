@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import {createServer} from 'node:http';
 import {createReadStream} from 'node:fs';
 import {readFile} from 'node:fs/promises';
@@ -32,20 +33,20 @@ try {
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.mjs':'text/javascript; charset=utf-8','.wasm':'application/wasm','.tflite':'application/octet-stream','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.webmanifest':'application/manifest+json','.mp4':'video/mp4','.webm':'video/webm'};
 
 await build({
-  entryPoints:[new URL('./public/elah-engine-entry.js',import.meta.url).pathname],
-  outfile:new URL('./.runtime/elah-engine.js',import.meta.url).pathname,
+  entryPoints:[fileURLToPath(new URL('./public/elah-engine-entry.js',import.meta.url))],
+  outfile:fileURLToPath(new URL('./.runtime/elah-engine.js',import.meta.url)),
   bundle:true,format:'esm',platform:'browser',target:'es2022',
 });
 await build({
-  entryPoints:[new URL('./public/deliver-engine-entry.js',import.meta.url).pathname],
-  outfile:new URL('./.runtime/deliver-engine.js',import.meta.url).pathname,
+  entryPoints:[fileURLToPath(new URL('./public/deliver-engine-entry.js',import.meta.url))],
+  outfile:fileURLToPath(new URL('./.runtime/deliver-engine.js',import.meta.url)),
   bundle:true,format:'esm',platform:'browser',target:'es2022',
 });
 
 const mcpWidgets={'/mcp-widget.js':'widget','/mcp-project-widget.js':'project-widget','/mcp-host.js':'host'};
 for(const name of Object.values(mcpWidgets))await build({
-  entryPoints:[new URL(`./mcp/${name}.js`,import.meta.url).pathname],
-  outfile:new URL(`./.runtime/mcp-${name}.js`,import.meta.url).pathname,
+  entryPoints:[fileURLToPath(new URL(`./mcp/${name}.js`,import.meta.url))],
+  outfile:fileURLToPath(new URL(`./.runtime/mcp-${name}.js`,import.meta.url)),
   bundle:true,format:'esm',platform:'browser',target:'es2022',
 });
 

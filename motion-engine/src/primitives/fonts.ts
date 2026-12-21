@@ -5,7 +5,7 @@ import {loadFont as loadCaveat} from '@remotion/google-fonts/Caveat';
 
 // All SIL Open Font License fonts served by Google Fonts.
 const anton = loadAnton('normal', {weights: ['400'], subsets: ['latin']});
-const inter = loadInter('normal', {weights: ['600', '800'], subsets: ['latin']});
+const inter = loadInter('normal', {weights: ['300', '400', '600', '800', '900'], subsets: ['latin']});
 const playfair = loadPlayfair('normal', {weights: ['500', '700'], subsets: ['latin']});
 loadPlayfair('italic', {weights: ['500'], subsets: ['latin']});
 const caveat = loadCaveat('normal', {weights: ['700'], subsets: ['latin']});

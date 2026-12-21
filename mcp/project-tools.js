@@ -21,6 +21,7 @@ import {fontOptions} from '../public/fonts.js';
 import {easingNames} from '../public/keyframes.js';
 import {builtInTemplates} from '../public/templates.js';
 import {buildFromPrompt, enginePresets} from './prompt-video.js';
+import {motionTemplates, templateJob, motionTemplateDocs, motionTemplateCatalog} from './motion-templates.js';
 import {manifestFromProject, renderWithEngine, mergeEngineCheck, findEngine} from './motion-engine.js';
 import {qaLoop, reportText, checks as qaChecks} from './qa.js';
 import {newProject, loadProject, projectFile, summarize, editTimeline, editClipLook, editPerson, editText, editLayers, editAudio, applyStyle, editSettings, gradePresets, quickLooks} from './project-ops.js';
@@ -204,6 +205,19 @@ function registerPromptTools(server) {
         {plan:built.plan, steps:built.steps, qa:built.report, engineJob:built.engine, engineRun:built.engineRun, editorOnly:built.editorOnly});
     } catch (error) { return {isError:true, content:[{type:'text', text:error.message || String(error)}]}; }
   });
+  registerAppTool(server, 'get_motion_template', {
+    title:'Get a motion template with its skill and instructions',
+    description:`Returns a motion-engine template (${motionTemplates.map(item => item.name).join(', ')}): its themes, params, the skill (how to use it), the style sheet, the shot-by-shot breakdown of each reference video and its asset library (fonts, palettes, music, sound effects, images with licences). Render it with render_with_motion_engine using template and theme.`,
+    inputSchema:z.object({template:z.enum(motionTemplates.map(item => item.id)).default(motionTemplates[0].id), theme:z.string().max(40).optional().describe('Only this theme\'s reference breakdown.')}),
+    annotations:{readOnlyHint:true, destructiveHint:false, idempotentHint:true, openWorldHint:false}, _meta:meta,
+  }, async args => {
+    try {
+      const docs = motionTemplateDocs(args.template, args.theme);
+      const t = docs.template;
+      const text = `${t.name}: ${t.summary}\nThemes: ${t.themes.map(item => `${item.id} (${item.description})`).join('; ')}\nNeeds: ${t.needs}\n\n${docs.skill || `Skill: ${t.skill} (in the repository)`}`;
+      return {content:[{type:'text', text}], structuredContent:{format:'style-my-video-motion-template', ...docs}};
+    } catch (error) { return {isError:true, content:[{type:'text', text:error.message || String(error)}]}; }
+  });
   registerAppTool(server, 'qa_project', {
     title:'Check every frame and fix',
     description:`Walks every frame of the edit at 30 fps and checks: ${qaChecks.map(check => check.label.toLowerCase()).join('; ')}. With fix on, it re-edits what it can (closes black gaps, snaps cuts and hits onto the exact beat frame, separates captions, lengthens unreadable captions, keeps text in safe zones and graphics on screen, thins stacked SFX and flashes, sets loudness) and checks again until clean. Returns a QA report with timecodes.`,
@@ -224,13 +238,16 @@ function registerPromptTools(server) {
     description:'Checks and fixes the edit (qa_project), turns it into a motion-engine job (style, every placed effect at its clip time and the film grade, in the engine ids), then on a machine with the engine installed runs it: transcribe, beats, head tracking and person matte, render, and measures the rendered MP4 (each cut within one frame of its beat, each sound cue within 25 ms, -14 LUFS, true peak). Those measurements join the QA report. Where the engine is not installed (the hosted MCP) it returns the job and the command to run it locally. Media need absolute file paths on that machine. Use previewFrames for a quick render of part of the video.',
     inputSchema:z.object({project:projectInput, media:mediaInput, preset:z.enum(['auto', ...enginePresets.map(item => item.id)]).default('auto').describe('Motion-engine style; auto picks from the inputs.'),
       script:z.string().max(20000).optional(), title:z.string().max(120).optional(), cta:z.string().max(120).optional(), ratio:z.enum(['9:16', '1:1', '16:9', '4:5']).optional(),
-      previewFrames:z.tuple([z.number().int().min(0), z.number().int().min(1)]).optional().describe('Render only these frames, e.g. [0, 119].'), fix:z.boolean().default(true)}),
+      previewFrames:z.tuple([z.number().int().min(0), z.number().int().min(1)]).optional().describe('Render only these frames, e.g. [0, 119].'), fix:z.boolean().default(true),
+      template:z.enum(motionTemplates.map(item => item.id)).optional().describe('Motion template (list_style_catalog → motionTemplates); sets the preset and its look. Wins over preset.'),
+      theme:z.string().max(40).optional().describe('Template theme, e.g. neon-blue, studio-red or burgundy for studio-kinetic.')}),
     annotations:{readOnlyHint:false, destructiveHint:false, idempotentHint:false, openWorldHint:false}, _meta:meta,
   }, async args => {
     try {
       const project = loadProject(args.project);
       const report = qaLoop(project, {fix:args.fix});
-      const manifest = manifestFromProject(project, {preset:args.preset, media:args.media, script:args.script, title:args.title, cta:args.cta, ratio:args.ratio});
+      const chosen = args.template ? templateJob(args.template, args.theme) : null;
+      const manifest = manifestFromProject(project, {preset:chosen?.preset || args.preset, media:args.media, script:args.script, title:args.title, cta:args.cta, ratio:args.ratio, ...(chosen ? {params:chosen.params} : {})});
       const run = await renderWithEngine(manifest, {frames:args.previewFrames});
       if (!run.ran) return respond('render_with_motion_engine', `${reportText(report)}\n\n${run.reason}\n${run.command}`, project, {qa:report, engineJob:manifest, engineRun:run.command, rendered:false});
       const qa = mergeEngineCheck(report, run.check, {output:run.outputs[0]});
@@ -240,7 +257,7 @@ function registerPromptTools(server) {
     } catch (error) { return {isError:true, content:[{type:'text', text:error.message || String(error)}]}; }
   });
 }
-export const promptToolNames = ['make_video_from_prompt', 'qa_project', ...(findEngine() ? ['render_with_motion_engine'] : [])];
+export const promptToolNames = ['make_video_from_prompt', 'get_motion_template', 'qa_project', ...(findEngine() ? ['render_with_motion_engine'] : [])];
 export const motionEnginePresets = enginePresets.map(({id, needs}) => ({id, needs}));
 
 export function registerProjectTools(server) {

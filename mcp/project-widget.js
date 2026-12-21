@@ -517,10 +517,28 @@ $('qa-run').onclick = async () => {
   } catch (error) { status(error.message || String(error), true); }
 };
 // Render in the motion engine (local MCP only) and show the measured beat sync and loudness; elsewhere show the job to run.
+// Motion templates (list_style_catalog → motionTemplates): one card per theme; the pick goes to render_with_motion_engine.
+let pickedTemplate = null;
+function renderMotionTemplates(list = []) {
+  const box = $('mtpl-cards'); if (!box) return;
+  const cards = [];
+  for (const template of list) for (const theme of template.themes) {
+    const on = pickedTemplate?.template === template.id && pickedTemplate?.theme === theme.id;
+    const pick = () => { pickedTemplate = on ? null : {template:template.id, theme:theme.id, name:`${template.name} · ${theme.name}`}; renderMotionTemplates(list);
+      status(pickedTemplate ? `template · ${pickedTemplate.name}: give the footage path and press Render & verify` : 'template cleared'); };
+    // a div, not a button: the studio decorates every button with an icon and a flex layout
+    cards.push(el('div', {role:'button', tabIndex:0, ariaPressed:String(on), onkeydown:event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pick(); } }, className:'mtpl-card' + (on ? ' on' : ''), title:`${template.summary}\n\nSkill: ${template.skill}\nReference: ${theme.reference}`,
+      onclick:pick},
+      el('span', {className:'mtpl-sw'}, ...theme.swatches.map(color => el('i', {style:`background:${color}`}))),
+      el('b', {textContent:`${template.name} · ${theme.name}`}), el('small', {textContent:theme.description})));
+  }
+  box.replaceChildren(...cards);
+  $('mtpl-picked').textContent = pickedTemplate ? `picked: ${pickedTemplate.name}` : 'none picked: the engine chooses a style';
+}
 $('engine-render').onclick = async () => {
   if (!file) return;
   const video = $('engine-video').value.trim();
-  const args = {project:file, ...(video ? {media:[{assetId:'footage', path:video, kind:'video'}]} : {})};
+  const args = {project:file, ...(video ? {media:[{assetId:'footage', path:video, kind:'video'}]} : {}), ...(pickedTemplate ? {template:pickedTemplate.template, theme:pickedTemplate.theme} : {})};
   status('working · render_with_motion_engine (analyse, render, measure: this takes a few minutes)'); $('engine-render').disabled = true;
   try {
     const result = await app.callServerTool({name:'render_with_motion_engine', arguments:args});
@@ -554,7 +572,7 @@ app.onteardown = async () => {clearInterval(demoRefresh);stopButtonIcons();unmou
 
 const demoRefresh=setInterval(()=>{if(file&&!playing&&!demoCanvas.hidden)renderProgram();},500);
 await app.connect();
-try { catalog = readResult(await app.callServerTool({name:'list_style_catalog', arguments:{category:'all'}})); renderGfx(); shell.loadDevices(catalog.editor.deviceActions); shell.loadSounds(catalog.soundEffects, async id=>{try{const audio=new AudioContext();await audio.resume();const source=audio.createBufferSource();source.buffer=soundBuffer(audio,id);source.connect(audio.destination);source.onended=()=>audio.close();source.start();}catch(e){status(e.message,true)}},id=>run('edit_audio',{action:'add_sfx',sound:id,start:position})); for(const item of catalog.colorGrades||[])$('grade-preset').append(new Option(item.name,item.id)); }
+try { catalog = readResult(await app.callServerTool({name:'list_style_catalog', arguments:{category:'all'}})); renderGfx(); shell.loadDevices(catalog.editor.deviceActions); shell.loadSounds(catalog.soundEffects, async id=>{try{const audio=new AudioContext();await audio.resume();const source=audio.createBufferSource();source.buffer=soundBuffer(audio,id);source.connect(audio.destination);source.onended=()=>audio.close();source.start();}catch(e){status(e.message,true)}},id=>run('edit_audio',{action:'add_sfx',sound:id,start:position})); for(const item of catalog.colorGrades||[])$('grade-preset').append(new Option(item.name,item.id)); renderMotionTemplates(catalog.motionTemplates); }
 catch (error) { status('Could not load the style lists: ' + (error.message || error), true); }
 dock = installDock({app, el, readResult, apply:applyResult, log:logActivity, status,
   state:{file:() => file, summary:() => summary, selected:() => selected, position:() => position, catalog:() => catalog}});

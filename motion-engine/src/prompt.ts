@@ -8,6 +8,7 @@ import {GRADES} from './primitives/grades';
 import {EFFECTS, type EffectRequest} from './scene-graph/effects';
 
 const STYLE_WORDS: [RegExp, string][] = [
+  [/studio[- ]kinetic|(on a |designed |spotlight )stage|glow(ing)? words?|creator studio|reel style like/i, 'studio-kinetic'],
   [/word(s)? behind (the )?head|text behind|behind (the|my) head/i, 'word-behind-head'],
   [/3d (text|ring)? ?around|orbit(ing)? text|ring of text/i, '3d-text-around-speaker'],
   [/fly ?through|flythrough/i, '3d-real-estate-flythrough'],
@@ -38,7 +39,7 @@ const EFFECT_WORDS: [RegExp, string][] = [
 const GRADE_WORDS: [RegExp, string][] = Object.entries(GRADES).map(([id, g]) =>
   [new RegExp(g.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/^The /, '(the )?').replace(/[:']/g, '.?').replace(/é/g, '[ée]'), 'i'), id]);
 
-export type Plan = {preset: string; effects: EffectRequest[]; grade?: string; aspectRatios: string[]; reasons: string[]};
+export type Plan = {preset: string; effects: EffectRequest[]; grade?: string; aspectRatios: string[]; reasons: string[]; params?: Record<string, unknown>};
 
 export function planFromPrompt(prompt: string, has: {video?: boolean; photos?: boolean; clips?: boolean; music?: boolean; speakers?: boolean} = {}, seconds = 15): Plan {
   const reasons: string[] = [];
@@ -59,5 +60,10 @@ export function planFromPrompt(prompt: string, has: {video?: boolean; photos?: b
   if (grade) reasons.push(`grade: ${GRADES[grade].label}`);
   const ar = /(16[:x]9|landscape|youtube video|widescreen)/i.test(prompt) ? ['16x9'] : /(1[:x]1|square)/i.test(prompt) ? ['1x1'] : /(4[:x]3)/i.test(prompt) ? ['4x3'] : [PRESETS[preset].aspectRatios[0]];
   if (/all (formats|ratios|sizes)|every format/i.test(prompt)) ar.splice(0, ar.length, ...PRESETS[preset].aspectRatios);
+  if (preset === 'studio-kinetic') {
+    const theme = /\b(red|white)\b/i.test(prompt) ? 'studio-red' : /burgundy|maroon|wine|pink/i.test(prompt) ? 'burgundy' : 'neon-blue';
+    reasons.push(`theme "${theme}"`);
+    return {preset, effects, grade, aspectRatios: ar, reasons, params: {theme}};
+  }
   return {preset, effects, grade, aspectRatios: ar, reasons};
 }

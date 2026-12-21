@@ -9,9 +9,11 @@ import {qaLoop, snapCuts, reportText, FPS} from './qa.js';
 import {stylesFromPrompt, textEffects} from './creator-styles.js';
 import {effects as clipEffects} from '../public/effects.js';
 import {gradePresets} from './project-ops.js';
+import {motionTemplates, templateFromPrompt} from './motion-templates.js';
 
 // Motion-engine presets (motion-engine/src/presets) and when to pick each one.
 export const enginePresets = [
+  ...motionTemplates.map(template => ({id:template.preset, needs:'video', words:template.promptWords})),
   {id:'word-behind-head', needs:'video', words:['behind the head', 'behind my head', 'behind head', 'behind me', 'text behind', 'word behind']},
   {id:'3d-text-around-speaker', needs:'video', words:['3d text', 'orbit', 'around me', 'around the speaker', 'ring of text']},
   {id:'real-estate-tracked-3d-text', needs:'video', words:['tracked text', 'text on the wall', 'pinned text', 'stuck to', 'floating text', 'float']},
@@ -93,6 +95,8 @@ export function engineManifest(plan, project, media = []) {
   const manifest = manifestFromProject(project, {preset:plan.enginePreset, media, script:plan.script || undefined, title:plan.title || undefined, ratio:plan.ratio});
   manifest.sfx = plan.soundDesign;
   manifest.params = {prompt:plan.prompt, subtitleStyle:plan.captionStyle, beatSync:plan.beatSync, headTracking:Boolean(plan.headTracking), floatingText:plan.floatingText};
+  const template = templateFromPrompt(plan.prompt);
+  if (template && motionTemplates.some(item => item.id === template.template && item.preset === plan.enginePreset)) manifest.params.theme = template.theme;
   return manifest;
 }
 

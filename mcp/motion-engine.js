@@ -110,7 +110,7 @@ export function mergeEngineCheck(report, check, {fps = FPS, output} = {}) {
 }
 
 // A manifest the engine's createJob accepts (src/pipeline/build-scene-graph.ts Manifest).
-export function manifestFromProject(project, {preset = 'auto', media = [], script, title, cta, music, ratio, id} = {}) {
+export function manifestFromProject(project, {preset = 'auto', media = [], script, title, cta, music, ratio, id, params} = {}) {
   const file = item => item.path || item.assetName;
   const videos = media.filter(item => (item.kind || 'video') === 'video' && file(item)), photos = media.filter(item => item.kind === 'image' && file(item));
   const audio = music || media.find(item => item.kind === 'audio' && file(item));
@@ -127,6 +127,7 @@ export function manifestFromProject(project, {preset = 'auto', media = [], scrip
     ...(script ? {script} : {}), ...(title ? {title} : {}), ...(cta ? {cta} : {}),
     ...(effects.length ? {effects} : {}), ...(grade ? {grade} : {}),
     aspectRatios:[ar], fps:FPS, sfx:(project.sounds || []).length > 0,
+    ...(params ? {params} : {}),
   };
 }
 

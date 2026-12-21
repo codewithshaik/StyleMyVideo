@@ -8,7 +8,7 @@ manifest.json ─► analyse ─► choose style ─► search asset library ─
                  scene cuts (ffmpeg scdet), tracked point (OpenCV), tone + loud moments
 ```
 
-## The 14 presets (all `ready`)
+## The 15 presets (all `ready`)
 
 | Preset | Needs | Primitives |
 |---|---|---|
@@ -26,6 +26,7 @@ manifest.json ─► analyse ─► choose style ─► search asset library ─
 | beat-cut-vlog-lyrics | clips + music (+ .lrc) | BeatCut, lyric captions |
 | vox-style-collage | photos + voice-over | CollagePaper newsprint, MarkerText |
 | christmas-paper-collage | photos + music | CollagePaper christmas, snow, MarkerText |
+| studio-kinetic (`theme`: neon-blue, studio-red, burgundy) | video (+ photos, music) | Studio: stage, glow word behind the head, select box, inserts, cards, drain/halftone/pixel transitions, end card. Style sheet: [templates/studio-kinetic/style-sheet.md](templates/studio-kinetic/style-sheet.md), skill: [templates/studio-kinetic/SKILL.md](templates/studio-kinetic/SKILL.md) |
 
 `"preset": "auto"` picks one from the inputs and the transcript's tone. SFX (whoosh, impact, pop, riser…) are pulled from the CC0 part of the asset library and synced to cuts and emphasis words.
 
