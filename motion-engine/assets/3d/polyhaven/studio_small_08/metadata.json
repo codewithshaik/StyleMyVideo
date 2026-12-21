@@ -1,0 +1,40 @@
+{
+  "id": "polyhaven_hdri_studio-small-08",
+  "name": "Studio Small 08",
+  "category": "3d",
+  "style": [
+    "low contrast",
+    "indoor",
+    "urban",
+    "artificial light",
+    "studio"
+  ],
+  "format": "hdr",
+  "resolution": "1k",
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "polyhaven",
+  "source_url": "https://polyhaven.com/a/studio_small_08",
+  "author": "Sergej Majboroda",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "hdri",
+    "umbrella",
+    "softbox",
+    "infinity",
+    "lamp",
+    "studio",
+    "photo"
+  ],
+  "preview": "preview.webp",
+  "file": "studio_small_08_1k.hdr",
+  "files": [
+    "studio_small_08_1k.hdr"
+  ],
+  "fetched": "2026-12-21"
+}

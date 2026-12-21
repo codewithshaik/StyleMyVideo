@@ -1,0 +1,11 @@
+{
+  "id": "example-word-behind-head",
+  "preset": "word-behind-head",
+  "video": "assets/talking-head.mov",
+  "script": "assets/script.txt",
+  "aspectRatios": ["9x16", "1x1", "16x9", "4x3"],
+  "fps": 30,
+  "language": "en",
+  "whisperModel": "small",
+  "params": {"accent": "#ffd400", "y": 0.25}
+}

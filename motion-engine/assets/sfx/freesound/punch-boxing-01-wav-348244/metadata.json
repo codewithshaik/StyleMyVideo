@@ -1,0 +1,37 @@
+{
+  "id": "freesound_348244",
+  "name": "PUNCH-BOXING-01.wav",
+  "category": "sfx",
+  "style": [
+    "cinematic boom"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 4.011,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/newagesoup/sounds/348244",
+  "author": "newagesoup",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "impact",
+    "boom",
+    "cinematic",
+    "bang",
+    "bass",
+    "bass-drum",
+    "big",
+    "boom",
+    "boosh",
+    "cinematic",
+    "drop"
+  ],
+  "preview": null,
+  "file": "punch-boxing-01-wav.mp3",
+  "fetched": "2026-12-21"
+}

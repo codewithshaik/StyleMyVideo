@@ -1,0 +1,47 @@
+{
+  "id": "polyhaven_texture_wood-table-001",
+  "name": "Wood Table 001",
+  "category": "3d",
+  "style": [
+    "wood",
+    "clean",
+    "man made"
+  ],
+  "format": "gltf",
+  "resolution": "1k",
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "polyhaven",
+  "source_url": "https://polyhaven.com/a/wood_table_001",
+  "author": "Dimitrios Savva, Rico Cilliers",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "texture",
+    "wood",
+    "table",
+    "varnished",
+    "clean",
+    "stained",
+    "red",
+    "furniture",
+    "fancy",
+    "fine",
+    "grain",
+    "vinyl"
+  ],
+  "preview": "preview.webp",
+  "file": "wood_table_001_1k.gltf",
+  "files": [
+    "wood_table_001_1k.gltf",
+    "textures/wood_table_001_diff_1k.jpg",
+    "wood_table_001.bin",
+    "textures/wood_table_001_nor_gl_1k.jpg",
+    "textures/wood_table_001_rough_1k.jpg"
+  ],
+  "fetched": "2026-12-21"
+}

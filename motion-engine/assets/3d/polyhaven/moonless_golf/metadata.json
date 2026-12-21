@@ -1,0 +1,42 @@
+{
+  "id": "polyhaven_hdri_moonless-golf",
+  "name": "Moonless Golf",
+  "category": "3d",
+  "style": [
+    "outdoor",
+    "skies",
+    "nature",
+    "night",
+    "clear",
+    "medium contrast",
+    "natural light",
+    "artificial light"
+  ],
+  "format": "hdr",
+  "resolution": "1k",
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "polyhaven",
+  "source_url": "https://polyhaven.com/a/moonless_golf",
+  "author": "Greg Zaal",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "hdri",
+    "grass",
+    "golf",
+    "stars",
+    "milky way",
+    "field"
+  ],
+  "preview": "preview.webp",
+  "file": "moonless_golf_1k.hdr",
+  "files": [
+    "moonless_golf_1k.hdr"
+  ],
+  "fetched": "2026-12-21"
+}

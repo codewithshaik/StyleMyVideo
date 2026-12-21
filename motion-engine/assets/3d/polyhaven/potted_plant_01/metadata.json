@@ -1,0 +1,48 @@
+{
+  "id": "polyhaven_model_potted-plant-01",
+  "name": "Potted Plant 01",
+  "category": "3d",
+  "style": [
+    "decorative",
+    "plants",
+    "potted plants",
+    "nature"
+  ],
+  "format": "gltf",
+  "resolution": "1k",
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "polyhaven",
+  "source_url": "https://polyhaven.com/a/potted_plant_01",
+  "author": "Rico Cilliers",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "model",
+    "potplant",
+    "plant",
+    "terracotta",
+    "pot",
+    "vase",
+    "medium",
+    "leaf",
+    "green"
+  ],
+  "preview": "preview.webp",
+  "file": "potted_plant_01_1k.gltf",
+  "files": [
+    "potted_plant_01_1k.gltf",
+    "textures/potted_plant_01_pot_rough_1k.jpg",
+    "textures/potted_plant_01_leaves_nor_gl_1k.jpg",
+    "textures/potted_plant_01_pot_diff_1k.jpg",
+    "potted_plant_01.bin",
+    "textures/potted_plant_01_leaves_rough_1k.jpg",
+    "textures/potted_plant_01_pot_nor_gl_1k.jpg",
+    "textures/potted_plant_01_leaves_diff_1k.jpg"
+  ],
+  "fetched": "2026-12-21"
+}

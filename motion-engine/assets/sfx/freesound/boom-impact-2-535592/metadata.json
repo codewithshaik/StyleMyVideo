@@ -1,0 +1,34 @@
+{
+  "id": "freesound_535592",
+  "name": "BOOM IMPACT 2",
+  "category": "sfx",
+  "style": [
+    "impact"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 1.998,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/XHALE303/sounds/535592",
+  "author": "XHALE303",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "impact",
+    "hit",
+    "boom",
+    "dark",
+    "design",
+    "explosion",
+    "gamescore",
+    "impact"
+  ],
+  "preview": null,
+  "file": "boom-impact-2.mp3",
+  "fetched": "2026-12-21"
+}

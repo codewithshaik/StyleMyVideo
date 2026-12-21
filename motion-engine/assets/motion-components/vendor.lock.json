@@ -1,0 +1,26 @@
+{
+  "opus-motion-library": {
+    "url": "https://github.com/GovinduSasanka/opus-motion-library.git",
+    "commit": "7bde15aa904671fb0a1a06c2d88e7012dbab2069"
+  },
+  "free-remotion-templates": {
+    "url": "https://github.com/RenderComp/free-remotion-templates.git",
+    "commit": "f648980e528defb7594e24c6447055f0540f340b"
+  },
+  "clippkit": {
+    "url": "https://github.com/reactvideoeditor/clippkit.git",
+    "commit": "5973421d5dbf88954ec22c21ab666b3bfc2dac46"
+  },
+  "motion": {
+    "url": "https://github.com/Curvable/motion.git",
+    "commit": "48aa412b5f4a15d5a31fe02f6e7e43e654ca091a"
+  },
+  "remotion-video-templates": {
+    "url": "https://github.com/AleBrito124356/remotion-video-templates.git",
+    "commit": "90149464d51a43fcb90e15491bf0d681c1b0fa49"
+  },
+  "remotion-templates": {
+    "url": "https://github.com/reactvideoeditor/remotion-templates.git",
+    "commit": "6209b724798e48ff395f8df1a6fa2d26082372b5"
+  }
+}

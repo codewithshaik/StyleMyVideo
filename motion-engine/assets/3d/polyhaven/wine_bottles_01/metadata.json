@@ -1,0 +1,52 @@
+{
+  "id": "polyhaven_model_wine-bottles-01",
+  "name": "Wine Bottles 01",
+  "category": "3d",
+  "style": [
+    "props",
+    "containers",
+    "dishes"
+  ],
+  "format": "gltf",
+  "resolution": "1k",
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "polyhaven",
+  "source_url": "https://polyhaven.com/a/wine_bottles_01",
+  "author": "Rico Cilliers, Jurita Burger",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "model",
+    "wine",
+    "drink",
+    "bottle",
+    "champagne",
+    "grape",
+    "farmhouse",
+    "vineyard"
+  ],
+  "preview": "preview.webp",
+  "file": "wine_bottles_01_1k.gltf",
+  "files": [
+    "wine_bottles_01_1k.gltf",
+    "textures/wine_bottles_01_label_ftero_vinea_02_arm_1k.jpg",
+    "textures/wine_bottles_01_label_ftero_vinea_01_diff_1k.jpg",
+    "textures/wine_bottles_01_label_intertwine_01_arm_1k.jpg",
+    "textures/wine_bottles_01_label_clearwater_crystals_01_diff_1k.jpg",
+    "textures/wine_bottles_01_label_ftero_vinea_01_arm_1k.jpg",
+    "textures/wine_bottles_01_label_clearwater_crystals_01_arm_1k.jpg",
+    "textures/wine_bottles_01_label_ftero_vinea_02_diff_1k.jpg",
+    "textures/wine_bottles_01_paper_nor_gl_1k.jpg",
+    "wine_bottles_01.bin",
+    "textures/wine_bottles_01_label_intertwine_01_diff_1k.jpg",
+    "textures/wine_bottles_01_diff_1k.jpg",
+    "textures/wine_bottles_01_nor_gl_1k.jpg",
+    "textures/wine_bottles_01_arm_1k.jpg"
+  ],
+  "fetched": "2026-12-21"
+}

@@ -1,0 +1,37 @@
+{
+  "id": "freesound_268084",
+  "name": "Bass Boom",
+  "category": "sfx",
+  "style": [
+    "cinematic boom"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 10.348,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/LordHannes/sounds/268084",
+  "author": "LordHannes",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "impact",
+    "boom",
+    "cinematic",
+    "Bass",
+    "Boom",
+    "Cinema",
+    "Drum",
+    "Epic",
+    "FX",
+    "Hit",
+    "Smash"
+  ],
+  "preview": null,
+  "file": "bass-boom.mp3",
+  "fetched": "2026-12-21"
+}

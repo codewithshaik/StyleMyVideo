@@ -1,0 +1,52 @@
+{
+  "id": "polyhaven_model_camera-01",
+  "name": "Camera 01",
+  "category": "3d",
+  "style": [
+    "props",
+    "electronics"
+  ],
+  "format": "gltf",
+  "resolution": "1k",
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "polyhaven",
+  "source_url": "https://polyhaven.com/a/Camera_01",
+  "author": "Rajil Jose Macatangay",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "model",
+    "vintage",
+    "camera",
+    "antique",
+    "ornate",
+    "photography",
+    "photography",
+    "retro",
+    "lens",
+    "classic",
+    "classic",
+    "analog"
+  ],
+  "preview": "preview.webp",
+  "file": "Camera_01_1k.gltf",
+  "files": [
+    "Camera_01_1k.gltf",
+    "textures/Camera_01_lens_body_arm_1k.jpg",
+    "textures/Camera_01_body_diff_1k.jpg",
+    "textures/Camera_01_strap_arm_1k.jpg",
+    "textures/Camera_01_lens_body_nor_gl_1k.jpg",
+    "Camera_01.bin",
+    "textures/Camera_01_lens_body_diff_1k.jpg",
+    "textures/Camera_01_body_nor_gl_1k.jpg",
+    "textures/Camera_01_body_arm_1k.jpg",
+    "textures/Camera_01_strap_diff_1k.jpg",
+    "textures/Camera_01_strap_nor_gl_1k.jpg"
+  ],
+  "fetched": "2026-12-21"
+}

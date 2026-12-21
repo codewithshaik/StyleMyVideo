@@ -1,0 +1,33 @@
+{
+  "id": "freesound_555245",
+  "name": "Bright Cinematic Boom (Fast Reverb)",
+  "category": "sfx",
+  "style": [
+    "cinematic boom"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 6.001,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/cookies+policy/sounds/555245",
+  "author": "cookies+policy",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "impact",
+    "boom",
+    "cinematic",
+    "bright",
+    "reverb",
+    "boom",
+    "cinematic"
+  ],
+  "preview": null,
+  "file": "bright-cinematic-boom-fast-reverb.mp3",
+  "fetched": "2026-12-21"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "kenney_pack_emotes-pack",
+  "name": "Kenney emotes-pack",
+  "category": "vfx",
+  "style": [
+    "514 files"
+  ],
+  "format": "png,svg",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "kenney",
+  "source_url": "https://kenney.nl/assets/emotes-pack",
+  "author": "Kenney (kenney.nl)",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "see License.txt",
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "emoji",
+    "meme",
+    "reaction",
+    "sticker"
+  ],
+  "preview": "Preview.png",
+  "file": ".",
+  "fetched": "2026-12-21"
+}

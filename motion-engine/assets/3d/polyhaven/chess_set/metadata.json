@@ -1,0 +1,52 @@
+{
+  "id": "polyhaven_model_chess-set",
+  "name": "Chess Set",
+  "category": "3d",
+  "style": [
+    "decorative",
+    "props"
+  ],
+  "format": "gltf",
+  "resolution": "1k",
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "polyhaven",
+  "source_url": "https://polyhaven.com/a/chess_set",
+  "author": "Riley Queen",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "model",
+    "boardgame",
+    "game",
+    "old",
+    "decor",
+    "home",
+    "vintage",
+    "antique",
+    "tabletop",
+    "display piece",
+    "ornamental",
+    "elegant"
+  ],
+  "preview": "preview.webp",
+  "file": "chess_set_1k.gltf",
+  "files": [
+    "chess_set_1k.gltf",
+    "textures/chess_set_pieces_white_nor_gl_1k.jpg",
+    "textures/chess_set_pieces_black_nor_gl_1k.jpg",
+    "textures/chess_set_pieces_black_arm_1k.jpg",
+    "textures/chess_set_board_diff_1k.jpg",
+    "textures/chess_set_board_nor_gl_1k.jpg",
+    "textures/chess_set_board_arm_1k.jpg",
+    "chess_set.bin",
+    "textures/chess_set_pieces_white_arm_1k.jpg",
+    "textures/chess_set_pieces_black_diff_1k.jpg",
+    "textures/chess_set_pieces_white_diff_1k.jpg"
+  ],
+  "fetched": "2026-12-21"
+}

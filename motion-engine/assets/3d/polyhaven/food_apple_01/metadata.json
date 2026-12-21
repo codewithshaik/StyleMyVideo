@@ -1,0 +1,45 @@
+{
+  "id": "polyhaven_model_food-apple-01",
+  "name": "Food Apple 01",
+  "category": "3d",
+  "style": [
+    "food",
+    "nature"
+  ],
+  "format": "gltf",
+  "resolution": "1k",
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "polyhaven",
+  "source_url": "https://polyhaven.com/a/food_apple_01",
+  "author": "Oliver Harries",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "model",
+    "food",
+    "fruit",
+    "apple",
+    "fruitbowl",
+    "red",
+    "ripe",
+    "fresh",
+    "organic",
+    "stem",
+    "ripe apple"
+  ],
+  "preview": "preview.webp",
+  "file": "food_apple_01_1k.gltf",
+  "files": [
+    "food_apple_01_1k.gltf",
+    "textures/food_apple_01_diff_1k.jpg",
+    "food_apple_01.bin",
+    "textures/food_apple_01_nor_gl_1k.jpg",
+    "textures/food_apple_01_rough_1k.jpg"
+  ],
+  "fetched": "2026-12-21"
+}

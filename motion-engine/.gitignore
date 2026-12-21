@@ -1,0 +1,24 @@
+node_modules/
+out/
+public/jobs/
+jobs/*/analysis/
+jobs/*/out/
+jobs/*/assets/*.mov
+jobs/*/assets/*.MOV
+jobs/*/assets/*.mp4
+.venv/
+# Only the example job is versioned; real jobs hold client footage.
+jobs/*
+!jobs/example-word-behind-head/
+# Asset binaries are rebuilt by `npm run assets:fetch`; only metadata is versioned.
+assets/motion-components/_vendor/
+assets/**/*.*
+!assets/**/metadata.json
+!assets/**/items.json
+!assets/**/README.source.md
+!assets/sources.json
+!assets/catalog.json
+!assets/motion-components/registry.json
+!assets/motion-components/vendor.lock.json
+!assets/README.md
+!assets/collections.json

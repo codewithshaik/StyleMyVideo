@@ -1,0 +1,31 @@
+{
+  "id": "freesound_474239",
+  "name": "Cash Register Sound Effect.mp3",
+  "category": "sfx",
+  "style": [
+    "cash register"
+  ],
+  "format": "mp3",
+  "resolution": null,
+  "fps": null,
+  "alpha": false,
+  "duration": 5.132,
+  "source": "freesound",
+  "source_url": "https://freesound.org/people/kayliebenson/sounds/474239",
+  "author": "kayliebenson",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "money",
+    "cha-ching",
+    "ds106",
+    "feet",
+    "foot"
+  ],
+  "preview": null,
+  "file": "cash-register-sound-effect-mp3.mp3",
+  "fetched": "2026-12-21"
+}

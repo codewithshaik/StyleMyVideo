@@ -1,0 +1,48 @@
+{
+  "id": "polyhaven_texture_laminate-floor-02",
+  "name": "Laminate Floor 02",
+  "category": "3d",
+  "style": [
+    "floor",
+    "man made",
+    "indoor",
+    "clean",
+    "wood"
+  ],
+  "format": "gltf",
+  "resolution": "1k",
+  "fps": null,
+  "alpha": false,
+  "duration": null,
+  "source": "polyhaven",
+  "source_url": "https://polyhaven.com/a/laminate_floor_02",
+  "author": "Dario Barresi, Charlotte Baglioni",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "commercial_use": true,
+  "redistribution_allowed": true,
+  "tags": [
+    "texture",
+    "even",
+    "flat",
+    "wooden",
+    "floor",
+    "laminate",
+    "smooth",
+    "tiles",
+    "brown",
+    "wood",
+    "planks"
+  ],
+  "preview": "preview.webp",
+  "file": "laminate_floor_02_1k.gltf",
+  "files": [
+    "laminate_floor_02_1k.gltf",
+    "textures/laminate_floor_02_nor_gl_1k.jpg",
+    "textures/laminate_floor_02_diff_1k.jpg",
+    "textures/laminate_floor_02_rough_1k.jpg",
+    "laminate_floor_02.bin"
+  ],
+  "fetched": "2026-12-21"
+}
