@@ -32,8 +32,8 @@ export function retainPersonMask(previous,source,frame,second,bounds,maxAge=.32)
 
 export function personLayer(source,width,height,second,crop) {
   if (!engine) return null;
-  const video = source instanceof HTMLVideoElement;
-  const frame = video ? Math.round(second*12) : 0;
+  const video = source instanceof HTMLVideoElement || source.offlineFrame === true;
+  const frame = video ? Math.round(second*(source.offlineFrame?30:12)) : 0;
   if (last?.source !== source || last?.frame !== frame) {
     const previous=last?.source===source?last:undefined;
     const sw=source.videoWidth || source.naturalWidth;
@@ -98,7 +98,7 @@ export function drawPersonCircle(ctx,bounds,seconds,boil) {
   ctx.save();
   ctx.lineWidth=Math.min(w,h)*.009;
   ctx.lineJoin='round';
-  ctx.strokeStyle='#deff61';
+  ctx.strokeStyle='#ff4b55';
   ctx.beginPath();
   for(let i=0;i<=48;i++) {
     const angle=i%48*Math.PI/24;
@@ -114,7 +114,7 @@ export function drawPersonCircle(ctx,bounds,seconds,boil) {
 export function drawPersonOutline(ctx,subject,seconds) {
   const {width:w,height:h}=ctx.canvas;
   ctx.save();
-  ctx.shadowColor='#deff61';
+  ctx.shadowColor='#ff4b55';
   ctx.shadowBlur=Math.min(w,h)*(.013+.004*Math.sin(Math.floor(seconds*8)));
   for (const [x,y] of [[3,0],[-3,0],[0,3],[0,-3]]) ctx.drawImage(subject,x,y);
   ctx.restore();

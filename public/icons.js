@@ -86,11 +86,11 @@ export const iconNames = Object.keys(paths);
 // The Style My Video mark: a play frame with a brush stroke sweeping through it ("style" + "video").
 export function logoMark(size = 32) {
   return `<svg class="logo-mark" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true">
-  <defs><linearGradient id="smv-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4ff6b"/><stop offset="1" stop-color="#7cf7c6"/></linearGradient></defs>
+  <defs><linearGradient id="smv-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4b55"/><stop offset="1" stop-color="#b30f1d"/></linearGradient></defs>
   <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#smv-g)"/>
-  <path d="M14 12.2c0-1.4 1.5-2.3 2.7-1.6l11 6.6c1.2.7 1.2 2.4 0 3.1l-11 6.6c-1.2.7-2.7-.2-2.7-1.6z" fill="#121410"/>
-  <path d="M30.5 6.5l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#121410"/>
-  <path d="M9 31.5c4.5-1.6 9-1.9 13.5-.9" fill="none" stroke="#121410" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M14 12.2c0-1.4 1.5-2.3 2.7-1.6l11 6.6c1.2.7 1.2 2.4 0 3.1l-11 6.6c-1.2.7-2.7-.2-2.7-1.6z" fill="#ffffff"/>
+  <path d="M30.5 6.5l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#ffffff"/>
+  <path d="M9 31.5c4.5-1.6 9-1.9 13.5-.9" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
 </svg>`;
 }
 

@@ -207,7 +207,7 @@ function startStudioPreview(canvas, playToggle, timecodeEl, reduceMotion) {
     if (playing) frame += 1;
     const w = canvas.width, h = canvas.height, t = frame * 0.03;
     const grad = ctx.createRadialGradient(w * 0.5, h * 0.38, 20, w * 0.5, h * 0.5, h * 0.75);
-    grad.addColorStop(0, '#23272f'); grad.addColorStop(0.55, '#0d0f13'); grad.addColorStop(1, '#050507');
+    grad.addColorStop(0, '#2a2828'); grad.addColorStop(0.55, '#110f10'); grad.addColorStop(1, '#060606');
     ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
 
     ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1;
@@ -219,12 +219,12 @@ function startStudioPreview(canvas, playToggle, timecodeEl, reduceMotion) {
     ctx.scale(scale, scale);
     ctx.font = '800 44px Inter, sans-serif'; ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillText('STYLE', 0, -44);
-    ctx.fillStyle = '#d9ff5c'; ctx.fillText('MY VIDEO', 0, 4);
+    ctx.fillStyle = '#e5202f'; ctx.fillText('MY VIDEO', 0, 4);
     ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillText('IN SECONDS', 0, 52);
     ctx.restore();
 
     const bob = Math.sin(t * 1.4) * 3;
-    ctx.fillStyle = '#08090d';
+    ctx.fillStyle = '#0b0a0a';
     ctx.beginPath(); ctx.arc(w / 2, h * 0.56 + bob, 36, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.roundRect(w / 2 - 74, h * 0.63 + bob, 148, 210, [60, 60, 0, 0]); ctx.fill();
 

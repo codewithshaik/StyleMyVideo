@@ -2,20 +2,20 @@
 :root{
   color-scheme:dark;
   /* Surfaces: graphite, slightly cool */
-  --s0:#08090b;--s1:#0e1013;--s2:#14161a;--s3:#1b1e23;--s4:#242830;--s5:#2e333c;
+  --s0:#0a0909;--s1:#111010;--s2:#181617;--s3:#201e1f;--s4:#2b2929;--s5:#363434;
   /* Lines */
-  --hair:#1f2329;--edge:#2c313a;--edge-strong:#3b414c;
+  --hair:#252323;--edge:#343232;--edge-strong:#454242;
   /* Text */
-  --t1:#eef0f3;--t2:#b4b9c3;--t3:#858b97;--t-inv:#0b0d0a;
-  /* Accent: signal lime */
-  --acc:#d4ff4f;--acc-hi:#e6ff8f;--acc-dim:rgba(212,255,79,.14);--acc-line:rgba(212,255,79,.45);
+  --t1:#f1f0f0;--t2:#bdbabb;--t3:#908c8d;--t-inv:#0b0a0a;
+  /* Accent: brand red */
+  --acc:#e5202f;--acc-hi:#f53b48;--acc-dim:rgba(229,32,47,.14);--acc-line:rgba(229,32,47,.45);
   /* Semantic */
-  --ok:#4ade9a;--warn:#ffb547;--err:#ff5d5d;--info:#5cb8ff;--ai:#b18cff;
+  --ok:#4ade9a;--warn:#ffb547;--err:#ff9457;--info:#d9d2d3;--ai:#b18cff;
   /* Tracks */
-  --trk-video:#4f8cff;--trk-title:#b18cff;--trk-caption:#ffd84a;--trk-graphic:#ff9a4d;--trk-fx:#ff5fa2;
-  --trk-person:#8fe36b;--trk-sfx:#ff7a59;--trk-music:#3fd0c9;--trk-voice:#5ce1a5;
+  --trk-video:#ff5a63;--trk-title:#b18cff;--trk-caption:#ffd84a;--trk-graphic:#ff9a4d;--trk-fx:#ff5fa2;
+  --trk-person:#8fe36b;--trk-sfx:#ffc09a;--trk-music:#3fd0c9;--trk-voice:#5ce1a5;
   /* Scopes */
-  --scope-r:#ff4d5e;--scope-g:#4dff88;--scope-b:#4d8dff;--scope-luma:#e8ecf2;--scope-grid:rgba(255,255,255,.08);--scope-skin:#ffb38a;
+  --scope-r:#ff4d5e;--scope-g:#4dff88;--scope-b:#4d8dff;--scope-luma:#eeecec;--scope-grid:rgba(255,255,255,.08);--scope-skin:#ffb38a;
   /* Type */
   --font-ui:Inter,ui-sans-serif,system-ui,sans-serif;
   --font-num:"JetBrains Mono","Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -35,7 +35,7 @@
   /* Map the older variable names onto the tokens so every existing rule picks them up. */
   --base:var(--s0);--panel:var(--s1);--panel-2:var(--s2);--raise:var(--s3);
   --line:var(--hair);--line-2:var(--edge);--text:var(--t1);--muted:var(--t2);
-  --accent:var(--acc);--accent-2:var(--trk-music);--accent-ink:var(--t-inv);
+  --accent:var(--acc);--accent-2:var(--trk-music);--accent-ink:#fff;
   --rad:var(--r-panel);--ctl:var(--ctl-m);--ease:var(--ease-out);
 }
 @media (prefers-reduced-motion:reduce){:root{--d-press:0ms;--d-hover:0ms;--d-panel:0ms;--d-page:0ms}}

@@ -43,7 +43,7 @@ export function installDock({app, el, readResult, state, apply, log, status}) {
     const prefixes=[['Timeline actions','timeline_'],['Text actions','text_'],['Layer actions','layer_'],['Audio actions','audio_'],['Style actions','style_'],['Clip effects','effect_'],['Film grades','grade_'],['Stackable looks','look_'],['Sound cues','sfx_'],['Motion graphics','motion_'],['Caption styles','caption_'],['Templates','template_'],['Transitions','transition_'],['Quick graphics','graphic_'],['Graphic layers','add_'],['Subject tracking','person_'],['Local media actions','device_']];
     const all=[...groups,...prefixes.map(([label,prefix])=>[label,remaining.filter(t=>t.name.startsWith(prefix)).map(t=>t.name)]),['More',remaining.filter(t=>!prefixes.some(([,p])=>t.name.startsWith(p))).map(t=>t.name)]];
 
-    document.getElementById('tools-live').textContent = tools.length+' tools';
+    document.getElementById('tools-live').textContent = tools.length+' tools ready';
     const select=el('select',{id:'tool-select',title:'Choose an MCP tool'});
     select.setAttribute('aria-label','Choose an MCP tool');
     for(const [label,names] of all){const group=el('optgroup',{label:human(label)});for(const name of names){if(tools.some(t=>t.name===name))group.append(new Option(titles[name]||tools.find(t=>t.name===name)?.title||human(name),name));}if(group.children.length)select.append(group);}
@@ -78,14 +78,14 @@ export function installDock({app, el, readResult, state, apply, log, status}) {
     const rest = props.filter(([key]) => key !== 'action' && relevant && !relevant.includes(key));
     for (const [key, spec] of main) form.append(field(key, spec, values[key], (schema.required || []).includes(key)));
     if (rest.length) {
-      const more = el('details', {style:'grid-column:1/-1'}, el('summary', {textContent:`More options (${rest.length})`, style:'color:var(--dim);font-size:10px;cursor:pointer'}));
+      const more = el('details', {style:'grid-column:1/-1'}, el('summary', {textContent:`More options (${rest.length})`, style:'cursor:pointer'}));
       const box = el('div', {className:'form', style:'margin-top:6px'});
       for (const [key, spec] of rest) box.append(field(key, spec, values[key], false));
       more.append(box); form.append(more);
     }
     const needsProject = 'project' in (schema.properties || {});
     const run = el('button', {type:'submit', className:'btn primary', textContent:'Run tool'});
-    if (needsProject && !state.file()) { run.disabled = true; run.title = 'Create or load a project first (PROJECT → create_project).'; }
+    if (needsProject && !state.file()) { run.disabled = true; run.title = 'Create or load a project first with Make video or Open the sample.'; }
     form.append(el('div', {className:'run-row'}, run, el('small', {style:'color:var(--dim)', textContent:needsProject ? 'Runs on the project in this studio.' : 'Needs no project.'})));
   }
 
@@ -124,7 +124,7 @@ export function installDock({app, el, readResult, state, apply, log, status}) {
       control.value = value ?? spec.default ?? '';
       control.dataset.kind = 'number';
       if (timeFields.has(key)) {
-        const now = el('button', {type:'button', textContent:'⌖', title:'Use the playhead time', onclick:() => { control.value = state.position().toFixed(2); }});
+        const now = el('button', {type:'button', textContent:'⌖', title:'Use the playhead time', ariaLabel:'Use the playhead time', onclick:() => { control.value = state.position().toFixed(2); }});
         label.append(el('div', {className:'with'}, control, now));
         return label;
       }
@@ -143,12 +143,12 @@ export function installDock({app, el, readResult, state, apply, log, status}) {
       control.dataset.kind = 'string'; label.classList.add('wide');
     } else {
       const colour = spec.pattern?.includes('0-9a-f');
-      control = el('input', {type:'text', placeholder:colour ? '#ffd84a' : ''});
+      control = el('input', {type:'text', placeholder:colour ? '#e5202f' : ''});
       if (spec.maxLength) control.maxLength = spec.maxLength;
       control.value = value ?? spec.default ?? '';
       control.dataset.kind = 'string';
       if (colour) {
-        const swatch = el('input', {type:'color', value:/^#[0-9a-f]{6}$/i.test(control.value) ? control.value : '#ffd84a', style:'width:30px;padding:0', oninput:event => { control.value = event.target.value; }});
+        const swatch = el('input', {type:'color', value:/^#[0-9a-f]{6}$/i.test(control.value) ? control.value : '#e5202f', style:'width:30px;padding:0', oninput:event => { control.value = event.target.value; }});
         label.append(el('div', {className:'with'}, control, swatch));
         return label;
       }

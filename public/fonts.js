@@ -11,6 +11,8 @@ export const fontCatalog = [
   {id:'instrument-serif', family:'Instrument Serif', role:'Serif', faces:[[400,'normal'],[400,'italic']]},
   {id:'playfair-display', family:'Playfair Display', role:'Serif', faces:[[700,'normal'],[400,'italic'],[700,'italic']]},
   {id:'dm-serif-display', family:'DM Serif Display', role:'Serif', faces:[[400,'normal'],[400,'italic']]},
+  {id:'bricolage-grotesque', family:'Bricolage Grotesque', role:'Display', faces:[[600,'normal'],[800,'normal']]},
+  {id:'plus-jakarta-sans', family:'Plus Jakarta Sans', role:'Grotesk', faces:[[400,'normal'],[500,'normal'],[700,'normal']]},
   {id:'jetbrains-mono', family:'JetBrains Mono', role:'Mono', faces:[[400,'normal'],[700,'normal']]},
   {id:'caveat-brush', family:'Caveat Brush', role:'Script', faces:[[400,'normal']]},
   {id:'permanent-marker', family:'Permanent Marker', role:'Script', faces:[[400,'normal']]},

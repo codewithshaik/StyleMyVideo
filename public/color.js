@@ -57,7 +57,7 @@ function setup(){
   if(!gl)throw new Error('Color grading needs WebGL 2 in this browser.');
   const vertex=`#version 300 es
   out vec2 vUv;
-  void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));vUv=p*.5;gl_Position=vec4(p*2.0-1.0,0.0,1.0);}`;
+  void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));vUv=p;gl_Position=vec4(p*2.0-1.0,0.0,1.0);}`;
   const fragment=`#version 300 es
   precision highp float;
   precision highp sampler2D;
@@ -167,7 +167,9 @@ export function paintColorGrade(ctx,grade){
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,ctx.canvas);
     gl.uniform1i(uniforms.uImage,0);
     gl.activeTexture(gl.TEXTURE1);
-    if(cube){gl.bindTexture(gl.TEXTURE_3D,ensureLut(cube));gl.uniform1i(uniforms.uLut,1);}
+    if(cube)gl.bindTexture(gl.TEXTURE_3D,ensureLut(cube));
+    // Every sampler needs its own unit even when unused: a 3D and a 2D sampler sharing unit 0 makes the draw fail and paints black.
+    gl.uniform1i(uniforms.uLut,1);gl.uniform1i(uniforms.uCurve,2);
     gl.uniform1i(uniforms.uHasLut,cube?1:0);
     const curves=curvesActive(grade.curves);
     if(curves){
@@ -182,7 +184,6 @@ export function paintColorGrade(ctx,grade){
         for(const [name,value] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,name,value);
         curveKey=key;
       }
-      gl.uniform1i(uniforms.uCurve,2);
     }
     gl.uniform1i(uniforms.uHasCurve,curves?1:0);
     const value=(key,fallback=neutral[key])=>Number.isFinite(grade[key])?grade[key]:fallback;

@@ -43,7 +43,7 @@ function renderRecipe(recipe){
   $('result').textContent=JSON.stringify(recipe,null,2);
   $('open').href=recipe.presetEditorUrl||editorUrl;
   $('open').textContent=recipe.presets?.clipEffect||recipe.presets?.colorGrade?'Apply presets in editor':'Open video editor';
-  $('status').textContent='Recipe ready. Your footage remains in the editor on your device.';
+  $('status').textContent='Plan ready. Your footage stays on your computer.';
 }
 function readResult(result){
   if(result?.structuredContent)return result.structuredContent;
@@ -89,7 +89,7 @@ async function loadCatalog(){
 }
 function platform(){return $('format').value||'reels';}
 $('build').addEventListener('click',async()=>{
-  const button=$('build');button.disabled=true;building=true;button.setAttribute('aria-busy','true');$('status').textContent='Building the edit recipe…';
+  const button=$('build');button.disabled=true;building=true;button.setAttribute('aria-busy','true');$('status').textContent='Building the edit plan…';
   try{
     const result=await app.callServerTool({name:'build_edit_recipe',arguments:{
       platform:platform(),style:$('style').value,subtitleDesign:$('design').value,subtitleAnimation:$('animation').value,
@@ -104,7 +104,7 @@ $('build').addEventListener('click',async()=>{
     }});
     const recipe=readResult(result);if(!recipe)throw new Error(result?.content?.[0]?.text||'The MCP tool returned no recipe.');
     renderRecipe(recipe);
-  }catch(error){$('status').textContent=`Recipe request failed: ${error.message||error}`;}
+  }catch(error){$('status').textContent=`The plan could not be built: ${error.message||error}`;}
   finally{button.disabled=false;building=false;button.removeAttribute('aria-busy');}
 });
 $('open').addEventListener('click',event=>{

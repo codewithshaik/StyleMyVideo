@@ -8,6 +8,7 @@ import {pipeline} from 'node:stream/promises';
 import {build} from 'esbuild';
 import {localEngineReady,startLocalJob} from './local-engine.mjs';
 import {transcribe} from './captions.mjs';
+import {byteRange, handleStudio,trustedCaller} from './studio-server.mjs';
 import {loadAssetLibrary,resolveAssetFile,resolveLicenseEvidence,assetContentType} from './asset-library.mjs';
 
 const model = {id:'wan2.5-text-to-video-fast',name:'Wan 2.5 Fast'};
@@ -43,7 +44,13 @@ await build({
   bundle:true,format:'esm',platform:'browser',target:'es2022',
 });
 
-const mcpWidgets={'/mcp-widget.js':'widget','/mcp-project-widget.js':'project-widget','/mcp-host.js':'host'};
+await build({
+  entryPoints:[fileURLToPath(new URL('./public/render-engine-entry.js',import.meta.url))],
+  outfile:fileURLToPath(new URL('./.runtime/render-engine.js',import.meta.url)),
+  bundle:true,format:'esm',platform:'browser',target:'es2022',
+});
+
+const mcpWidgets={'/mcp-widget.js':'widget','/mcp-project-widget.js':'project-widget','/mcp-studio-widget.js':'studio-widget','/mcp-host.js':'host'};
 for(const name of Object.values(mcpWidgets))await build({
   entryPoints:[fileURLToPath(new URL(`./mcp/${name}.js`,import.meta.url))],
   outfile:fileURLToPath(new URL(`./.runtime/mcp-${name}.js`,import.meta.url)),
@@ -134,6 +141,7 @@ const server = createServer(async (req,res) => {
     if (req.headers.host !== host + ':' + port) throw new RequestError(403,'Use ' + origin + ' to open Style My Video.');
     const {pathname,searchParams} = new URL(req.url,origin);
     if(pathname==='/api/mcp'&&['GET','POST','DELETE','OPTIONS'].includes(req.method)){
+      if(!trustedCaller(req.headers.origin,process.env.MCP_PUBLIC_SITE_URL))return json(res,403,{error:'Open the studio from this computer.'});
       const requestBody=['GET','HEAD'].includes(req.method)?undefined:req;
       const request=new Request(new URL(req.url,origin),{method:req.method,headers:req.headers,body:requestBody,...(requestBody?{duplex:'half'}:{})});
       const response=await mcpHandler.fetch(request);
@@ -141,8 +149,9 @@ const server = createServer(async (req,res) => {
       if(response.body)return await pipeline(response.body,res);
       return res.end();
     }
+    if (await handleStudio(req,res,{pathname,searchParams,origin,json})) return;
     if (pathname === '/api/config' && req.method === 'GET') {
-      return json(res,200,{configured:Boolean(key),model:model.name,localReady:await localEngineReady(),assetLibraryReady:Boolean(assetLibrary),assetCount:assetLibrary?.assets.length||0});
+      return json(res,200,{studioLink:true,configured:Boolean(key),model:model.name,localReady:await localEngineReady(),assetLibraryReady:Boolean(assetLibrary),assetCount:assetLibrary?.assets.length||0});
     }
     if(pathname==='/api/asset-library'&&req.method==='GET'){
       if(!assetLibrary)throw new RequestError(503,'The local creative library is unavailable. Check STYLE_MY_VIDEO_ASSET_LIBRARY.');
@@ -200,8 +209,9 @@ const server = createServer(async (req,res) => {
       res.writeHead(200,{'Content-Type':types['.js'],'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
       return res.end(content);
     }
-    if (pathname === '/vendor/deliver-engine.js' && req.method === 'GET') {
-      const content=await readFile(new URL('./.runtime/deliver-engine.js',import.meta.url));
+    const engineFile=pathname.match(/^\/vendor\/((?:deliver|render)-engine)\.js$/)?.[1];
+    if (engineFile && req.method === 'GET') {
+      const content=await readFile(new URL(`./.runtime/${engineFile}.js`,import.meta.url));
       res.writeHead(200,{'Content-Type':types['.js'],'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
       return res.end(content);
     }
@@ -259,7 +269,18 @@ const server = createServer(async (req,res) => {
     }
     let content = await readFile(new URL('./public' + file,import.meta.url));
     if (/\.(?:html|xml|txt)$/.test(file)) content = content.toString('utf8').replaceAll('%SITE_URL%',origin).replaceAll('%BUILD_DATE%',new Date().toISOString().slice(0,10));
-    res.writeHead(200,{'Content-Type':types[extname(file)],'X-Content-Type-Options':'nosniff'});
+    const headers={'Content-Type':types[extname(file)],'X-Content-Type-Options':'nosniff'};
+    // Browsers can only seek inside a video when the server answers byte ranges.
+    if (/\.(?:mp4|webm)$/.test(file)) {
+      headers['Accept-Ranges']='bytes';
+      const range=byteRange(req.headers.range,content.length);
+      if (range===null) {res.writeHead(416,{'Content-Range':`bytes */${content.length}`});return res.end();}
+      if (range) {
+        headers['Content-Range']=`bytes ${range.start}-${range.end}/${content.length}`;content=content.subarray(range.start,range.end+1);
+        res.writeHead(206,{...headers,'Content-Length':content.length});return res.end(content);
+      }
+    }
+    res.writeHead(200,{...headers,'Content-Length':Buffer.byteLength(content)});
     res.end(content);
   } catch (error) {
     if (res.headersSent) { res.destroy(); return; }
