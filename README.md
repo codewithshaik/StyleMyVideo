@@ -2,6 +2,20 @@
 
 Style My Video is a local video studio for creating and editing short videos. The first launch opens a 15-second sample. Start a blank cut with the plus button in the header, or import your own video and stills.
 
+
+## The seven-step studio
+
+`/studio.html` opens the guided studio: Hook, Trim, Storyboard, Design & Sound, Review, Prototype and Final. **Pro editor** in the header switches to the full editor on the same project and back.
+
+![The studio, steps 1 to 5](docs/studio-steps.jpg)
+
+- **Start** with your take, an optional reference video and one line of text. The reference match covers colour, contrast and cutting pace; it does not copy graphics.
+- **Storyboard** gives each spoken line a framing from A to F with a reason. The yellow dot is the recommendation.
+- **Prototype** renders the edit and checks every frame, then opens a timeline for clips, framing, text, captions, zooms, sounds, music and notes.
+- **Final** renders at the size, frame rate and bitrate of your footage. The local server saves it to `~/Movies/Style My Video`, or the folder in `STYLE_MY_VIDEO_OUTPUT`. The hosted version downloads it.
+
+Claude can work in the open studio through the local MCP server at `/api/mcp`: `open_studio`, `get_studio` and `change_studio`. The same seven steps appear next to the chat; try them at `/mcp-studio.html?app=studio`. The hosted MCP cannot reach a studio on your computer, so it only offers `open_studio`. The hosted studio also cannot listen to speech: paste your script there.
+
 ## Run locally
 
 From this project directory, run `pnpm install` once, then `pnpm dev` and open [Style My Video](http://127.0.0.1:4173). The home page is at `/` and the editor at `/studio.html`. The daily trial gate is temporarily disabled for everyone; editing remains available without the upgrade screen. The timer implementation is retained behind `trialGateEnabled` in `public/trial.js` for a future rollout. Put real home-page preview videos in `public/previews/` and set their `src` in `public/home.js`. The editor uses Node 24. The local server bundles Elah's framework-free timeline core when it starts.

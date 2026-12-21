@@ -42,3 +42,6 @@ export function byteRange(header, size) {
   const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2])), end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
   return start >= size || end < start ? null : {start, end};
 }
+
+/** MCP clients send no Origin. A browser does, and then it must be a page from this computer: other websites may not drive the open studio. */
+export const trustedCaller = (header, site) => { if (!header) return true; try { const url = new URL(header); return ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) || Boolean(site) && url.origin === new URL(site).origin; } catch { return false; } };

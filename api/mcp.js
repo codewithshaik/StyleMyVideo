@@ -15,6 +15,7 @@ import {maskShapes} from '../public/masks.js';
 import {textPresets} from '../public/kinetic.js';
 import {clipEffectCatalog,colorGradeCatalog,normalizePresetSelection,presetHandoffUrl} from '../public/preset-handoff.js';
 import {registerProjectTools,editorCatalog,projectUri,skillCatalog} from '../mcp/project-tools.js';
+import {registerStudioTools} from '../mcp/studio-tools.js';
 import {projectWidgetHtml} from '../mcp/project-widget-html.js';
 import {motionTemplateCatalog} from '../mcp/motion-templates.js';
 import {presetGalleryCss} from '../mcp/preset-gallery-css.js';
@@ -56,6 +57,7 @@ function registerTools(server){
     _meta:{ui:{domain:appDomain,prefersBorder:true,csp:{resourceDomains:[appDomain],connectDomains:[appDomain],frameDomains:[],baseUriDomains:[]}}, "openai/ui":{availableDisplayModes:["inline","fullscreen"],preferredDisplayMode:"fullscreen"},"openai/widgetDomain":appDomain,"openai/widgetCSP":{resource_domains:[appDomain],connect_domains:[appDomain],redirect_domains:[appDomain]}},
   }]}));
   registerProjectTools(server);
+  registerStudioTools(server,siteUrl,appDomain);
 
   const resultOf=data=>({content:[{type:'text',text:JSON.stringify(data)}],structuredContent:data});
   const readOnly={readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false};

@@ -8,7 +8,7 @@ import {pipeline} from 'node:stream/promises';
 import {build} from 'esbuild';
 import {localEngineReady,startLocalJob} from './local-engine.mjs';
 import {transcribe} from './captions.mjs';
-import {byteRange, handleStudio} from './studio-server.mjs';
+import {byteRange, handleStudio,trustedCaller} from './studio-server.mjs';
 import {loadAssetLibrary,resolveAssetFile,resolveLicenseEvidence,assetContentType} from './asset-library.mjs';
 
 const model = {id:'wan2.5-text-to-video-fast',name:'Wan 2.5 Fast'};
@@ -50,7 +50,7 @@ await build({
   bundle:true,format:'esm',platform:'browser',target:'es2022',
 });
 
-const mcpWidgets={'/mcp-widget.js':'widget','/mcp-project-widget.js':'project-widget','/mcp-host.js':'host'};
+const mcpWidgets={'/mcp-widget.js':'widget','/mcp-project-widget.js':'project-widget','/mcp-studio-widget.js':'studio-widget','/mcp-host.js':'host'};
 for(const name of Object.values(mcpWidgets))await build({
   entryPoints:[fileURLToPath(new URL(`./mcp/${name}.js`,import.meta.url))],
   outfile:fileURLToPath(new URL(`./.runtime/mcp-${name}.js`,import.meta.url)),
@@ -141,6 +141,7 @@ const server = createServer(async (req,res) => {
     if (req.headers.host !== host + ':' + port) throw new RequestError(403,'Use ' + origin + ' to open Style My Video.');
     const {pathname,searchParams} = new URL(req.url,origin);
     if(pathname==='/api/mcp'&&['GET','POST','DELETE','OPTIONS'].includes(req.method)){
+      if(!trustedCaller(req.headers.origin,process.env.MCP_PUBLIC_SITE_URL))return json(res,403,{error:'Open the studio from this computer.'});
       const requestBody=['GET','HEAD'].includes(req.method)?undefined:req;
       const request=new Request(new URL(req.url,origin),{method:req.method,headers:req.headers,body:requestBody,...(requestBody?{duplex:'half'}:{})});
       const response=await mcpHandler.fetch(request);

@@ -156,6 +156,7 @@ export function cameraAt(line, zooms, level, position) {
     const z = position - zoom.time; if (z < 0 || z > zoom.length) continue;
     scale += amount * out(z / .14) * (1 - clamp((z - zoom.length + .25) / .25));
   }
+  if (line?.start === 0 || !line) flash = 0; // Never flash the opening frame: it is the picture people see before they press play.
   return {scale, flash, dx};
 }
 const hookOn = (studio, position) => studio.hook.id && position < studio.hook.length && (studio.hook.style !== 'none' || studio.hook.extra);

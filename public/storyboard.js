@@ -147,7 +147,8 @@ export function keywords(words, limit = 3) {
     const text = bare(word.text), key = text.toLowerCase();
     if (!text || (stop.has(key) && !isNumber(text)) || (key.length < 3 && !isNumber(text) && key !== 'ai')) return;
     const score = (strong.test(text) ? 5 : 0) + (isNumber(text) ? 2 : 0) + Math.min(4, key.length / 2.5) + (i && /^\p{Lu}/u.test(text) ? 2 : 0);
-    const old = seen.get(key);
+    // "detail" and "detailed" are one idea, not two.
+    const old = seen.get(key) || [...seen.values()].find(item => Math.min(item.key.length, key.length) > 4 && (item.key.startsWith(key) || key.startsWith(item.key)));
     if (old) old.score += 1; else seen.set(key, {text, key, score, start:word.start, order:i});
   });
   return [...seen.values()].sort((a, b) => b.score - a.score || a.order - b.order).slice(0, limit).sort((a, b) => a.order - b.order);
@@ -553,15 +554,16 @@ const nicheTags = {business:['marketing', 'smallbusiness', 'entrepreneur'], tech
 export function postKit(project) {
   const studio = studioOf(project), text = wordsOf(project).map(word => word.text).join(' ').trim();
   const sentences = text.match(/[^.!?।]+[.!?।]?/g)?.map(item => item.trim()).filter(Boolean) || [], first = sentences[0] || project.name || 'My video';
-  const short = first.replace(/[.!।]+$/, '').split(/\s+/).slice(0, 12).join(' '), cta = sentences.find((item, i) => i && ctaWords.test(item));
-  const body = sentences.slice(0, 3).join(' '), tags = [...new Set([...keywords(wordsOf(project), 6).map(key => key.key.replace(/[^\p{L}\p{N}]/gu, '')).filter(tag => tag.length > 2 && !/^\d+$/.test(tag)), ...(nicheTags[studio.niche] || [])])].slice(0, 8);
+  const opening = first.replace(/[.!।]+$/, '').split(/\s+/), keyAt = opening.slice(0, 14).findLastIndex(word => bare(word).length > 3 && !stop.has(bare(word).toLowerCase()));
+  const short = (opening.length <= 14 ? opening : opening.slice(0, Math.max(5, keyAt + 1))).join(' '), cta = sentences.find((item, i) => i && ctaWords.test(item));
+  const body = sentences.slice(0, 3).join(' '), tags = [...new Set([...keywords(wordsOf(project), 6).filter(key => !/['’]/.test(key.key)).map(key => key.key.replace(/[^\p{L}\p{N}]/gu, '')).filter(tag => tag.length > 2 && !/^\d+$/.test(tag)), ...(nicheTags[studio.niche] || [])])].slice(0, 8);
   return {title:titleCase(short), caption:[titleCase(body.slice(0, 300)), cta && !body.includes(cta) ? cta : ''].filter(Boolean).join('\n\n'), hashtags:tags.map(tag => '#' + tag).join(' '), ...studio.postEdits};
 }
-/** Three good cover moments: after the hook lands, the first card, and near the end. */
+/** Three good cover moments: after the hook lands, the first card once it is fully in, and near the end. */
 export function coverTimes(project) {
   const studio = studioOf(project), end = projectEnd(project), first = studio.hook.id ? Math.min(1.2, end / 2) : Math.min(.6, end / 2);
   const card = studio.lines.find((line, i) => i && line.framing === 'F') || studio.lines[Math.floor(studio.lines.length / 2)];
-  return [first, card ? card.start + Math.min(1, card.length / 2) : end / 2, Math.max(0, end - Math.min(1.5, end / 4))].map(round);
+  return [first, card ? card.start + card.length * .8 : end / 2, Math.max(0, end - Math.min(1.5, end / 4))].map(round);
 }
 
 // ---------- What Claude sees ----------
@@ -569,7 +571,7 @@ export function studioSummary(project) {
   const studio = studioOf(project);
   return {name:project.name, ratio:project.ratio, duration:round(projectEnd(project)), step:studio.step, niche:studio.niche, level:studio.level, look:looks[studio.look]?.name, accent:studio.accent, colour:studio.colour,
     hook:{id:studio.hook.id, name:hookById(studio.hook.id)?.name || '', style:studio.hook.style, text:studio.hook.text}, captions:studio.captions, zoom:studio.zoom, zooms:studio.zooms.length,
-    sounds:{plan:studio.sfx.amount, count:(project.sounds || []).filter(cue => !cue.music).length, music:musicCue(project)?.assetName || null}, reference:studio.reference,
+    sounds:{plan:studio.sfx.amount, count:(project.sounds || []).filter(cue => !cue.music).length, music:musicCue(project)?.assetName || null}, reference:studio.reference && {name:studio.reference.name, pace:studio.reference.pace, cutsPerMinute:studio.reference.cutsPerMinute, look:studio.reference.look},
     lines:studio.lines.map((line, i) => ({line:i + 1, start:line.start, length:line.length, title:line.title, says:lineText(project, line), framing:line.framing, recommended:line.pick, why:line.why, camera:line.camera, card:line.card, ...(line.note ? {note:line.note} : {})})),
     notes:studio.notes.map(note => ({at:note.time, text:note.text})), messages:studio.messages};
 }
