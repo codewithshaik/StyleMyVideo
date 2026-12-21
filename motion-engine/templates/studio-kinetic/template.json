@@ -1,0 +1,54 @@
+{
+  "id": "studio-kinetic",
+  "name": "Studio Kinetic",
+  "preset": "studio-kinetic",
+  "summary": "Creator-reel look: a glowing 3D hook title, then the cut-out speaker on a designed stage with a light line over a heavy glowing word behind the head, full-screen inserts, picture cards and graphic sections, joined by duotone drains, halftone bursts and pixel dissolves, ending on a bracketed word.",
+  "needs": "video (talking head); optional photos for inserts and cards, optional music bed",
+  "aspectRatios": ["9x16"],
+  "skill": "motion-engine/templates/studio-kinetic/SKILL.md",
+  "styleSheet": "motion-engine/templates/studio-kinetic/style-sheet.md",
+  "assets": "motion-engine/templates/studio-kinetic/assets.json",
+  "promptWords": ["studio kinetic", "on a stage", "designed stage", "spotlight stage", "glowing words", "glow words", "creator studio"],
+  "themes": [
+    {
+      "id": "neon-blue",
+      "name": "Neon blue",
+      "reference": "motion-engine/templates/studio-kinetic/references/neon-blue.md",
+      "description": "Black studio, spotlight cone, blue glass card behind the speaker, glowing extruded blue word, select-box lines, cyan duotone drain, space insert, social cards, bracketed end word.",
+      "swatches": ["#04060c", "#1e6bff", "#36c6ff", "#ffffff"],
+      "layouts": ["studioA", "insert", "studioB", "studioA"],
+      "promptWords": ["blue", "neon", "dark", "black"]
+    },
+    {
+      "id": "studio-red",
+      "name": "Studio red",
+      "reference": "motion-engine/templates/studio-kinetic/references/studio-red.md",
+      "description": "Seamless white studio, italic small line over a big red italic word, red pixel blocks, picture card with a halftone burst, social cards, light-streak transition, phone frame over an insert with stickers.",
+      "swatches": ["#f2eff0", "#d3122c", "#ff4d5e", "#8c1020"],
+      "layouts": ["studioA", "pip", "studioB", "phone"],
+      "promptWords": ["red", "white", "light", "bright"]
+    },
+    {
+      "id": "burgundy",
+      "name": "Burgundy",
+      "reference": "motion-engine/templates/studio-kinetic/references/burgundy.md",
+      "description": "Maroon spotlight stage, dot-leader line over a cream word, arc text around the speaker, sparkles and blob outlines, boxed-word section with loading and waveform pills, poster collage with orange labels and drop-in sunglasses.",
+      "swatches": ["#2a030c", "#6a0d22", "#f7ebdd", "#ff2fb4"],
+      "layouts": ["studioA", "boxed", "poster", "studioB"],
+      "promptWords": ["burgundy", "maroon", "wine", "pink", "magenta"]
+    }
+  ],
+  "params": {
+    "theme": "neon-blue | studio-red | burgundy",
+    "hook": "true: glowing 3D title over the first hookSec seconds",
+    "hookSec": 0.55,
+    "hookLines": "optional [line1, line2] for the hook title (default: the first phrase)",
+    "sectionSec": 2.2,
+    "wordsPerPhrase": 4,
+    "outroSec": 1.0,
+    "endWord": "optional end-card word (default: the last phrase's keyword)",
+    "endSmall": "small word above the end word (default To)",
+    "hx": 0.5, "hy": 0.42, "hh": 0.075,
+    "sfx": true
+  }
+}

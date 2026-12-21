@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler from '../api/mcp.js';
 import {granularProjectToolNames} from '../mcp/project-tools.js';
+import {findEngine} from '../mcp/motion-engine.js';
 import {editorActions} from '../public/editor-actions.js';
 import {effects} from '../public/effects.js';
 import {filmGrades} from '../public/color.js';
@@ -32,8 +33,8 @@ test('remote MCP initializes and lists the read-only tool set',async()=>{
   const tools=await rpc('tools/list');
   assert.equal(tools.response.status,200);
   const list=tools.message.result.tools;
-  assert.deepEqual(list.map(tool=>tool.name).sort(),['analyze_audio_samples','apply_project_style','build_edit_recipe','build_reel_from_script','create_project','create_sample_project','describe_tools','edit_audio','edit_clip_look','edit_layers','edit_person_tracking','edit_project_settings','edit_text_and_captions','edit_timeline','export_grade_lut','get_editor_guide','inspect_project','list_style_catalog','make_video_from_prompt','open_editor_action','qa_project',...granularProjectToolNames,...Object.keys(editorActions).map(id=>'device_'+id)].sort());
-  assert.ok(list.every(tool=>tool.annotations?.readOnlyHint===true));
+  assert.deepEqual(list.map(tool=>tool.name).sort(),['analyze_audio_samples','apply_project_style','build_edit_recipe','build_reel_from_script','create_project','create_sample_project','describe_tools','edit_audio','edit_clip_look','edit_layers','edit_person_tracking','edit_project_settings','edit_text_and_captions','edit_timeline','export_grade_lut','get_editor_guide','get_motion_template','inspect_project','list_style_catalog','make_video_from_prompt','open_editor_action','qa_project',...(findEngine()?['render_with_motion_engine']:[]),...granularProjectToolNames,...Object.keys(editorActions).map(id=>'device_'+id)].sort());
+  assert.ok(list.filter(tool=>tool.name!=='render_with_motion_engine').every(tool=>tool.annotations?.readOnlyHint===true)); // the render tool exists only where the engine is installed
   const appTool=list.find(tool=>tool.name==='build_edit_recipe');
   assert.equal(appTool._meta.ui.resourceUri,'ui://style-my-video/edit-builder-v2.html');
   assert.deepEqual(appTool._meta['openai/ui'].entrypoints,[{type:'thread'}]);
@@ -184,4 +185,14 @@ test('make_video_from_prompt builds, checks and returns a QA report and an engin
   assert.ok(data.engineJob.preset);
   const qa=await rpc('tools/call',{name:'qa_project',arguments:{project:data.project}});
   assert.equal(qa.message.result.structuredContent.qa.format,'style-my-video-qa-report');
+});
+
+test('motion templates: catalog, get_motion_template with skill and references, and the studio cards', async()=>{
+  const catalog=(await rpc('tools/call',{name:'list_style_catalog',arguments:{category:'motionTemplates'}})).message.result.structuredContent;
+  assert.equal(catalog.motionTemplates[0].id,'studio-kinetic');
+  assert.deepEqual(catalog.motionTemplates[0].themes.map(theme=>theme.id),['neon-blue','studio-red','burgundy']);
+  const docs=(await rpc('tools/call',{name:'get_motion_template',arguments:{template:'studio-kinetic',theme:'studio-red'}})).message.result.structuredContent;
+  assert.match(docs.skill,/name: studio-kinetic/);
+  assert.match(docs.references['studio-red'],/Studio red/);
+  assert.ok(docs.assets.palettes.burgundy);
 });

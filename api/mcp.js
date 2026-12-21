@@ -16,6 +16,7 @@ import {textPresets} from '../public/kinetic.js';
 import {clipEffectCatalog,colorGradeCatalog,normalizePresetSelection,presetHandoffUrl} from '../public/preset-handoff.js';
 import {registerProjectTools,editorCatalog,projectUri} from '../mcp/project-tools.js';
 import {projectWidgetHtml} from '../mcp/project-widget-html.js';
+import {motionTemplateCatalog} from '../mcp/motion-templates.js';
 import {presetGalleryCss} from '../mcp/preset-gallery-css.js';
 
 const siteUrl=(process.env.MCP_PUBLIC_SITE_URL||'https://stylemyvideo.vercel.app').replace(/\/$/,'');
@@ -25,6 +26,7 @@ const appDomain=new URL(siteUrl).origin;
 const pairs=values=>values.map(item=>Array.isArray(item)?({id:item[0],name:item[1]}):({id:item.id,name:item.name}));
 const styles={
   automaticEdits:pairs(editLooks),
+  motionTemplates:motionTemplateCatalog,
   motionGraphics:pairs(motionStyles),
   soundEffects:pairs(soundStyles),soundCategories,clipEffects:clipEffectCatalog,colorGrades:colorGradeCatalog,editor:editorCatalog,
   frameDesigns:pairs(frameLooks),
@@ -89,8 +91,8 @@ function registerTools(server){
 
   server.registerTool('list_style_catalog',{
     _meta:{ui:{visibility:['model','app']},'openai/widgetAccessible':true},
-    title:'List video editing styles',description:'Lists the editing, subtitle, motion graphic, sound, clip effects, cinematic grades, transition, mask and layer options that Style My Video currently supports.',
-    inputSchema:z.object({category:z.enum(['all','editor','automaticEdits','motionGraphics','soundEffects','soundCategories','clipEffects','colorGrades','frameDesigns','frameTransitions','captions','transitions','masks','layers']).default('all')}),
+    title:'List video editing styles',description:'Lists the motion-engine templates (each with themes, a skill, a style sheet, per-reference instructions and an asset library), and the editing, subtitle, motion graphic, sound, clip effects, cinematic grades, transition, mask and layer options that Style My Video currently supports.',
+    inputSchema:z.object({category:z.enum(['all','editor','motionTemplates','automaticEdits','motionGraphics','soundEffects','soundCategories','clipEffects','colorGrades','frameDesigns','frameTransitions','captions','transitions','masks','layers']).default('all')}),
     annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},
   },async({category})=>{
     const result=category==='all'?styles:{[category]:styles[category]};

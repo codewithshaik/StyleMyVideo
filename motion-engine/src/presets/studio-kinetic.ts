@@ -3,7 +3,7 @@ import {keyword, merge, scenes} from './helpers';
 import type {Preset} from './types';
 
 /**
- * Studio Kinetic (templates/studio-kinetic.md): a glowing 3D hook title, then the cut-out speaker on a designed
+ * Studio Kinetic (templates/studio-kinetic/style-sheet.md): a glowing 3D hook title, then the cut-out speaker on a designed
  * stage with a light line over a heavy word behind the head, alternating with full-screen inserts, picture cards
  * and graphic sections, joined by duotone drains, halftone bursts and pixel dissolves, ending on a bracketed word.
  * Three themes: neon-blue, studio-red, burgundy.

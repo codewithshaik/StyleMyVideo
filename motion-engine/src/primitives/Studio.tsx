@@ -4,7 +4,7 @@ import {fontFor} from './fonts';
 import {seeded} from './util';
 
 /**
- * Studio Kinetic: the pieces of the `studio-kinetic` template (see templates/studio-kinetic.md).
+ * Studio Kinetic: the pieces of the `studio-kinetic` template (see templates/studio-kinetic/style-sheet.md).
  * The cut-out speaker on a designed stage, a light grotesk line plus a heavy glowing word behind the
  * head, design-app select boxes, corner brackets, pixel blocks, crosses, social cards, inserts and
  * duotone / halftone / pixel transitions. All positions are fractions of the frame.
