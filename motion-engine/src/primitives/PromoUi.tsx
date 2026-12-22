@@ -19,7 +19,7 @@ export const MONO = loadMono('normal', {weights: ['400', '600'], ...L}).fontFami
 const ANTON = loadAnton('normal', {weights: ['400'], ...L}).fontFamily;
 const SERIF = loadPlayfair('italic', {weights: ['700'], ...L}).fontFamily;
 
-export const C = {ink: '#04060d', panel: '#0b1228', panel2: '#070b1a', line: 'rgba(140,165,255,.16)', blue: '#7f9dff', deep: '#2f57ff', gold: '#f5cd65', red: '#ee4b3a', text: '#f3f6ff', dim: '#93a0c4', green: '#59d98c'};
+export const C = {ink: '#080707', panel: '#191515', panel2: '#100d0d', line: 'rgba(236,80,75,.16)', accent: '#f0423c', deep: '#f42018', gold: '#f5cd65', red: '#ee4b3a', text: '#faf8f8', dim: '#ad9898', green: '#59d98c'};
 
 // ---- easing (inputs in beats)
 export const cl = (x: number) => Math.max(0, Math.min(1, x));
@@ -44,13 +44,13 @@ export const Cursor: React.FC<{x: number; y: number; s?: number; click?: number}
   <div style={{position: 'absolute', left: x, top: y, width: 0, height: 0, zIndex: 50}}>
     {click > 0 ? <div style={{position: 'absolute', left: -70 * s, top: -70 * s, width: 140 * s, height: 140 * s, borderRadius: '50%', border: `${4 * s}px solid rgba(255,255,255,${0.75 * click})`, transform: `scale(${1.15 - click * 0.85})`}} /> : null}
     <svg width={62 * s} height={74 * s} viewBox="0 0 62 74" style={{position: 'absolute', left: -6 * s, top: -5 * s, transform: `scale(${1 - 0.16 * click})`, transformOrigin: '6px 5px', filter: 'drop-shadow(0 8px 10px rgba(0,0,0,.55))'}}>
-      <path d="M6 5 L6 56 L19 45 L28 66 L38 61.5 L29 41.5 L46 40 Z" fill="#fff" stroke="#0a0d18" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M6 5 L6 56 L19 45 L28 66 L38 61.5 L29 41.5 L46 40 Z" fill="#fff" stroke="#100e0e" strokeWidth="4" strokeLinejoin="round" />
     </svg>
   </div>
 );
 
 export const Panel: React.FC<{style?: React.CSSProperties; children?: React.ReactNode}> = ({style, children}) => (
-  <div style={{position: 'absolute', borderRadius: 34, background: `linear-gradient(160deg, #101a3a 0%, ${C.panel} 45%, ${C.panel2} 100%)`, border: `2px solid ${C.line}`,
+  <div style={{position: 'absolute', borderRadius: 34, background: `linear-gradient(160deg, #271d1c 0%, ${C.panel} 45%, ${C.panel2} 100%)`, border: `2px solid ${C.line}`,
     boxShadow: '0 50px 110px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08)', color: C.text, fontFamily: SANS, overflow: 'hidden', ...style}}>{children}</div>
 );
 
@@ -150,17 +150,17 @@ export const LAYOUT_IDS = Object.keys(LAYOUTS) as LayoutId[];
 
 /** The product's little frame-layout icons. */
 export const LayoutIcon: React.FC<{id: LayoutId; h: number}> = ({id, h}) => {
-  const w = h * 0.56, blue = 'linear-gradient(160deg,#7f97e6,#4560b8)', gold = 'linear-gradient(#f5cd65,#c99a35)';
+  const w = h * 0.56, blue = 'linear-gradient(160deg,#d0443f,#cf332d)', gold = 'linear-gradient(#f5cd65,#c99a35)';
   const box = (st: React.CSSProperties) => <div style={{position: 'absolute', background: blue, ...st}} />;
   const wide = id === 'landscape' ? h * 0.95 : id === 'square' ? h * 0.7 : w;
   const tall = id === 'landscape' ? h * 0.54 : id === 'square' ? h * 0.7 : h;
-  return <div style={{height: h, display: 'grid', placeItems: 'center'}}><div style={{position: 'relative', width: wide, height: tall, borderRadius: h * 0.08, overflow: 'hidden', background: '#1a2140', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.12)'}}>
+  return <div style={{height: h, display: 'grid', placeItems: 'center'}}><div style={{position: 'relative', width: wide, height: tall, borderRadius: h * 0.08, overflow: 'hidden', background: '#2b2525', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.12)'}}>
     {['fill', 'smart', 'square', 'landscape'].includes(id) ? box({inset: 0}) : null}
     {id === 'fit' ? box({left: 0, right: 0, top: '33%', height: '34%'}) : null}{id === 'upper' ? box({left: 0, right: 0, top: '4%', height: '78%'}) : null}
     {id === 'lower' ? box({left: 0, right: 0, bottom: '4%', height: '78%'}) : null}{id === 'inset' ? box({left: '8%', right: '8%', top: '12%', bottom: '14%'}) : null}
     {id === 'streamer' ? <>{box({left: 0, right: 0, top: 0, height: '32%', background: gold})}{box({left: 0, right: 0, bottom: 0, height: '66%'})}</> : null}
-    {id === 'podcast' ? <>{box({left: 0, right: 0, top: 0, height: '49%', background: 'linear-gradient(#9db0f2,#7288d6)'})}{box({left: 0, right: 0, bottom: 0, height: '49%', background: 'linear-gradient(#6f78b8,#4b5290)'})}</> : null}
-    {id === 'custom' ? <>{box({left: 0, right: 0, top: 0, height: '49%', background: 'linear-gradient(#8fc0ff,#5f8ee0)'})}{box({left: 0, right: 0, bottom: 0, height: '49%', background: gold})}</> : null}
+    {id === 'podcast' ? <>{box({left: 0, right: 0, top: 0, height: '49%', background: 'linear-gradient(#d7635f,#cb433e)'})}{box({left: 0, right: 0, bottom: 0, height: '49%', background: 'linear-gradient(#af5754,#994d4b)'})}</> : null}
+    {id === 'custom' ? <>{box({left: 0, right: 0, top: 0, height: '49%', background: 'linear-gradient(#eb534e,#e0312b)'})}{box({left: 0, right: 0, bottom: 0, height: '49%', background: gold})}</> : null}
     {id === 'smart' ? <div style={{position: 'absolute', left: '28%', right: '28%', top: '24%', height: '26%', border: `${Math.max(1.5, h * 0.025)}px solid ${C.gold}`, borderRadius: h * 0.04}} /> : null}
     <div style={{position: 'absolute', left: '28%', right: '28%', bottom: '10%', height: Math.max(2, h * 0.035), background: '#fff', borderRadius: 9}} />
   </div></div>;
@@ -175,21 +175,20 @@ export const ClipView: React.FC<{w: number; h: number; a: Shot; b2?: Shot; layou
   else if (layout === 'custom') body = <><Foot shot={b2 ?? a} w={w} h={h * 0.6} zoom={1.45} ty={0.4} /><div style={{height: h * 0.006, background: C.gold}} /><Game w={w} h={h * 0.394} b={beat} /></>;
   else if (layout === 'square' || layout === 'fit' || layout === 'landscape') {
     const fh = layout === 'square' ? w : (w * 9) / 16;
-    body = <><AbsoluteFill style={{filter: 'blur(26px) brightness(.45)', transform: 'scale(1.15)'}}><Foot shot={a} w={w} h={h} zoom={1.4} /></AbsoluteFill><div style={{position: 'absolute', left: 0, top: (h - fh) / 2}}><Foot shot={a} w={w} h={fh} zoom={layout === 'square' ? 1.25 : 1.02} ty={0.4} /></div></>;
+    body = <><div style={{position: 'absolute', left: 0, top: (h - fh) / 2}}><Foot shot={a} w={w} h={fh} zoom={layout === 'square' ? 1.25 : 1.02} ty={0.4} /></div></>;
   } else body = <Foot shot={a} w={w} h={h} zoom={zoom} ty={ty ?? (layout === 'smart' ? 0.36 : 0.3)} />;
   const box = layout === 'smart' ? out((beat - 0.35) / 0.6) : 0;
-  return <div style={{position: 'relative', width: w, height: h, overflow: 'hidden', background: '#0a0d18'}}>
+  return <div style={{position: 'relative', width: w, height: h, overflow: 'hidden', background: '#100e0e'}}>
     {body}
-    <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(transparent 55%, rgba(3,5,12,.55))'}} />
     {box ? <div style={{position: 'absolute', left: w * 0.5, top: h * 0.35, width: w * 0.56, height: w * 0.62, transform: `translate(-50%,-50%) scale(${mix(1.6, 1, box)})`, opacity: box}}>
       {[[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y], i) => <div key={i} style={{position: 'absolute', [x ? 'right' : 'left']: 0, [y ? 'bottom' : 'top']: 0, width: '26%', height: '23%', borderColor: C.gold, borderStyle: 'solid', borderWidth: 0, [x ? 'borderRightWidth' : 'borderLeftWidth']: w * 0.011, [y ? 'borderBottomWidth' : 'borderTopWidth']: w * 0.011}} />)}
     </div> : null}
-    {cap ? <div style={{position: 'absolute', left: 0, right: 0, top: h * capY, transform: 'translateY(-50%)', display: 'grid', placeItems: 'center'}}><Cap id={cap} size={w * capSize} b={capB} color={capColor} words={capWords} /></div> : null}
+    {cap ? <div style={{position: 'absolute', left: 0, right: 0, top: h * capY, transform: 'translateY(-50%)', display: 'grid', placeItems: 'center'}}><Cap id={cap} size={w * capSize * (cap === 'creator' ? 0.86 : 1)} b={capB} color={capColor} words={capWords} /></div> : null}
     {children}
   </div>;
 };
 
-export const Phone: React.FC<{w: number; h: number; style?: React.CSSProperties; glow?: number; children?: React.ReactNode}> = ({w, h, style, glow = 0.35, children}) => (
-  <div style={{position: 'absolute', width: w, height: h, borderRadius: w * 0.075, overflow: 'hidden', background: '#05070f',
-    boxShadow: `0 0 0 ${Math.max(2, w * 0.005)}px rgba(190,205,255,.28), 0 ${w * 0.1}px ${w * 0.24}px rgba(0,0,0,.7), 0 0 ${w * 0.3}px rgba(70,110,255,${glow})`, ...style}}>{children}</div>
+export const Phone: React.FC<{w: number; h: number; style?: React.CSSProperties; children?: React.ReactNode}> = ({w, h, style, children}) => (
+  <div style={{position: 'absolute', width: w, height: h, borderRadius: w * 0.075, overflow: 'hidden', background: '#0a0808',
+    boxShadow: `0 0 0 ${Math.max(2, w * 0.005)}px rgba(224,161,159,.28), 0 ${w * 0.1}px ${w * 0.24}px rgba(0,0,0,.7)`, ...style}}>{children}</div>
 );

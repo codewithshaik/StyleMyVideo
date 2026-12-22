@@ -28,7 +28,7 @@ manifest.json ─► analyse ─► choose style ─► search asset library ─
 | christmas-paper-collage | photos + music | CollagePaper christmas, snow, MarkerText |
 | studio-kinetic (`theme`: neon-blue, studio-red, burgundy) | video (+ photos, music) | Studio: stage, glow word behind the head, select box, inserts, cards, drain/halftone/pixel transitions, end card. Style sheet: [templates/studio-kinetic/style-sheet.md](templates/studio-kinetic/style-sheet.md), skill: [templates/studio-kinetic/SKILL.md](templates/studio-kinetic/SKILL.md) |
 | effect-reel (`skills`: list of effect ids) | video | The one-prompt effect reel: per skill a chat composer types `/skill` (a tap per key), a dot reveal, the skill with a two-line label, then a "Comment WORD" end grid. Skill guide: [templates/effect-skills/SKILL.md](templates/effect-skills/SKILL.md) |
-| app-promo | 1-2 clips of a speaker (+ app screenshots as `photos`) | Promo: a product film cut to the beat. The app's screens redrawn as sharp UI, its caption styles and layouts on your clips, a 3D wall, an original 128.571 BPM track. Skill: [templates/app-promo/SKILL.md](templates/app-promo/SKILL.md) |
+| app-promo | 2-4 clips of a speaker, crops of the app's screens (`plates`), a song | Promo: a product film cut to the beat. The app's screens redrawn as sharp UI, its caption styles and layouts on your clips, a 3D wall, a ranked clip library, posting, views and earnings. Read its lessons first. Skill: [templates/app-promo/SKILL.md](templates/app-promo/SKILL.md) |
 
 `"preset": "auto"` picks one from the inputs and the transcript's tone. SFX (whoosh, impact, pop, riser…) are pulled from the CC0 part of the asset library and synced to cuts and emphasis words.
 

@@ -247,8 +247,8 @@ export const motionTemplates = [
  "id": "app-promo",
  "name": "App Promo",
  "preset": "app-promo",
- "summary": "Dark product film for an app, cut to the beat: a long video is dropped into the app, the logo lands on the drop, a tilted wall of the app's screens, caption styles and frame layouts switching on the beat, highlight detection, brand colors, auto polish, the finished export queue and a call to action. Every cut, card and click sits on a whole beat and a whole frame.",
- "needs": "one or two talking-head clips; optional app screenshots (photos) for the wall and a music track (an original one is synthesised if none is given)",
+ "summary": "Dark product film for an app, cut to the beat: a long video is dropped into the app, the logo lands on the drop, a tilted wall of the app's screens, caption styles and frame layouts switching on the beat, highlight detection, brand colors, auto polish, the ranked clip library, posting everywhere, views, earnings and a call to action. Every cut, card and click sits on a whole beat and a whole frame.",
+ "needs": "two or more talking-head clips, crops of the app's screens (plates) and a music track",
  "aspectRatios": [
   "9x16",
   "16x9"
@@ -269,10 +269,10 @@ export const motionTemplates = [
    "id": "auto-clipper",
    "name": "Auto Clipper",
    "reference": "motion-engine/templates/app-promo/references/auto-clipper.md",
-   "description": "Near-black navy stage with drifting blue light, white and periwinkle headlines that rise from a blur, gold highlights, the red slash mark in a glowing ring.",
+   "description": "Black stage with drifting deep-red light, white and red headlines, app screens in red and black, gold highlights, the red slash mark.",
    "swatches": [
-    "#04060d",
-    "#7f9dff",
+    "#0a0506",
+    "#f0423c",
     "#f5cd65",
     "#ee4b3a"
    ],

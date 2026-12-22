@@ -16,7 +16,7 @@ export const bundleFor = (publicDir: string) => {
 };
 
 export async function renderTimeline(opts: {timeline: SceneGraph; publicDir: string; ratio: AspectRatio; out: string;
-  frames?: [number, number]; concurrency?: number | null; quiet?: boolean; loudness?: number | null; snapSfx?: boolean}) {
+  frames?: [number, number]; concurrency?: number | null; quiet?: boolean; loudness?: number | null; snapSfx?: boolean; fine?: boolean}) {
   if (!(opts.ratio in ASPECT_RATIOS)) throw new Error(`Unknown aspect ratio ${opts.ratio}`);
   const serveUrl = await bundleFor(opts.publicDir);
   // SFX are mixed after the render with ffmpeg at millisecond precision (Remotion places audio on whole
@@ -28,7 +28,9 @@ export async function renderTimeline(opts: {timeline: SceneGraph; publicDir: str
   const composition = await selectComposition({serveUrl, id: `Job-${opts.ratio}`, inputProps, browserExecutable, chromiumOptions});
   let last = -1;
   await renderMedia({composition, serveUrl, codec: 'h264', outputLocation: opts.out, inputProps, browserExecutable, chromiumOptions,
-    frameRange: opts.frames, crf: 18, concurrency: opts.concurrency ?? null,
+    // `fine`: for films made of small interface text, and with color tags so players show the footage unchanged.
+    ...(opts.fine ? {crf: 14, jpegQuality: 96, colorSpace: 'bt709' as const, pixelFormat: 'yuv420p' as const} : {crf: 18}),
+    frameRange: opts.frames, concurrency: opts.concurrency ?? null,
     // Scenes with many clips on screen fill the frame cache (by default half the memory) and can take the compositor down with it.
     offthreadVideoCacheSizeInBytes: 1.5 * 1024 ** 3, timeoutInMilliseconds: 120_000,
     onProgress: ({progress}) => { const p = Math.floor(progress * 4); if (!opts.quiet && p !== last) { last = p; log(`${opts.timeline.jobId} ${opts.ratio} ${p * 25}%`); } }});

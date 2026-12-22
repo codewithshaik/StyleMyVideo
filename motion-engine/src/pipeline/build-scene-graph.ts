@@ -25,6 +25,8 @@ export type Manifest = {
   photos?: string[] | string;
   /** B-roll clips. */
   clips?: string[];
+  /** Named interface crops for app-promo (home, subs, layouts, color, polish, detect, preview, post), copied losslessly. */
+  plates?: Record<string, string>;
   /** Podcast speakers, one camera (and optional mic) each. */
   speakers?: {id: string; name?: string; video: string; audio?: string}[];
   /** Point to track for tracked 3D text (normalised, at time t). */

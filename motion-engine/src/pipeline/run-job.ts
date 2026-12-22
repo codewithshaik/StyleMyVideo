@@ -6,7 +6,7 @@
  * scene cuts (ffmpeg scdet), tracked point (OpenCV), tone (keywords) and loud moments.
  * Then: pick a style (or use the manifest's), pull SFX from the asset library, build the scene graph, render.
  */
-import {mkdir, readdir, readFile, writeFile} from 'node:fs/promises';
+import {copyFile, mkdir, readdir, readFile, writeFile} from 'node:fs/promises';
 import {existsSync, statSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -60,6 +60,15 @@ export async function runJob(id: string, opts: {ratios?: string[]; force?: boole
   await mkdir(path.join(analysis, 'photos'), {recursive: true});
   const photos: string[] = [];
   for (const [i, p] of photoFiles.entries()) { await preparePhoto(p, path.join(analysis, 'photos', `${String(i).padStart(2, '0')}.jpg`), force); photos.push(`photos/${String(i).padStart(2, '0')}.jpg`); }
+
+  // interface crops stay lossless: they are shown large and must be sharp
+  const plates: Record<string, string> = {};
+  for (const [name, p] of Object.entries(manifest.plates ?? {})) {
+    if (!/^[\w-]+$/.test(name)) throw new Error(`Bad plate name "${name}"`);
+    await mkdir(path.join(analysis, 'plates'), {recursive: true});
+    plates[name] = `plates/${name}${path.extname(p).toLowerCase()}`;
+    await copyFile(must(p), path.join(analysis, plates[name]));
+  }
 
   const clips: {src: string; kind: 'video'}[] = [];
   if (manifest.clips?.length) {
@@ -192,7 +201,7 @@ export async function runJob(id: string, opts: {ratios?: string[]; force?: boole
     words, beats: beatsA.beats, downbeats: beatsA.downbeats, fps, hasSubject: !!anchor || speakers.length > 0,
     photos, clips: clips.length ? clips : main && presetId === 'beat-cut-vlog-lyrics' ? [{src: 'proxy.mp4', kind: 'video'}] : [],
     speakers: speakers.map((s) => s.id), turns, lines, title: manifest.title, subtitle: manifest.subtitle, cta: manifest.cta,
-    data: manifest.data ?? [], emphasis, tone: tone.tone, sfx, sfxTiming: timing, sprites, hasTrack: !!track, sceneCuts, clipHeads,
+    data: manifest.data ?? [], emphasis, tone: tone.tone, sfx, sfxTiming: timing, sprites, hasTrack: !!track, sceneCuts, clipHeads, plates,
   };
   const timeline = buildSceneGraph({
     manifest, preset: presetId, ctx, duration,
@@ -216,7 +225,7 @@ export async function runJob(id: string, opts: {ratios?: string[]; force?: boole
     const ratios = (opts.ratios ?? manifest.aspectRatios ?? [preset.aspectRatios[0]]) as AspectRatio[];
     const out = path.join(dir, 'out');
     await mkdir(out, {recursive: true});
-    for (const ratio of ratios) outputs.push(await renderTimeline({timeline: final, publicDir: analysis, ratio, out: path.join(out, `${id}-${ratio}.mp4`), frames: opts.frames, concurrency: opts.concurrency}));
+    for (const ratio of ratios) outputs.push(await renderTimeline({timeline: final, publicDir: analysis, ratio, out: path.join(out, `${id}-${ratio}.mp4`), frames: opts.frames, concurrency: opts.concurrency, fine: final.preset === 'app-promo'}));
   }
   return {id, preset: final.preset, timeline: final, analysis, outputs};
 }

@@ -17,6 +17,8 @@ export type PresetContext = {
   clips: Clip[];
   /** Per clip: face [cx, cy, height] every 0.1 s (normalised), so crops keep the speaker framed. */
   clipHeads?: [number, number, number][][];
+  /** Named screen crops (manifest `plates`), copied without recompression. */
+  plates?: Record<string, string>;
   /** Speaker ids with who is talking when (podcast). */
   speakers: string[];
   turns: {speaker: string; start: number; end: number}[];
