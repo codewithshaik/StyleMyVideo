@@ -64,4 +64,4 @@ banner, for reading drafts in the real design on a private preview deployment.
 
 ## Tests
 
-`node --test blog-engine/tests/`
+`node --test "blog-engine/tests/*.test.mjs"`

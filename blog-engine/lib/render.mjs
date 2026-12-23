@@ -126,6 +126,10 @@ function organization(config) {
     ...(config.site.logo ? { logo: { '@type': 'ImageObject', url: abs(config, config.site.logo) } } : {}) };
 }
 
+function tidy(html) {
+  return html.replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n');
+}
+
 export function renderIndex(config, posts, { dynamic = false, noindex = false } = {}) {
   const categories = [...new Set([...(config.blog.categories || []), ...posts.map(post => post.category)])];
   const chips = ['All', ...categories].map((cat, index) => `<button type="button" class="bx-filter" data-filter="${e(index ? cat : '')}" aria-pressed="${index ? 'false' : 'true'}">${e(cat)}</button>`).join('');
@@ -138,7 +142,7 @@ export function renderIndex(config, posts, { dynamic = false, noindex = false } 
     publisher: organization(config),
     blogPost: posts.slice(0, 20).map(post => ({ '@type': 'BlogPosting', headline: post.title, url: abs(config, post.url), datePublished: post.date.toISOString() })) }];
   const title = config.blog.seoTitle || `${config.blog.title} | ${config.site.name}`;
-  return `<!doctype html>
+  return tidy(`<!doctype html>
 <html lang="${e(config.site.language)}" class="bx-root">
 <head>
   ${head(config, { title, description: config.blog.description, path: config.blog.indexPath, image: ogImageUrl(config, null), jsonLd: noindex ? [] : jsonLd, noindex })}
@@ -167,7 +171,7 @@ ${header(config)}
 ${footer(config)}
 </body>
 </html>
-`;
+`);
 }
 
 function autoLink(html, config, post) {
@@ -222,7 +226,7 @@ export function renderPost(config, post, related, { preview = false } = {}) {
     '@type': 'Question', name: faq.q, acceptedAnswer: { '@type': 'Answer', text: faq.a.join(' ') } })) });
   const relatedCards = related.map(item => card(config, item)).join('');
   const hook = post.data.hook ? `<p class="bx-hook">${e(post.data.hook)}</p>` : '';
-  return `<!doctype html>
+  return tidy(`<!doctype html>
 <html lang="${e(config.site.language)}" class="bx-root">
 <head>
   ${head(config, { title: seoTitle(config, post), description: post.description, path: post.url, image, type: 'article', post, noindex: preview, jsonLd: preview ? [] : jsonLd })}
@@ -260,7 +264,7 @@ ${header(config)}
 ${footer(config)}
 </body>
 </html>
-`;
+`);
 }
 
 // Related reading only ever points at posts published before this one, so a link never

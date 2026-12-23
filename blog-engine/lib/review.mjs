@@ -51,7 +51,8 @@ export function reviewPost(config, post, allPosts) {
   }
   for (const image of ctx.images) if (!image.alt.trim()) errors.push(`Image ${image.src} needs alt text.`);
   if (!post.data.coverAlt) warnings.push('Add coverAlt to describe the cover image.');
-  for (const phrase of [...DEFAULT_BANNED, ...config.review.bannedPhrases]) {
+  const allowed = (config.review.allowedPhrases || []).map(phrase => phrase.toLowerCase());
+  for (const phrase of [...DEFAULT_BANNED, ...config.review.bannedPhrases].filter(item => !allowed.includes(item.toLowerCase()))) {
     if (text.includes(phrase.toLowerCase())) errors.push(`Remove the claim "${phrase}" or back it up and add it to review.allowedPhrases.`);
   }
   for (const match of post.body.matchAll(/\b(\d{2,3})\s?%/g)) {

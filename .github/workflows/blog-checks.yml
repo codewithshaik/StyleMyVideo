@@ -16,6 +16,6 @@ jobs:
         with:
           node-version: 24
       - name: Engine tests
-        run: node --test blog-engine/tests/
+        run: node --test blog-engine/tests/engine.test.mjs
       - name: Review posts queued to publish
         run: node blog-engine/cli.mjs review --approved

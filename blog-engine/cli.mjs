@@ -27,7 +27,8 @@ const HELP = `Blog engine
   approve <slug> --by "Name"                      Record a person's approval once checks pass
   schedule <slug> --at 2027-01-06T09:00:00+05:30  Queue an approved post for a time
   due                                             List live posts the production sitemap does not show yet
-  indexnow [--due] [url...]                       Tell IndexNow search engines about URLs
+  indexnow [--due | --since 26] [url...]          Tell IndexNow search engines about live URLs
+                                                  (--since: posts that went live in the last N hours)
   indexnow-key --out public                       Create an IndexNow key file
   gsc-submit                                      Submit the sitemap to Google Search Console
   report [--days 28] [--by page|query]            Search clicks, impressions and position for blog pages
@@ -184,7 +185,11 @@ async function main() {
 
   if (command === 'indexnow') {
     let urls = args._.filter(url => url.startsWith(config.site.url));
-    if (args.due) urls = (await loadPosts(config)).filter(post => isLive(post)).map(post => config.site.url + post.url);
+    if (args.due || args.since) {
+      const since = args.since ? Date.now() - Number(args.since) * 3600e3 : 0;
+      urls = (await loadPosts(config)).filter(post => isLive(post) && post.date.getTime() >= since).map(post => config.site.url + post.url);
+    }
+    if (!config.indexing?.indexNowKey) { console.log('IndexNow is not set up yet (indexing.indexNowKey is empty); nothing sent.'); return; }
     console.log(JSON.stringify(await indexNow(config, urls)));
     return;
   }

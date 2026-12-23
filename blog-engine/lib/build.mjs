@@ -53,13 +53,13 @@ export async function build(config, { now = new Date(), previews = false, drafts
   }
   if (previews) {
     await mkdir(join(out, '_preview'), { recursive: true });
-    for (const post of posts) await writeFile(join(out, '_preview', `${post.slug}.html`), renderPost(config, post, pickRelated(post, live), { preview: true }));
+    for (const post of posts) await writeFile(join(out, '_preview', `${post.slug}.html`), renderPost(config, post, pickRelated(post, relatedPool), { preview: true }));
   }
 
   if (dynamic) {
     await writeFile(join(out, 'index.template.html'), renderIndex(config, shipped, { dynamic: true }));
     const manifest = {
-      generatedAt: now.toISOString(), blogPath: config.blog.path, indexPath: config.blog.indexPath,
+      blogPath: config.blog.path, indexPath: config.blog.indexPath,
       posts: shipped.map(post => ({
         slug: post.slug, url: post.url, title: post.title, description: post.description, category: post.category,
         publishAt: post.date.toISOString(), updated: post.updated.toISOString(),
