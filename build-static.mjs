@@ -28,5 +28,20 @@ async function replaceIn(dir) {
   }
 }
 await replaceIn(out);
+
+// Blog: renders approved posts whose publish time has passed into dist/blog and adds them to the sitemap.
+// Scheduled posts appear on the first build after their time (see .github/workflows/blog-publish.yml).
+{
+  const {loadConfig} = await import('./blog-engine/lib/site.mjs');
+  const {build: buildBlog, mergeSitemap} = await import('./blog-engine/lib/build.mjs');
+  const {sitemapEntries} = await import('./blog-engine/lib/render.mjs');
+  process.env.SITE_URL ||= siteUrl;
+  const blogConfig = await loadConfig(fileURLToPath(new URL('./blog.config.json', import.meta.url)));
+  // Private Vercel preview deployments also show drafts (marked noindex) so they can be read before approval.
+  const draftsPreview = process.env.VERCEL_ENV === 'preview' || process.env.BLOG_PREVIEW_DRAFTS === '1';
+  const blog = await buildBlog(blogConfig, {draftsPreview});
+  if (!draftsPreview) await mergeSitemap(blogConfig, out + 'sitemap.xml', sitemapEntries(blogConfig, blog.live));
+  console.log(`Blog: ${blog.live.length} ${draftsPreview ? 'post(s) in drafts preview' : 'published post(s)'}.`);
+}
 console.log('Site URL: ' + siteUrl);
 console.log('Static editor built in dist/');

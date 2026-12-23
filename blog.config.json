@@ -1,0 +1,105 @@
+{
+  "site": {
+    "name": "Style My Video",
+    "url": "https://stylemyvideo.vercel.app",
+    "home": "/",
+    "logo": "/icon-192.png",
+    "favicon": "/favicon.svg",
+    "ogImage": "/og-image.jpg",
+    "language": "en",
+    "locale": "en_US"
+  },
+  "blog": {
+    "title": "Blog",
+    "seoTitle": "Video Editing Blog: Reels, Captions and Cinematic Edits | Style My Video",
+    "heading": "Edit like the videos you love",
+    "kicker": "The Style My Video blog",
+    "description": "Practical guides to editing Reels, Shorts and TikToks: animated captions, hooks, cinematic talking-head looks and faster workflows.",
+    "path": "/blog",
+    "indexPath": "/blog",
+    "contentDir": "content/blog",
+    "outDir": "dist/blog",
+    "mode": "static",
+    "postsPerPage": 9,
+    "categories": ["Captions", "Editing", "Cinematic", "Workflow"],
+    "authors": {
+      "shaik": { "name": "Shaik", "role": "Founder, Style My Video", "type": "Person", "bio": "Builds Style My Video and edits short-form video every week." }
+    }
+  },
+  "theme": {
+    "bg": "#070707", "surface": "#141313", "surface2": "#1d1b1c", "border": "rgba(255,255,255,0.10)",
+    "text": "#f6f6f6", "muted": "#a2a0a0", "accent": "#e5202f", "accent2": "#ff6b6b", "accentInk": "#ffffff",
+    "fontDisplay": "'Bricolage Grotesque', 'Inter', system-ui, sans-serif",
+    "fontBody": "'Inter', system-ui, -apple-system, sans-serif",
+    "fontMono": "ui-monospace, 'JetBrains Mono', monospace",
+    "radius": "18px",
+    "fontFaces": [
+      { "family": "Bricolage Grotesque", "src": "/fonts/bricolage-grotesque-800-normal.woff2", "weight": 800 },
+      { "family": "Bricolage Grotesque", "src": "/fonts/bricolage-grotesque-600-normal.woff2", "weight": 600 }
+    ]
+  },
+  "nav": [
+    { "label": "Editor", "href": "/studio.html" },
+    { "label": "Auto captions", "href": "/auto-captions" },
+    { "label": "Reels editor", "href": "/reels-editor" },
+    { "label": "Guides", "href": "/guides" },
+    { "label": "Blog", "href": "/blog" }
+  ],
+  "headerCta": { "label": "Open editor", "href": "/studio.html" },
+  "cta": {
+    "kicker": "Style My Video",
+    "title": "Drop a video. Get an edit.",
+    "text": "Pick a hook, trim the dead air, style captions and export, all in your browser. Your files stay on your computer.",
+    "label": "Open the editor",
+    "href": "/studio.html",
+    "secondaryLabel": "See caption styles",
+    "secondaryHref": "/caption-styles"
+  },
+  "footer": {
+    "text": "A browser video studio for Reels, Shorts and TikTok: hooks, captions, motion graphics and export.",
+    "groups": [
+      { "title": "Product", "links": [ { "label": "Editor", "href": "/studio.html" }, { "label": "Auto captions", "href": "/auto-captions" }, { "label": "Caption styles", "href": "/caption-styles" }, { "label": "Reels editor", "href": "/reels-editor" } ] },
+      { "title": "Tools", "links": [ { "label": "Silence remover", "href": "/silence-remover" }, { "label": "Remove video background", "href": "/remove-video-background" }, { "label": "Beat sync", "href": "/beat-sync" } ] },
+      { "title": "Learn", "links": [ { "label": "Guides", "href": "/guides" }, { "label": "Blog", "href": "/blog" }, { "label": "Help", "href": "/help.html" } ] },
+      { "title": "Company", "links": [ { "label": "About", "href": "/about.html" }, { "label": "Privacy", "href": "/privacy.html" }, { "label": "Terms", "href": "/terms.html" } ] }
+    ]
+  },
+  "internalLinks": [
+    { "phrase": "animated captions", "href": "/auto-captions" },
+    { "phrase": "caption styles", "href": "/caption-styles" },
+    { "phrase": "silence remover", "href": "/silence-remover" },
+    { "phrase": "remove the background", "href": "/remove-video-background" },
+    { "phrase": "beat sync", "href": "/beat-sync" },
+    { "phrase": "safe zones", "href": "/guides/reels-safe-zones" },
+    { "phrase": "caption fonts", "href": "/guides/best-caption-fonts" },
+    { "phrase": "Reels editor", "href": "/reels-editor" }
+  ],
+  "knownPaths": ["/", "/studio.html", "/auto-captions", "/caption-styles", "/reels-editor", "/silence-remover", "/remove-video-background", "/beat-sync", "/guides", "/guides/reels-safe-zones", "/guides/best-caption-fonts", "/about.html", "/guide.html", "/help.html", "/privacy.html", "/terms.html"],
+  "facts": [
+    "Style My Video is a browser video studio for Reels, Shorts and TikTok.",
+    "The guided studio has seven steps: Hook, Trim, Storyboard, Design & Sound, Review, Prototype and Final.",
+    "You start with your raw take (up to 4K), an optional reference video whose style you like, and one line describing the edit.",
+    "The reference match covers colour, contrast and cutting pace; it does not copy graphics.",
+    "55 hooks, 40 effects, 20 film grades and 25 sounds are built in.",
+    "The Storyboard gives each spoken line a framing from A to F (Face, Screen only, Split, Screen + you, Motion explainer, Face + pop-in) with a recommendation.",
+    "Trim can cut silences and start on the first word.",
+    "Caption styles include outlined creator text, marker highlight, pop box, neon, editorial serif, zine and clean minimal; size, opacity, accent colour, font and placement are adjustable.",
+    "Captions can sit behind the speaker using a person cutout ('Place text behind person').",
+    "The Pro editor has Media, Titles, Assets, Graphics, Effects, Layers, Color, Audio and Deliver workspaces, with a timeline of person, graphics, titles, video and SFX lanes.",
+    "Color supports primary grading, lift/gamma/gain, scopes and .cube LUTs.",
+    "Deliver exports MP4 (H.264/AAC where the browser supports it) or WebM at timeline size, 720p, 1080p or 4K.",
+    "Projects are stored in the browser; files stay on the user's computer.",
+    "The hosted web version cannot listen to speech: paste your script to spread words over the video; the local app times words with on-device transcription.",
+    "Preview platform safe zones for Reels, Shorts and TikTok (approximate)."
+  ],
+  "research": {
+    "seeds": ["animated captions instagram reels", "talking head video editing", "cinematic video editing", "ai video editing", "reels editing app"],
+    "relevantTerms": ["reels", "captions", "subtitles", "cinematic", "talking head", "edit", "shorts", "tiktok", "hook"],
+    "excludeTerms": ["download free crack", "apk mod"],
+    "language": "en",
+    "country": "in"
+  },
+  "review": { "minWords": 1000, "maxWords": 2600, "minInternalLinks": 3, "bannedPhrases": [] },
+  "indexing": { "indexNowKey": "", "gscProperty": "https://stylemyvideo.vercel.app/" },
+  "analytics": { "ga4": "" }
+}
