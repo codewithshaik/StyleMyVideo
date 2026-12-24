@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="A letterboxed talking-head frame with a soft lens flare">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#070707"/><stop offset="1" stop-color="#141313"/></linearGradient>
+  <radialGradient id="glowA" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e5202f" stop-opacity="0.55"/><stop offset="1" stop-color="#e5202f" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowB" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff6b6b" stop-opacity="0.45"/><stop offset="1" stop-color="#ff6b6b" stop-opacity="0"/></radialGradient>
+  <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#f6f6f6" opacity="0.08"/></pattern>
+</defs>
+<style>
+  text { font-family: &#39;Bricolage Grotesque&#39;, &#39;Inter&#39;, system-ui, sans-serif; }
+  .m-blob { animation: drift 14s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+  .m-blob2 { animation: drift 18s ease-in-out infinite alternate-reverse; transform-box: fill-box; transform-origin: center; }
+  .m-frame { animation: float 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .m-b { animation-delay: -2s; } .m-c { animation-delay: -4s; }
+  .m-pulse { animation: pulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .m-playhead { animation: scan 5s linear infinite; }
+  .m-bar { animation: eq 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .m-word { animation: pop 4.5s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  .m-w2 { animation-delay: .5s; } .m-w3 { animation-delay: 1s; }
+  .m-divider, .m-wipe { animation: wipe 6s ease-in-out infinite alternate; }
+  .m-flare { animation: pulse 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .m-sweep { animation: sweep 7s ease-in-out infinite; }
+  @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(60px,-40px) scale(1.15); } }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: .85; } }
+  @keyframes scan { from { transform: translateX(-140px); } to { transform: translateX(270px); } }
+  @keyframes eq { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(.45); } }
+  @keyframes pop { 0%,8% { transform: scale(.6); opacity: 0; } 14%,85% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+  @keyframes wipe { from { transform: translateX(0); } to { transform: translateX(-60px); } }
+  @keyframes sweep { 0% { transform: translateX(-400px); } 60%,100% { transform: translateX(1400px); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<rect width="1200" height="630" fill="url(#dots)"/>
+<circle class="m-blob" cx="489" cy="120" r="320" fill="url(#glowA)"/>
+<circle class="m-blob2" cx="1000" cy="570" r="300" fill="url(#glowB)"/>
+<rect class="m-sweep" x="0" y="0" width="120" height="630" fill="#f6f6f6" opacity="0.04" transform="skewX(-20)"/>
+<g>
+  <rect x="80" y="108.19999999999999" rx="16" height="34" width="125" fill="#e5202f"/>
+  <text x="96" y="131.2" font-size="16" font-weight="700" letter-spacing="2" fill="#ffffff">CINEMATIC</text>
+  <text font-size="58" font-weight="800" fill="#f6f6f6" letter-spacing="-1"><tspan x="80" y="236.2">How to Edit Cinematic</tspan><tspan x="80" y="301.15999999999997">Talking-Head Videos</tspan><tspan x="80" y="366.12">That Hold Attention</tspan></text>
+  <text x="80" y="574" font-size="20" font-weight="700" fill="#a2a0a0" letter-spacing="1">Style My Video</text>
+  <rect x="80" y="586" width="64" height="4" rx="2" fill="#ff6b6b"/>
+</g>
+
+  <g transform="translate(760 120)">
+    <rect x="0" y="0" width="420" height="390" rx="24" fill="#141313"/>
+    <rect x="0" y="0" width="420" height="60" rx="24" fill="#000"/><rect x="0" y="330" width="420" height="60" rx="24" fill="#000"/>
+    <circle cx="210" cy="190" r="70" fill="#1d1b1c"/><rect x="140" y="250" width="140" height="80" rx="40" fill="#1d1b1c"/>
+    <circle class="m-flare" cx="330" cy="110" r="38" fill="#ff6b6b" opacity="0.35"/>
+    <circle class="m-flare" cx="330" cy="110" r="12" fill="#f6f6f6" opacity="0.8"/>
+    <rect x="30" y="80" width="80" height="22" rx="6" fill="#e5202f"/><text x="70" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">2.39 : 1</text>
+  </g>
+</svg>

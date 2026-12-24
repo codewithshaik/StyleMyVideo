@@ -1,0 +1,43 @@
+name: Blog scheduled publishing
+
+# Once a day, checks whether an approved, scheduled post's time has come but the live sitemap
+# does not list it yet. If so, it asks Vercel to rebuild production through a deploy hook, then
+# tells IndexNow search engines about the new pages.
+#
+# Setup (one time, by the site owner): in Vercel, Project Settings > Git > Deploy Hooks, create a
+# hook for the main branch, then add its URL as the repository secret VERCEL_DEPLOY_HOOK.
+# Until that secret exists this workflow only reports what is due.
+
+on:
+  schedule:
+    - cron: "30 3 * * *" # 09:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Find posts whose publish time has come
+        id: due
+        run: |
+          result=$(node blog-engine/cli.mjs due)
+          echo "$result"
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+      - name: Rebuild production
+        if: fromJSON(steps.due.outputs.result).changed && env.VERCEL_DEPLOY_HOOK != ''
+        run: curl -fsS -X POST "$VERCEL_DEPLOY_HOOK"
+      - name: Tell IndexNow search engines
+        if: fromJSON(steps.due.outputs.result).changed && env.VERCEL_DEPLOY_HOOK != ''
+        continue-on-error: true
+        run: |
+          sleep 240
+          node blog-engine/cli.mjs indexnow --due
