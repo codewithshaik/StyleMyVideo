@@ -46,7 +46,9 @@
       cards.forEach(card => { card.hidden = true; });
       matches.slice(0, shown).forEach(card => { card.hidden = false; });
       if (more) more.hidden = matches.length <= shown;
-      if (empty) empty.hidden = matches.length > 0 || cards.length === 0;
+      // With no grid cards, the note shows only when there is no featured post either.
+      const featured = document.querySelector('.bx-card-featured');
+      if (empty) empty.hidden = matches.length > 0 || (cards.length === 0 && Boolean(featured));
     };
     document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
       document.querySelectorAll('[data-filter]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
