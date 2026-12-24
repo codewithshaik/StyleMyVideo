@@ -84,6 +84,6 @@ export async function mergeSitemap(config, sitemapPath, entries) {
   }
   // Drop blog entries from an earlier build, then add the current ones.
   xml = xml.replace(new RegExp(`\\s*<url>\\s*<loc>${blogUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^<]*</loc>[\\s\\S]*?</url>`, 'g'), '');
-  xml = xml.replace('</urlset>', `${entries}\n</urlset>`);
+  xml = xml.replace("</urlset>", entries.trim() ? `${entries.replace(/\n+$/, "")}\n</urlset>` : "</urlset>");
   await writeFile(sitemapPath, xml);
 }

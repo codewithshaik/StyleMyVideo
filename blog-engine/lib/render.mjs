@@ -301,6 +301,7 @@ ${items}
 }
 
 export function sitemapEntries(config, posts) {
+  if (!posts.length) return '';
   const newest = posts[0]?.updated;
   const index = `  <url><loc>${e(abs(config, config.blog.indexPath))}</loc>${newest ? `<lastmod>${isoDay(newest)}</lastmod>` : ''}</url>`;
   return [index, ...posts.map(post => `  <url><loc>${e(abs(config, post.url))}</loc><lastmod>${isoDay(post.updated)}</lastmod></url>`)].join('\n');
