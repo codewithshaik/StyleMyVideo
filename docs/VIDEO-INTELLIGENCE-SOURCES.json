@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {"id":"ffmpeg","repository":"FFmpeg/FFmpeg","role":"Decode, frame and audio extraction, output validation","tier":"core"},
+    {"id":"opencv","repository":"opencv/opencv","role":"Motion, image geometry and frame analysis","tier":"core"},
+    {"id":"pyscenedetect","repository":"Breakthrough/PySceneDetect","role":"Shot and transition detection","tier":"core"},
+    {"id":"imagehash","repository":"JohannesBuchner/imagehash","role":"Perceptual deduplication","tier":"core"},
+    {"id":"whisper-cpp","repository":"ggml-org/whisper.cpp","role":"Local transcription on Apple Silicon","tier":"core"},
+    {"id":"qwen3-vl","repository":"QwenLM/Qwen3-VL","role":"Visual scene descriptions, creative tags","tier":"core"},
+    {"id":"grounding-dino","repository":"IDEA-Research/GroundingDINO","role":"Open-vocabulary object localization","tier":"core"},
+    {"id":"sam2","repository":"facebookresearch/sam2","role":"Object masks and video tracking","tier":"core"},
+    {"id":"paddleocr","repository":"PaddlePaddle/PaddleOCR","role":"Embedded text extraction and bounding boxes","tier":"core"},
+    {"id":"real-esrgan","repository":"xinntao/Real-ESRGAN","role":"Selected component super-resolution","tier":"core"},
+    {"id":"rembg","repository":"danielgatis/rembg","role":"Still-image foreground separation fallback","tier":"optional"},
+    {"id":"sam3","repository":"facebookresearch/sam3","role":"Advanced segmentation candidate; review model terms","tier":"optional"},
+    {"id":"lama","repository":"advimman/lama","role":"Still background reconstruction","tier":"optional"},
+    {"id":"propainter","repository":"sczhou/ProPainter","role":"Video inpainting candidate; review commercial-use restrictions","tier":"optional"},
+    {"id":"faster-whisper","repository":"SYSTRAN/faster-whisper","role":"Alternate transcription worker","tier":"optional"},
+    {"id":"whisperx","repository":"m-bain/whisperX","role":"Word-level alignment and diarization","tier":"optional"},
+    {"id":"pyannote-audio","repository":"pyannote/pyannote-audio","role":"Speaker diarization; model access may require account","tier":"optional"},
+    {"id":"demucs","repository":"facebookresearch/demucs","role":"Audio stem separation; archived upstream","tier":"optional"},
+    {"id":"librosa","repository":"librosa/librosa","role":"Beat and onset analysis","tier":"optional"},
+    {"id":"mlx","repository":"ml-explore/mlx","role":"Apple Silicon acceleration runtime","tier":"optional"},
+    {"id":"qdrant","repository":"qdrant/qdrant","role":"Semantic search at scale; defer until required","tier":"optional"},
+    {"id":"mcp-servers","repository":"modelcontextprotocol/servers","role":"Reference MCP implementation; not a dependency of extraction","tier":"optional"}
+  ]
+}

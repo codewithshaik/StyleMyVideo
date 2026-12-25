@@ -11,3 +11,11 @@ dist/
 
 # Private source footage materialized for local demo processing
 library-read-*/
+
+# Private footage, generated references, local runtime and OS files.
+/Reels/
+/in/
+/out/
+.DS_Store
+__pycache__/
+*.pyc
