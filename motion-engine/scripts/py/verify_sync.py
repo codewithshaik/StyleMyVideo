@@ -24,10 +24,13 @@ video, tl_path = sys.argv[1], sys.argv[2]
 stem = sys.argv[3] if len(sys.argv) > 3 and os.path.exists(sys.argv[3]) else None
 tl = json.load(open(tl_path))
 fps = tl['fps']
-cuts = []
+cuts, swaps = [], set()
 for s in tl['scenes']:
     if s['layer'] == 'beatcut':
         cuts += [x['start'] for x in s['params']['shots'][1:]]
+    elif s['layer'] == 'promo' and s['params'].get('cut'):
+        cuts.append(s['startFrame'] / fps)
+        swaps.add(cuts[-1])
 
 cap = cv2.VideoCapture(video)
 diffs, prev = [], None
@@ -79,7 +82,8 @@ for c in cuts:
     # the cut is the FIRST frame whose change reaches half the window's biggest change (flashes and
     # punch-ins after a cut can change the picture as much as the cut itself)
     w = diffs[lo:hi]
-    got = lo + int(np.argmax(w >= 0.5 * w.max()))
+    # (an app-promo scene rushes out in a zoom blur before its hard swap: there the cut is the biggest change)
+    got = lo + int(np.argmax(w) if c in swaps else np.argmax(w >= 0.5 * w.max()))
     a = transient_near(c)
     rows.append({'beat': c, 'cut_frame': got, 'picture_err_ms': round((got / fps - c) * 1000, 1),
                  'audio_onset_err_ms': None if a is None else round((a - c) * 1000, 1)})

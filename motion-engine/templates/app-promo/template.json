@@ -1,0 +1,47 @@
+{
+  "id": "app-promo",
+  "name": "App Promo",
+  "preset": "app-promo",
+  "summary": "Dark product film for an app, cut to the beat: a long video is dropped into the app, the logo lands on the drop, a tilted wall of the app's screens, caption styles and frame layouts switching on the beat, highlight detection, brand colors, auto polish, the ranked clip library, posting everywhere, views, earnings and a call to action. Every cut, card and click sits on a whole beat and a whole frame.",
+  "needs": "two or more talking-head clips, crops of the app's screens (plates) and a music track",
+  "aspectRatios": [
+    "9x16",
+    "16x9"
+  ],
+  "skill": "motion-engine/templates/app-promo/SKILL.md",
+  "styleSheet": "motion-engine/templates/app-promo/style-sheet.md",
+  "assets": "motion-engine/templates/app-promo/assets.json",
+  "promptWords": [
+    "app promo",
+    "app demo",
+    "product film",
+    "tool demo",
+    "software demo",
+    "promo for my app"
+  ],
+  "themes": [
+    {
+      "id": "auto-clipper",
+      "name": "Auto Clipper",
+      "reference": "motion-engine/templates/app-promo/references/auto-clipper.md",
+      "description": "Black stage with drifting deep-red light, white and red headlines, app screens in red and black, gold highlights, the red slash mark.",
+      "swatches": [
+        "#0a0506",
+        "#f0423c",
+        "#f5cd65",
+        "#ee4b3a"
+      ],
+      "promptWords": [
+        "auto clipper",
+        "clipper"
+      ]
+    }
+  ],
+  "params": {
+    "bpm": "tempo of the track (default 1800/14 = 128.571: 14 frames a beat at 30 fps, 28 at 60)",
+    "brand": "[first word, second word]",
+    "url": "autoaiclipper.com",
+    "parts": "list of {kind, beats, text, items}: the scene order, how many beats each holds, its lines and its picks",
+    "sfx": true
+  }
+}

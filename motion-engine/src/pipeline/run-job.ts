@@ -6,7 +6,7 @@
  * scene cuts (ffmpeg scdet), tracked point (OpenCV), tone (keywords) and loud moments.
  * Then: pick a style (or use the manifest's), pull SFX from the asset library, build the scene graph, render.
  */
-import {mkdir, readdir, readFile, writeFile} from 'node:fs/promises';
+import {copyFile, mkdir, readdir, readFile, writeFile} from 'node:fs/promises';
 import {existsSync, statSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -22,7 +22,7 @@ import {pickSfx, pickSprites, sfxTiming} from './library';
 import {headTrack} from './analyze/head';
 import {effectsNeedSubject} from '../scene-graph/effects';
 import {renderTimeline} from './render';
-import {TOOLS, jobDir, log, run} from './util';
+import {ENGINE_ROOT, TOOLS, jobDir, log, run} from './util';
 
 export type JobResult = {id: string; preset: string; timeline: SceneGraph; analysis: string; outputs: string[]};
 
@@ -41,6 +41,15 @@ export async function runJob(id: string, opts: {ratios?: string[]; force?: boole
   let main: Awaited<ReturnType<typeof makeProxy>> | undefined;
   if (manifest.video) { main = await makeProxy(must(manifest.video), analysis, fps, force); log(`proxy ${main.info.width}x${main.info.height}, ${main.info.duration.toFixed(2)}s`); }
   const vo = manifest.audio ? await prepareAudio(must(manifest.audio), path.join(analysis, 'vo'), force) : undefined;
+  // the product film brings its own original track (synthesised, 128.571 BPM, 92 beats) when none is given
+  if ((opts.preset ?? manifest.preset) === 'app-promo') {
+    if (!manifest.music) {
+      const track = path.join(analysis, 'app-promo-track.wav');
+      if (!existsSync(track) || force) await run(TOOLS.python, ['-I', path.join(ENGINE_ROOT, 'scripts/py/app_promo_track.py'), track], {quiet: true});
+      manifest.music = track;
+    }
+    manifest.musicVolume ??= 0.8;
+  }
   const music = manifest.music ? await prepareAudio(must(manifest.music), path.join(analysis, 'music'), force) : undefined;
 
   let photoFiles: string[] = [];
@@ -51,6 +60,15 @@ export async function runJob(id: string, opts: {ratios?: string[]; force?: boole
   await mkdir(path.join(analysis, 'photos'), {recursive: true});
   const photos: string[] = [];
   for (const [i, p] of photoFiles.entries()) { await preparePhoto(p, path.join(analysis, 'photos', `${String(i).padStart(2, '0')}.jpg`), force); photos.push(`photos/${String(i).padStart(2, '0')}.jpg`); }
+
+  // interface crops stay lossless: they are shown large and must be sharp
+  const plates: Record<string, string> = {};
+  for (const [name, p] of Object.entries(manifest.plates ?? {})) {
+    if (!/^[\w-]+$/.test(name)) throw new Error(`Bad plate name "${name}"`);
+    await mkdir(path.join(analysis, 'plates'), {recursive: true});
+    plates[name] = `plates/${name}${path.extname(p).toLowerCase()}`;
+    await copyFile(must(p), path.join(analysis, plates[name]));
+  }
 
   const clips: {src: string; kind: 'video'}[] = [];
   if (manifest.clips?.length) {
@@ -169,6 +187,13 @@ export async function runJob(id: string, opts: {ratios?: string[]; force?: boole
   // ---- library
   const sfx = manifest.sfx === false ? {} : await pickSfx(analysis, id);
   const sprites = await pickSprites(analysis);
+  // the product film crops its clips around the speaker's face: a light 10-per-second face path per clip
+  const clipHeads: [number, number, number][][] = [];
+  if (presetId === 'app-promo') for (const [i, c] of clips.entries()) {
+    const t = await headTrack(path.join(analysis, c.src), path.join(analysis, 'clips', `${i}.head.json`), force).catch((e) => { log(`head track failed: ${e.message}`); return []; });
+    let lastFace = t.find(Boolean) ?? [0.5, 0.3, 0.12] as [number, number, number];
+    clipHeads.push(t.filter((_, k) => k % Math.round(fps / 10) === 0).map((x) => { lastFace = x ?? lastFace; return lastFace.map((v) => +v.toFixed(4)) as [number, number, number]; }));
+  }
   const timing = await sfxTiming(analysis, sfx).catch(() => ({}));
 
   const lines = (script ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
@@ -176,7 +201,7 @@ export async function runJob(id: string, opts: {ratios?: string[]; force?: boole
     words, beats: beatsA.beats, downbeats: beatsA.downbeats, fps, hasSubject: !!anchor || speakers.length > 0,
     photos, clips: clips.length ? clips : main && presetId === 'beat-cut-vlog-lyrics' ? [{src: 'proxy.mp4', kind: 'video'}] : [],
     speakers: speakers.map((s) => s.id), turns, lines, title: manifest.title, subtitle: manifest.subtitle, cta: manifest.cta,
-    data: manifest.data ?? [], emphasis, tone: tone.tone, sfx, sfxTiming: timing, sprites, hasTrack: !!track, sceneCuts,
+    data: manifest.data ?? [], emphasis, tone: tone.tone, sfx, sfxTiming: timing, sprites, hasTrack: !!track, sceneCuts, clipHeads, plates,
   };
   const timeline = buildSceneGraph({
     manifest, preset: presetId, ctx, duration,
@@ -200,7 +225,7 @@ export async function runJob(id: string, opts: {ratios?: string[]; force?: boole
     const ratios = (opts.ratios ?? manifest.aspectRatios ?? [preset.aspectRatios[0]]) as AspectRatio[];
     const out = path.join(dir, 'out');
     await mkdir(out, {recursive: true});
-    for (const ratio of ratios) outputs.push(await renderTimeline({timeline: final, publicDir: analysis, ratio, out: path.join(out, `${id}-${ratio}.mp4`), frames: opts.frames, concurrency: opts.concurrency}));
+    for (const ratio of ratios) outputs.push(await renderTimeline({timeline: final, publicDir: analysis, ratio, out: path.join(out, `${id}-${ratio}.mp4`), frames: opts.frames, concurrency: opts.concurrency, fine: final.preset === 'app-promo'}));
   }
   return {id, preset: final.preset, timeline: final, analysis, outputs};
 }

@@ -121,7 +121,8 @@ export function manifestFromProject(project, {preset = 'auto', media = [], scrip
   const ar = String(ratio || project.ratio || '9:16').replace(':', 'x');
   return {
     id:engineSlug(id || project.name), preset,
-    ...(videos[0] ? {video:file(videos[0])} : {duration:round(end || 15)}),
+    // the product film runs on its own length and uses the footage as clips
+    ...(preset === 'app-promo' ? {clips:videos.slice(0, 4).map(file), duration:103 * 28 / 60} : videos[0] ? {video:file(videos[0])} : {duration:round(end || 15)}),
     ...(videos.length > 1 && preset === 'podcast-editorial-16x9' ? {speakers:videos.map((item, index) => ({id:`s${index + 1}`, name:item.speaker || `Speaker ${index + 1}`, video:file(item)}))} : {}),
     ...(videos.length > 1 && preset === 'beat-cut-vlog-lyrics' ? {clips:videos.map(file)} : {}),
     ...(photos.length ? {photos:photos.map(file)} : {}),

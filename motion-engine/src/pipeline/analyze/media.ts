@@ -34,7 +34,7 @@ export async function proxyClip(source: string, out: string, fps: number, force 
   if (!cached(out, force)) {
     await run(TOOLS.ffmpeg, ['-y', '-v', 'error', '-i', source, '-an', '-vf',
       `scale='if(gt(iw,ih),1920,-2)':'if(gt(iw,ih),-2,1920)':flags=lanczos,fps=${fps},format=yuv420p`,
-      '-c:v', 'libx264', '-crf', '18', '-preset', 'fast', out]);
+      '-c:v', 'libx264', '-crf', '18', '-preset', 'fast', '-g', '10', '-bf', '0', out]); // dense keyframes: many copies of a clip seek at once
   }
   return {file: out, info: await probe(out)};
 }
